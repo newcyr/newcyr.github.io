@@ -2,221 +2,1097 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8ec9f5">
 <title>404 · 你的数据包被半路劫走了</title>
 <style>
   :root{
-    --bg1:#0b1024; --bg2:#161a3a; --ink:#eaf0ff; --mut:#9aa6c7;
-    --cyan:#39e6ff; --red:#ff5566; --amber:#ffcf5c;
+    --cyan:#3fe8ff; --cyan-d:#0aa8c6; --ink:#eaf4ff; --red:#ff4f63; --amber:#ffd76a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{height:100%;overflow:hidden;background:#0a1024}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:radial-gradient(1200px 600px at 50% -10%, #1d2450 0%, var(--bg2) 40%, var(--bg1) 100%);
-    color:var(--ink);
-    min-height:100%;
-    display:flex;align-items:center;justify-content:center;
-    padding:32px 18px;
-    overflow-x:hidden;
+    color:var(--ink); -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:100%;max-width:960px;text-align:center}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:#8ec9f5}
 
-  /* 星空 */
-  .sky{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .sky i{
-    position:absolute;width:2px;height:2px;border-radius:50%;
-    background:#fff;opacity:.7;animation:tw 3s ease-in-out infinite;
+  /* ---------------- HUD ---------------- */
+  .hud{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    padding:max(16px,env(safe-area-inset-top)) 18px 20px;
+    display:flex;flex-direction:column;justify-content:space-between;
   }
-  @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
-
+  .hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .badge{
-    position:relative;z-index:1;display:inline-block;
-    font-size:13px;letter-spacing:.3em;padding:6px 14px;border-radius:999px;
-    color:var(--cyan);border:1px solid rgba(57,230,255,.35);
-    background:rgba(57,230,255,.06);margin-bottom:18px;
+    font-size:12px;letter-spacing:.26em;font-weight:700;
+    padding:7px 13px;border-radius:999px;color:#a9f6ff;
+    border:1px solid rgba(63,232,255,.45);
+    background:rgba(5,22,34,.42);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   }
-  h1{position:relative;z-index:1;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:.02em}
-  h1 .n{color:var(--amber)}
-  .sub{position:relative;z-index:1;color:var(--mut);margin-top:10px;font-size:15px}
-
-  /* 舞台 */
-  .stage{
-    position:relative;z-index:1;width:100%;max-width:820px;height:360px;
-    margin:14px auto 0;border-radius:22px;overflow:hidden;
-    background:linear-gradient(180deg,#11152e 0%,#0a0e22 62%,#070a18 100%);
-    box-shadow:0 30px 80px -30px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.05);
+  .badge.dim{color:#dff6ff;border-color:rgba(255,255,255,.22);letter-spacing:.12em;font-weight:600}
+  .pill{
+    pointer-events:auto;text-decoration:none;font-size:13px;font-weight:600;
+    color:#eef7ff;padding:8px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.3);
+    background:rgba(9,18,34,.4);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:background .2s ease,transform .15s ease;
   }
-  .moon{position:absolute;top:28px;right:44px;width:52px;height:52px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#fff7d6,#ffd76a 70%,#e6b13a);
-    box-shadow:0 0 40px 8px rgba(255,214,106,.35)}
+  .pill:hover{background:rgba(9,18,34,.65);transform:translateY(-1px)}
 
-  /* 公路 */
-  .road{position:absolute;left:0;right:0;bottom:0;height:120px;background:#0f1428;
-    border-top:2px solid rgba(255,255,255,.05)}
-  .road::before{content:"";position:absolute;left:0;right:0;top:58px;height:6px;
-    background:repeating-linear-gradient(90deg,#ffd76a 0 34px,transparent 34px 74px);
-    opacity:.55;animation:dash 2.4s linear infinite}
-  @keyframes dash{to{transform:translateX(-74px)}}
-
-  /* 角色通用 */
-  .ch{position:absolute;bottom:78px;animation:bob 1s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .leg{transform-box:fill-box;transform-origin:top center;animation:step .8s ease-in-out infinite}
-  .leg.b{animation-delay:-.4s}
-  @keyframes step{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-
-  /* 八爪猫 */
-  .octocat{left:9%;animation-delay:0s}
-  /* 老辈子 */
-  .oldman{right:8%;opacity:0;animation:bob 1.2s ease-in-out infinite, pop 8s ease-in-out infinite}
-  @keyframes pop{
-    0%,24%{opacity:0;transform:translateX(30px) scale(.9)}
-    34%,100%{opacity:1;transform:translateX(0) scale(1)}
-  }
-  .aura{animation:aura 1.2s ease-in-out infinite}
-  @keyframes aura{0%,100%{opacity:.25}50%{opacity:.7}}
-
-  /* 数据包 */
-  .packet{
-    position:absolute;bottom:150px;left:calc(9% + 58px);z-index:3;
-    animation:snatch 8s ease-in-out infinite;
-    filter:drop-shadow(0 0 12px rgba(57,230,255,.85));
-  }
-  @keyframes snatch{
-    0%,22%{left:calc(9% + 58px);transform:rotate(0deg) scale(1);filter:drop-shadow(0 0 12px rgba(57,230,255,.85))}
-    34%{left:44%;transform:rotate(-8deg) scale(1.06)}
-    46%,100%{left:calc(100% - 8% - 150px);transform:rotate(-18deg) scale(1.02);filter:drop-shadow(0 0 16px rgba(255,85,102,.9))}
+  .caption{
+    align-self:center;max-width:min(92vw,720px);text-align:center;
+    font-size:clamp(13px,1.6vw,15px);line-height:1.6;letter-spacing:.02em;
+    color:#f2f9ff;padding:10px 16px;border-radius:14px;
+    background:rgba(4,16,28,.45);
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.9);
+    transition:opacity .5s ease, transform .5s ease;
   }
 
-  .laugh{position:absolute;right:9%;bottom:230px;z-index:4;opacity:0;
-    font-size:20px;font-weight:800;color:var(--red);transform:rotate(-8deg);
-    animation:laugh 8s ease-in-out infinite;white-space:nowrap}
-  @keyframes laugh{0%,34%{opacity:0;transform:rotate(-8deg) translateY(6px)}44%,100%{opacity:1;transform:rotate(-8deg) translateY(-4px)}}
+  /* ---------------- 淡出 ---------------- */
+  #fade{
+    position:fixed;inset:0;z-index:8;background:#04070f;opacity:0;
+    pointer-events:none;transition:opacity .15s linear;
+  }
 
-  /* PSA 公益广告 */
-  .psa{
-    position:relative;z-index:1;margin:22px auto 0;max-width:760px;
-    display:flex;gap:14px;align-items:center;text-align:left;
-    padding:16px 20px;border-radius:16px;
-    background:linear-gradient(90deg,rgba(57,230,255,.10),rgba(255,85,102,.10));
-    border:1px solid rgba(255,255,255,.10);
+  /* ---------------- 终幕 ---------------- */
+  #finale{
+    position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+    padding:28px 22px;
+    background:radial-gradient(1200px 700px at 50% 18%,#15305c 0%,#081226 55%,#04070f 100%);
+    opacity:0;pointer-events:none;transition:opacity .9s ease;
   }
-  .psa .tag{
-    flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:.15em;
-    padding:8px 10px;border-radius:10px;color:#06202a;background:var(--cyan);
-    box-shadow:0 0 24px rgba(57,230,255,.5);
+  #finale.show{opacity:1;pointer-events:auto}
+  .final-inner{max-width:860px;text-align:center;transform:translateY(10px);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+  #finale.show .final-inner{transform:translateY(0)}
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.3em;font-weight:700;
+    color:var(--cyan);padding:7px 14px;border-radius:999px;
+    border:1px solid rgba(63,232,255,.35);background:rgba(63,232,255,.07);
+    margin-bottom:22px;
   }
-  .psa p{font-size:15px;line-height:1.6;color:#dfe6ff}
-  .psa b{color:var(--cyan)}
-  .psa .evil{color:var(--red);font-weight:700}
+  #finale h1{
+    font-size:clamp(26px,5.4vw,54px);line-height:1.28;font-weight:900;letter-spacing:.01em;
+    text-shadow:0 8px 40px rgba(0,0,0,.55);
+  }
+  #finale h1 em{
+    font-style:normal;color:var(--cyan);
+    text-shadow:0 0 26px rgba(63,232,255,.65),0 0 70px rgba(63,232,255,.35);
+  }
+  #finale .sub{margin-top:18px;color:#9fb4d6;font-size:clamp(13px,1.7vw,16px);letter-spacing:.06em}
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;
+    padding:13px 26px;border-radius:12px;border:1px solid transparent;
+    transition:transform .15s ease,box-shadow .2s ease,background .2s ease;
+  }
+  .btn.primary{
+    color:#04141c;background:linear-gradient(180deg,#8df6ff,#3fe8ff);
+    box-shadow:0 16px 36px -14px rgba(63,232,255,.8);
+  }
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 20px 42px -14px rgba(63,232,255,.95)}
+  .btn.ghost{
+    color:#dcecff;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);
+  }
+  .btn.ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
 
-  .home{
-    position:relative;z-index:1;display:inline-block;margin-top:26px;
-    padding:12px 26px;border-radius:12px;font-weight:700;text-decoration:none;
-    color:#04121a;background:linear-gradient(180deg,#7ff3ff,#39e6ff);
-    box-shadow:0 14px 30px -10px rgba(57,230,255,.6);transition:transform .15s ease;
+  /* ---------------- 兜底 ---------------- */
+  #fallback{
+    position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;
+    padding:28px;background:radial-gradient(900px 600px at 50% 20%,#16305c,#070d1b 70%);
   }
-  .home:hover{transform:translateY(-2px)}
-  .foot{position:relative;z-index:1;margin-top:18px;color:var(--mut);font-size:12px}
+  #fallback.show{display:flex}
+  .fb-card{
+    max-width:620px;text-align:center;padding:34px 28px;border-radius:20px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+  }
+  .fb-card h2{font-size:clamp(20px,3.6vw,30px);line-height:1.4;margin:14px 0 12px}
+  .fb-card h2 b{color:var(--cyan)}
+  .fb-card p{color:#9fb4d6;font-size:14px;line-height:1.7}
+
+  noscript .ns{
+    position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;
+    padding:30px;text-align:center;background:#081226;font-size:16px;line-height:1.8;
+  }
+  @media (max-width:520px){
+    .badge.dim{display:none}
+    .hud{padding:14px 14px 18px}
+  }
 </style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <i style="left:8%;top:14%"></i><i style="left:20%;top:8%;animation-delay:.6s"></i>
-    <i style="left:33%;top:20%;animation-delay:1.1s"></i><i style="left:52%;top:10%;animation-delay:.3s"></i>
-    <i style="left:68%;top:18%;animation-delay:1.5s"></i><i style="left:80%;top:9%;animation-delay:.9s"></i>
-    <i style="left:90%;top:24%;animation-delay:1.9s"></i>
-  </div>
+<canvas id="scene" aria-hidden="true"></canvas>
 
-  <div class="wrap">
-    <div class="badge">ERROR 404</div>
-    <h1>这条路没有你要的页面了 <span class="n">(；′⌒`)</span></h1>
-    <p class="sub">不过先别走 —— 刚才发生了一件比 404 更严重的事……</p>
-
-    <div class="stage" role="img" aria-label="八爪猫在林间小路上抱着写着 HTTPS 的数据包，突然被一个叫老辈子的邪恶老头抢走">
-      <div class="moon"></div>
-
-      <!-- 八爪猫 Octocat -->
-      <div class="ch octocat">
-        <svg width="120" height="150" viewBox="0 0 120 150" fill="none">
-          <!-- 腿 -->
-          <path class="leg a" d="M44 118 L40 146" stroke="#dfe6ff" stroke-width="10" stroke-linecap="round"/>
-          <path class="leg b" d="M78 118 L84 146" stroke="#dfe6ff" stroke-width="10" stroke-linecap="round"/>
-          <!-- 身体 -->
-          <ellipse cx="60" cy="86" rx="46" ry="40" fill="#f4f7ff"/>
-          <!-- 耳朵 -->
-          <path d="M24 52 L16 26 L44 44 Z" fill="#f4f7ff"/>
-          <path d="M96 52 L104 26 L76 44 Z" fill="#f4f7ff"/>
-          <path d="M27 48 L23 34 L38 44 Z" fill="#ffd1da"/>
-          <path d="M93 48 L97 34 L82 44 Z" fill="#ffd1da"/>
-          <!-- 脸 -->
-          <circle cx="46" cy="80" r="4.5" fill="#1a2036"/>
-          <circle cx="74" cy="80" r="4.5" fill="#1a2036"/>
-          <path d="M52 96 q8 8 16 0" stroke="#1a2036" stroke-width="3" stroke-linecap="round" fill="none"/>
-          <circle cx="40" cy="92" r="5" fill="#ffc4d0" opacity=".7"/>
-          <circle cx="80" cy="92" r="5" fill="#ffc4d0" opacity=".7"/>
-          <!-- 捧着的手 -->
-          <path d="M40 104 q10 8 20 2" stroke="#c9d4f0" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <path d="M80 104 q-10 8 -20 2" stroke="#c9d4f0" stroke-width="8" stroke-linecap="round" fill="none"/>
-        </svg>
-      </div>
-
-      <!-- 数据包 -->
-      <div class="packet">
-        <svg width="92" height="66" viewBox="0 0 92 66" fill="none">
-          <rect x="2" y="6" width="88" height="54" rx="10" fill="#0d2a33" stroke="#39e6ff" stroke-width="2.5"/>
-          <rect x="2" y="6" width="88" height="54" rx="10" fill="none" stroke="#8ff6ff" stroke-width="1" opacity=".6"/>
-          <!-- 锁 -->
-          <rect x="16" y="24" width="16" height="14" rx="3" fill="#39e6ff"/>
-          <path d="M19 24 v-4 a5 5 0 0 1 10 0 v4" stroke="#39e6ff" stroke-width="2.4" fill="none"/>
-          <text x="40" y="38" font-size="16" font-weight="800" fill="#bffaff" font-family="ui-monospace,monospace">HTTPS</text>
-        </svg>
-      </div>
-
-      <!-- 老辈子（邪恶老头） -->
-      <div class="ch oldman">
-        <svg width="150" height="160" viewBox="0 0 150 160" fill="none">
-          <!-- 邪恶红色气场 -->
-          <ellipse class="aura" cx="78" cy="92" rx="64" ry="66" fill="#ff5566" opacity=".3"/>
-          <!-- 腿 -->
-          <path d="M62 132 L58 156" stroke="#2b2030" stroke-width="11" stroke-linecap="round"/>
-          <path d="M96 132 L102 156" stroke="#2b2030" stroke-width="11" stroke-linecap="round"/>
-          <!-- 驼背袍子 -->
-          <path d="M40 132 q-8 -46 18 -64 q22 -14 44 0 q24 18 16 64 Z" fill="#2a2233"/>
-          <path d="M40 132 q-8 -46 18 -64" stroke="#3b2f47" stroke-width="2" fill="none"/>
-          <!-- 抢包的手臂 -->
-          <path d="M118 92 q22 -6 26 14" stroke="#2a2233" stroke-width="13" stroke-linecap="round" fill="none"/>
-          <circle cx="145" cy="106" r="9" fill="#e9c7a8"/>
-          <!-- 头 -->
-          <circle cx="72" cy="58" r="26" fill="#e9c7a8"/>
-          <!-- 灰白乱发 -->
-          <path d="M46 50 q4 -22 26 -22 q24 0 26 22 q-8 -6 -14 -14 q-6 8 -16 6 q-10 -2 -22 8 Z" fill="#cfd4e0"/>
-          <!-- 眉毛(凶) -->
-          <path d="M56 56 L72 60" stroke="#3a2f3f" stroke-width="4" stroke-linecap="round"/>
-          <path d="M92 60 L76 56" stroke="#3a2f3f" stroke-width="4" stroke-linecap="round"/>
-          <!-- 眼睛(斜视) -->
-          <circle cx="64" cy="66" r="3.4" fill="#20161f"/>
-          <circle cx="82" cy="66" r="3.4" fill="#20161f"/>
-          <!-- 八字胡 + 坏笑 -->
-          <path d="M60 78 q-6 6 -14 4" stroke="#b9bec9" stroke-width="4" stroke-linecap="round"/>
-          <path d="M86 78 q6 6 14 4" stroke="#b9bec9" stroke-width="4" stroke-linecap="round"/>
-          <path d="M64 82 q8 8 16 0" stroke="#20161f" stroke-width="3" stroke-linecap="round" fill="none"/>
-        </svg>
-      </div>
-
-      <div class="laugh">嘿嘿嘿~ 拿来吧你！</div>
-
-      <div class="road"></div>
+<div class="hud">
+  <div class="hud-top">
+    <div class="badges">
+      <span class="badge">ERROR 404</span>
+      <span class="badge dim">3D · 60fps</span>
     </div>
-
-    <div class="psa">
-      <span class="tag">公益广告</span>
-      <p>八爪猫的数据包，半路被 <span class="evil">老辈子</span> 抢走了 —— 上面写着 <b>HTTPS</b>，可没有 HTTPS 护着，数据在路上谁都能抢。<br>请给网站启用 <b>HTTPS</b>，别让老辈子把你和用户的数据半路劫走。</p>
-    </div>
-
-    <a class="home" href="/">← 返回首页</a>
-    <p class="foot">奶蛙.ltd · 页面走丢，但安全不能丢。</p>
+    <a class="pill" href="/">返回首页</a>
   </div>
+  <div class="caption" id="caption">正在加载 3D 场景…</div>
+</div>
+
+<div id="fade"></div>
+
+<div id="finale">
+  <div class="final-inner">
+    <div class="kicker">404 · 你的数据包被半路劫走了</div>
+    <h1>谨防老辈子，请使用 <em>https</em>！<br>保障数据安全</h1>
+    <p class="sub">老辈子撬了半天，HTTPS 的锁始终没打开 · 认准地址栏里的小锁</p>
+    <div class="actions">
+      <a class="btn primary" href="/">返回首页</a>
+      <button class="btn ghost" id="replay" type="button">重播动画</button>
+    </div>
+  </div>
+</div>
+
+<div id="fallback">
+  <div class="fb-card">
+    <div class="kicker">ERROR 404</div>
+    <h2>谨防老辈子，请使用 <b>https</b>！<br>保障数据安全</h2>
+    <p>你的浏览器没有加载出 3D 动画（可能不支持 WebGL，或网络受限）。<br>但这条安全提示一定要记住。</p>
+    <div class="actions"><a class="btn primary" href="/">返回首页</a></div>
+  </div>
+</div>
+
+<noscript>
+  <div class="ns">
+    <div>谨防老辈子，请使用 https！<br>保障数据安全</div>
+  </div>
+</noscript>
+
+<script>
+  window.__sceneStarted = false;
+  setTimeout(function(){
+    if(!window.__sceneStarted && !document.getElementById('fallback').classList.contains('show')){
+      document.getElementById('fallback').classList.add('show');
+    }
+  }, 12000);
+</script>
+
+<script type="module">
+(async function () {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const captionEl = document.getElementById('caption');
+  const fadeEl = document.getElementById('fade');
+  const finaleEl = document.getElementById('finale');
+  const fallbackEl = document.getElementById('fallback');
+
+  function showFallback() {
+    fallbackEl.classList.add('show');
+    captionEl.style.opacity = '0';
+  }
+
+  /* ---------------- 加载 three.js（多 CDN 兜底） ---------------- */
+  async function loadThree() {
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+      'https://unpkg.com/three@0.160.0/build/three.module.js',
+      'https://esm.sh/three@0.160.0'
+    ];
+    for (let i = 0; i < urls.length; i++) {
+      try { return await import(urls[i]); } catch (e) { /* 换下一个源 */ }
+    }
+    return null;
+  }
+
+  const THREE = await loadThree();
+  if (!THREE) { showFallback(); return; }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { showFallback(); return; }
+
+  /* ---------------- 基础工具 ---------------- */
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smooth = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function glowTex(r0, g0, b0) {
+    return canvasTex(128, 128, (g) => {
+      const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grd.addColorStop(0, `rgba(${r0},${g0},${b0},1)`);
+      grd.addColorStop(0.32, `rgba(${r0},${g0},${b0},.5)`);
+      grd.addColorStop(1, `rgba(${r0},${g0},${b0},0)`);
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 128, 128);
+    });
+  }
+
+  /* ---------------- 渲染器 / 场景 / 相机 ---------------- */
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xd2ebff, 42, 140);
+  scene.background = canvasTex(16, 256, (g) => {
+    const grd = g.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0, '#2f83dc');
+    grd.addColorStop(0.42, '#7fc1f2');
+    grd.addColorStop(0.74, '#cfe9fb');
+    grd.addColorStop(1, '#eff8ff');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 16, 256);
+  });
+
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 420);
+
+  /* ---------------- 灯光 ---------------- */
+  scene.add(new THREE.HemisphereLight(0xd6ecff, 0x5f7f42, 0.95));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+
+  const sun = new THREE.DirectionalLight(0xfff2d4, 2.3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 90;
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18;
+  sun.shadow.camera.bottom = -18;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun);
+  scene.add(sun.target);
+
+  /* ---------------- 天空装饰：太阳 & 云 ---------------- */
+  const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(255, 244, 190), transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, fog: false
+  }));
+  sunSprite.position.set(46, 40, -110);
+  sunSprite.scale.set(46, 46, 1);
+  scene.add(sunSprite);
+
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: 0x9dc3e6, emissiveIntensity: 0.22 });
+  const cloudGeo = new THREE.IcosahedronGeometry(1, 1);
+  function addCloud(x, y, z, s) {
+    const g = new THREE.Group();
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(cloudGeo, cloudMat);
+      m.position.set(rand(-2.2, 2.2), rand(-0.4, 0.5), rand(-1, 1));
+      m.scale.set(rand(1.4, 2.6), rand(0.9, 1.5), rand(1.2, 2));
+      g.add(m);
+    }
+    g.position.set(x, y, z);
+    g.scale.setScalar(s);
+    scene.add(g);
+  }
+  for (let i = 0; i < 9; i++) addCloud(rand(-70, 70), rand(20, 34), rand(-40, -190), rand(1.6, 3.2));
+
+  /* ---------------- 地面 / 人行道 / 马路 ---------------- */
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(420, 460),
+    new THREE.MeshStandardMaterial({ color: 0x7cc257, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, 0, -140);
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const sidewalkTex = canvasTex(256, 256, (g) => {
+    g.fillStyle = '#d3cdc0';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = `rgba(60,52,40,${Math.random() * 0.05})`;
+      g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+    g.strokeStyle = 'rgba(120,112,98,.55)';
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(0, 3); g.lineTo(256, 3); g.stroke();
+    g.beginPath(); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
+    g.beginPath(); g.moveTo(3, 0); g.lineTo(3, 256); g.stroke();
+  });
+  sidewalkTex.wrapS = sidewalkTex.wrapT = THREE.RepeatWrapping;
+  sidewalkTex.repeat.set(1, 64);
+  sidewalkTex.anisotropy = 8;
+
+  const sidewalk = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.22, 380),
+    new THREE.MeshStandardMaterial({ map: sidewalkTex, roughness: 0.95 })
+  );
+  sidewalk.position.set(0, 0.11, -140);
+  sidewalk.receiveShadow = true;
+  sidewalk.castShadow = false;
+  scene.add(sidewalk);
+
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xbdb7aa, roughness: 0.9 });
+  const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 380), curbMat);
+  curbL.position.set(-2.03, 0.17, -140);
+  curbL.receiveShadow = true;
+  scene.add(curbL);
+  const curbR = curbL.clone();
+  curbR.position.x = 2.03;
+  scene.add(curbR);
+
+  const roadTex = canvasTex(128, 128, (g) => {
+    g.fillStyle = '#4b5059';
+    g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`;
+      g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+    }
+  });
+  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+  roadTex.repeat.set(2, 90);
+  const road = new THREE.Mesh(
+    new THREE.BoxGeometry(7, 0.1, 380),
+    new THREE.MeshStandardMaterial({ map: roadTex, roughness: 1 })
+  );
+  road.position.set(-6.3, 0.05, -140);
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // 马路虚线
+  const dashMat = new THREE.MeshStandardMaterial({ color: 0xf3e8b8, roughness: 0.8 });
+  const dashGeo = new THREE.BoxGeometry(0.16, 0.02, 2.4);
+  for (let z = 20; z > -300; z -= 7) {
+    const d = new THREE.Mesh(dashGeo, dashMat);
+    d.position.set(-6.3, 0.11, z);
+    scene.add(d);
+  }
+
+  /* ---------------- 树 / 路灯 / 房子 ---------------- */
+  const trunkGeo = new THREE.CylinderGeometry(0.11, 0.19, 1.7, 8);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8a5a3b, roughness: 1 });
+  const leafGeo = new THREE.IcosahedronGeometry(0.95, 1);
+  const leafMats = [
+    new THREE.MeshStandardMaterial({ color: 0x4fae4f, roughness: 1, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: 0x63be58, roughness: 1, flatShading: true }),
+    new THREE.MeshStandardMaterial({ color: 0x3f9a49, roughness: 1, flatShading: true })
+  ];
+
+  function addTree(x, z, s) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+    trunk.position.y = 0.85;
+    trunk.castShadow = true;
+    g.add(trunk);
+    const n = 3;
+    for (let i = 0; i < n; i++) {
+      const leaf = new THREE.Mesh(leafGeo, leafMats[i % leafMats.length]);
+      leaf.position.set(rand(-0.45, 0.45), 1.85 + i * 0.42, rand(-0.45, 0.45));
+      leaf.scale.setScalar(rand(0.85, 1.25) - i * 0.12);
+      leaf.castShadow = true;
+      g.add(leaf);
+    }
+    g.position.set(x, 0, z);
+    g.scale.setScalar(s);
+    g.rotation.y = rand(0, Math.PI * 2);
+    scene.add(g);
+  }
+  for (let z = 14; z > -220; z -= 9) addTree(rand(3.1, 3.8), z + rand(-1.6, 1.6), rand(0.85, 1.35));
+  for (let z = 6; z > -230; z -= 14) addTree(rand(-12.5, -10.5), z + rand(-2, 2), rand(1, 1.6));
+
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x39424e, roughness: 0.6, metalness: 0.4 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffe9a3, emissiveIntensity: 0.5, roughness: 0.4 });
+  for (let z = 10; z > -200; z -= 24) {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 8), poleMat);
+    pole.position.y = 1.7;
+    pole.castShadow = true;
+    g.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.06), poleMat);
+    arm.position.set(-0.3, 3.35, 0);
+    g.add(arm);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), lampMat);
+    bulb.position.set(-0.62, 3.28, 0);
+    g.add(bulb);
+    g.position.set(2.5, 0, z);
+    scene.add(g);
+  }
+
+  const houseMats = [
+    new THREE.MeshStandardMaterial({ color: 0xf4e3cd, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ color: 0xd8e9f4, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ color: 0xf2d9d9, roughness: 0.9 })
+  ];
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xa8563f, roughness: 0.9, flatShading: true });
+  for (let i = 0; i < 6; i++) {
+    const w = rand(4, 6.5), h = rand(3, 5.5), d = rand(4, 6);
+    const z = -8 - i * 26 + rand(-4, 4);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), houseMats[i % houseMats.length]);
+    body.position.set(rand(11, 16), h / 2, z);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    scene.add(body);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 1.8, 4), roofMat);
+    roof.position.set(body.position.x, h + 0.85, z);
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    scene.add(roof);
+  }
+
+  /* ---------------- 八爪猫 ---------------- */
+  const octo = new THREE.Group();
+  scene.add(octo);
+
+  const blackMat = new THREE.MeshStandardMaterial({ color: 0x15161d, roughness: 0.55, metalness: 0.06 });
+  const faceMat = new THREE.MeshStandardMaterial({ color: 0xf6cdae, roughness: 0.85 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: 0x8a5426, roughness: 0.4 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.3 });
+  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xff9fb0, roughness: 0.9, transparent: true, opacity: 0.55 });
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 48, 40), blackMat);
+  head.position.set(0, 1.15, 0);
+  head.scale.set(1, 0.96, 0.98);
+  head.castShadow = true;
+  octo.add(head);
+
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 32), faceMat);
+  face.position.set(0, 1.075, -0.18);
+  face.scale.set(0.92, 0.66, 0.52);
+  octo.add(face);
+
+  // 眼睛
+  [-1, 1].forEach((sx) => {
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.113, 28, 22), whiteMat);
+    white.position.set(sx * 0.148, 1.18, -0.355);
+    white.scale.set(1, 1.05, 0.85);
+    octo.add(white);
+
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.077, 24, 18), irisMat);
+    iris.position.set(sx * 0.148, 1.18, -0.428);
+    octo.add(iris);
+
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.042, 20, 16), pupilMat);
+    pupil.position.set(sx * 0.148, 1.18, -0.468);
+    octo.add(pupil);
+
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), whiteMat);
+    hl.position.set(sx * 0.148 - 0.028, 1.205, -0.492);
+    octo.add(hl);
+
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), pinkMat);
+    cheek.position.set(sx * 0.285, 1.095, -0.345);
+    cheek.scale.set(1, 0.7, 0.35);
+    octo.add(cheek);
+  });
+
+  // 微笑
+  const smile = new THREE.Mesh(
+    new THREE.TorusGeometry(0.088, 0.013, 8, 28, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.6 })
+  );
+  smile.position.set(0, 1.105, -0.438);
+  smile.rotation.z = Math.PI;
+  octo.add(smile);
+
+  // 胡须
+  const whiskerMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.7 });
+  const whiskerGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.46, 5);
+  [-1, 1].forEach((sx) => {
+    [0, 1, 2].forEach((i) => {
+      const w = new THREE.Mesh(whiskerGeo, whiskerMat);
+      w.position.set(sx * 0.55, 1.13 - i * 0.055, -0.33);
+      w.rotation.z = Math.PI / 2;
+      w.rotation.y = sx * (0.18 + i * 0.05);
+      w.rotation.x = sx * 0.05;
+      octo.add(w);
+    });
+  });
+
+  // 耳朵
+  [-1, 1].forEach((sx) => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 4), blackMat);
+    ear.position.set(sx * 0.285, 1.6, 0.02);
+    ear.rotation.y = Math.PI / 4;
+    ear.rotation.z = -sx * 0.3;
+    ear.scale.set(1, 1, 0.55);
+    ear.castShadow = true;
+    octo.add(ear);
+
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.19, 4), new THREE.MeshStandardMaterial({ color: 0xf0a7b3, roughness: 0.9 }));
+    inner.position.set(sx * 0.285, 1.585, -0.045);
+    inner.rotation.y = Math.PI / 4;
+    inner.rotation.z = -sx * 0.3;
+    inner.scale.set(1, 1, 0.4);
+    octo.add(inner);
+  });
+
+  // 八条触手
+  const tentacles = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.18;
+    const r = 0.21;
+    const g = new THREE.Group();
+    g.position.set(Math.sin(a) * r, 0.66, Math.cos(a) * r);
+    const dx = Math.sin(a), dz = Math.cos(a);
+    const pts = [
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(dx * 0.10, -0.24, dz * 0.10),
+      new THREE.Vector3(dx * 0.23, -0.47, dz * 0.23),
+      new THREE.Vector3(dx * 0.31, -0.62, dz * 0.31)
+    ];
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.056, 8, false), blackMat);
+    mesh.castShadow = true;
+    g.add(mesh);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), blackMat);
+    tip.position.copy(pts[3]);
+    g.add(tip);
+    octo.add(g);
+    tentacles.push({ g, phase: i * 0.79 });
+  }
+
+  // 抱住数据包的两条触手（第一视角可见）
+  [[-1, 0.3], [1, 0.3]].forEach(([sx]) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(sx * 0.34, 0.98, -0.55),
+      new THREE.Vector3(sx * 0.30, 0.86, -0.95),
+      new THREE.Vector3(sx * 0.20, 0.72, -1.32),
+      new THREE.Vector3(sx * 0.14, 0.68, -1.5)
+    ]);
+    const arm = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.05, 8, false), blackMat);
+    arm.castShadow = true;
+    octo.add(arm);
+  });
+
+  /* ---------------- 数据包 ---------------- */
+  function packetLabelTex() {
+    return canvasTex(512, 320, (g) => {
+      g.fillStyle = '#06171f';
+      g.fillRect(0, 0, 512, 320);
+      g.strokeStyle = 'rgba(63,232,255,.16)';
+      g.lineWidth = 2;
+      for (let i = 0; i <= 512; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 320); g.stroke(); }
+      for (let j = 0; j <= 320; j += 32) { g.beginPath(); g.moveTo(0, j); g.lineTo(512, j); g.stroke(); }
+      // 锁
+      g.strokeStyle = '#8ff6ff';
+      g.lineWidth = 13;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(118, 138, 35, Math.PI, 0);
+      g.stroke();
+      g.fillStyle = '#3fe8ff';
+      roundRect(g, 66, 138, 104, 88, 14);
+      g.fill();
+      g.fillStyle = '#06171f';
+      g.beginPath(); g.arc(118, 176, 12, 0, Math.PI * 2); g.fill();
+      g.fillRect(112, 180, 12, 28);
+      // 文字
+      g.fillStyle = '#d6fdff';
+      g.font = '900 92px ui-monospace, SFMono-Regular, Menlo, monospace';
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText('HTTPS', 194, 128);
+      g.fillStyle = '#6fd9e6';
+      g.font = '700 32px -apple-system, "PingFang SC", sans-serif';
+      g.fillText('DATA PACKET', 196, 208);
+    });
+  }
+
+  const packet = new THREE.Group();
+  const pktBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.64, 0.44, 0.4),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x0b2029, roughness: 0.4, metalness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x0b2029, roughness: 0.4, metalness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x123845, roughness: 0.4, metalness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x0b2029, roughness: 0.4, metalness: 0.5 }),
+      new THREE.MeshStandardMaterial({
+        map: packetLabelTex(), emissive: 0x1d6d7d, emissiveIntensity: 0.45, roughness: 0.5
+      }),
+      new THREE.MeshStandardMaterial({ color: 0x0b2029, roughness: 0.4, metalness: 0.5 })
+    ]
+  );
+  pktBody.castShadow = true;
+  packet.add(pktBody);
+
+  const pktEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.64, 0.44, 0.4)),
+    new THREE.LineBasicMaterial({ color: 0x8ff6ff })
+  );
+  packet.add(pktEdges);
+
+  const pktGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(80, 232, 255), transparent: true, opacity: 0.75, depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+  pktGlow.scale.set(1.5, 1.5, 1);
+  packet.add(pktGlow);
+
+  const pktLight = new THREE.PointLight(0x5fe9ff, 1.1, 3.2, 2);
+  packet.add(pktLight);
+
+  scene.add(packet);
+
+  // HTTPS 护盾涟漪（老辈子每次撬锁都会弹出一圈青色光波）
+  const shield = new THREE.Mesh(
+    new THREE.RingGeometry(0.46, 0.6, 56),
+    new THREE.MeshBasicMaterial({
+      color: 0x7ff6ff, transparent: true, opacity: 0,
+      side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    })
+  );
+  shield.visible = false;
+  scene.add(shield);
+
+  // 强行破解时的红光
+  const hackLight = new THREE.PointLight(0xff3b4e, 0, 3.2, 2);
+  scene.add(hackLight);
+
+  /* ---------------- 老辈子（邪恶老头） ---------------- */
+  const thief = new THREE.Group();
+  thief.visible = false;
+  scene.add(thief);
+
+  const robeMat = new THREE.MeshStandardMaterial({ color: 0x2a2233, roughness: 0.95 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe7c3a3, roughness: 0.9 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0xd9dce6, roughness: 1 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x241b2c, roughness: 0.95 });
+
+  const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.5, 1.12, 18), robeMat);
+  robe.position.y = 0.72;
+  robe.castShadow = true;
+  thief.add(robe);
+
+  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), robeMat);
+  shoulders.position.set(0, 1.24, 0);
+  shoulders.scale.set(1.15, 0.8, 1);
+  shoulders.castShadow = true;
+  thief.add(shoulders);
+
+  const tHead = new THREE.Mesh(new THREE.SphereGeometry(0.195, 28, 22), skinMat);
+  tHead.position.set(0, 1.41, -0.075);
+  tHead.castShadow = true;
+  thief.add(tHead);
+
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 24, 18), hairMat);
+  hair.position.set(0, 1.455, 0.01);
+  hair.scale.set(1.03, 0.78, 1.03);
+  thief.add(hair);
+
+  // 白胡子
+  const beard = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), hairMat);
+  beard.position.set(0, 1.245, -0.17);
+  beard.rotation.x = Math.PI;
+  thief.add(beard);
+
+  // 凶眉
+  [-1, 1].forEach((sx) => {
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.024, 0.02), hairMat);
+    brow.position.set(sx * 0.078, 1.468, -0.255);
+    brow.rotation.z = -sx * 0.42;
+    thief.add(brow);
+
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), pupilMat);
+    eye.position.set(sx * 0.078, 1.426, -0.258);
+    thief.add(eye);
+  });
+
+  const tNose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), new THREE.MeshStandardMaterial({ color: 0xd8a987, roughness: 0.9 }));
+  tNose.position.set(0, 1.378, -0.27);
+  thief.add(tNose);
+
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.02), new THREE.MeshStandardMaterial({ color: 0x3a2230 }));
+  mouth.position.set(0, 1.318, -0.256);
+  mouth.rotation.z = 0.18;
+  thief.add(mouth);
+
+  function limb(parentPos, len, radius, mat) {
+    const pivot = new THREE.Group();
+    pivot.position.copy(parentPos);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.86, len, 10), mat);
+    m.position.y = -len / 2;
+    m.castShadow = true;
+    pivot.add(m);
+    return pivot;
+  }
+
+  const legL = limb(new THREE.Vector3(-0.15, 0.44, 0), 0.46, 0.075, darkMat);
+  const legR = limb(new THREE.Vector3(0.15, 0.44, 0), 0.46, 0.075, darkMat);
+  thief.add(legL, legR);
+
+  const armL = limb(new THREE.Vector3(-0.29, 1.22, 0), 0.44, 0.065, robeMat);
+  armL.rotation.x = 0.35; armL.rotation.z = -0.35;
+  thief.add(armL);
+
+  const armR = limb(new THREE.Vector3(0.29, 1.22, 0), 0.5, 0.065, robeMat);
+  armR.rotation.x = 1.15;
+  armR.rotation.z = 0.15;
+  thief.add(armR);
+
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), skinMat);
+  handR.position.set(0, -0.5, 0);
+  armR.add(handR);
+
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), skinMat);
+  handL.position.set(0, -0.44, 0);
+  armL.add(handL);
+
+  const aura = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(255, 60, 80), transparent: true, opacity: 0.45, depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+  aura.position.set(0, 0.95, 0.25);
+  aura.scale.set(2.6, 2.6, 1);
+  thief.add(aura);
+
+  /* ---------------- 惊叹号 ---------------- */
+  const bang = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: canvasTex(128, 256, (g) => {
+      g.clearRect(0, 0, 128, 256);
+      g.fillStyle = '#ff4f63';
+      g.font = '900 210px -apple-system, "PingFang SC", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(255,79,99,.9)';
+      g.shadowBlur = 26;
+      g.fillText('!', 64, 128);
+    }),
+    transparent: true, depthWrite: false, opacity: 0
+  }));
+  bang.scale.set(0.42, 0.84, 1);
+  scene.add(bang);
+
+  /* ---------------- 动画时间线 ---------------- */
+  const T_GRAB = 4.15;      // 抢包
+  const T_CRACK0 = 6.1;     // 开始撬锁
+  const T_FADE0 = 9.2;      // 开始淡出
+  const T_FADE1 = 10.05;
+  const T_END = 10.2;       // 主旨出现
+
+  // 老辈子的四次撬锁尝试
+  const ATTEMPTS = [6.7, 7.25, 7.8, 8.35];
+
+  function crackFx(t) {
+    let pulse = 0, red = 0;
+    for (let i = 0; i < ATTEMPTS.length; i++) {
+      const d = t - ATTEMPTS[i];
+      if (d >= 0 && d < 0.62) pulse = Math.max(pulse, 1 - d / 0.62);
+      if (d >= 0 && d < 0.2) red = Math.max(red, 1 - d / 0.2);
+    }
+    return { pulse, red };
+  }
+
+  const state = {
+    time: 0,
+    octoZ: 0,
+    packetMode: 'held',
+    grabStart: new THREE.Vector3(),
+    caption: '',
+    ended: false
+  };
+
+  const captionPlan = [
+    [0.0, 2.9, '第一人称 · 八爪猫视角：抱着 HTTPS 数据包，走在风和日丽的人行道上'],
+    [2.9, 4.2, '咦……前面来了一位“老辈子”？'],
+    [4.2, 6.0, '数据包被抢走了！'],
+    [6.0, 7.5, '老辈子想强行拆包……'],
+    [7.5, 9.2, '咔！HTTPS 的锁——打不开，就是打不开'],
+    [9.2, 99, '']
+  ];
+
+  function setCaption(t) {
+    let text = '';
+    for (let i = 0; i < captionPlan.length; i++) {
+      const [a, b, s] = captionPlan[i];
+      if (t >= a && t < b) { text = s; break; }
+    }
+    if (text !== state.caption) {
+      state.caption = text;
+      if (text) {
+        captionEl.textContent = text;
+        captionEl.style.opacity = '1';
+        captionEl.style.transform = 'translateY(0)';
+      } else {
+        captionEl.style.opacity = '0';
+        captionEl.style.transform = 'translateY(8px)';
+      }
+    }
+  }
+
+  const tmpV = new THREE.Vector3();
+  const tmpV2 = new THREE.Vector3();
+  const fpPos = new THREE.Vector3();
+  const fpTarget = new THREE.Vector3();
+  const tpPos = new THREE.Vector3();
+  const tpTarget = new THREE.Vector3();
+  const camPos = new THREE.Vector3();
+  const camTgt = new THREE.Vector3();
+  const closePos = new THREE.Vector3();
+  const closeTgt = new THREE.Vector3();
+  const handA = new THREE.Vector3();
+  const handB = new THREE.Vector3();
+  const thiefHead = new THREE.Vector3();
+  const octoHead = new THREE.Vector3();
+
+  function reset() {
+    state.time = 0;
+    state.octoZ = 0;
+    state.packetMode = 'held';
+    state.ended = false;
+    state.caption = '__init__';
+    captionEl.style.opacity = '1';
+    finaleEl.classList.remove('show');
+    fadeEl.style.opacity = '0';
+    thief.visible = false;
+    bang.material.opacity = 0;
+    setCaption(0);
+  }
+
+  function update(t, dt) {
+    // ---- 八爪猫行走 ----
+    const walking = t < 4.4 ? 1 : Math.max(0, 1 - (t - 4.4) / 0.9);
+    const speed = 2.2 * walking;
+    state.octoZ -= speed * dt;
+
+    const bob = Math.sin(t * 8.2) * 0.045 * walking + Math.sin(t * 1.7) * 0.008;
+    octo.position.set(0, bob, state.octoZ);
+    octo.rotation.z = Math.sin(t * 8.2) * 0.035 * walking;
+    octo.rotation.y = Math.sin(t * 2.1) * 0.045;
+
+    for (let i = 0; i < tentacles.length; i++) {
+      const tn = tentacles[i];
+      tn.g.rotation.x = Math.sin(t * 9 + tn.phase) * 0.24 * walking + Math.sin(t * 1.6 + tn.phase) * 0.05;
+      tn.g.rotation.z = Math.cos(t * 7.5 + tn.phase) * 0.14 * walking;
+    }
+    octo.updateMatrixWorld(true);
+
+    // ---- 老辈子 ----
+    const running = t < 5.75;
+    thief.visible = t > 2.6 && t < 9.6;
+    if (t > 2.6) {
+      if (t < T_GRAB) {
+        const p = smooth((t - 2.6) / (T_GRAB - 2.6));
+        thief.position.set(
+          2.2 - 1.85 * p,
+          Math.abs(Math.sin(t * 9)) * 0.06,
+          state.octoZ - (11 - 9.6 * p)
+        );
+        thief.rotation.y = Math.PI;
+      } else if (running) {
+        const run = t - T_GRAB;
+        thief.position.set(
+          0.35 + 2.2 * smooth(Math.min(1, run / 0.9)),
+          Math.abs(Math.sin(t * 12)) * 0.07,
+          state.octoZ - 1.4 - 6.0 * smooth(run / 1.6)
+        );
+        thief.rotation.y = Math.PI * Math.max(0, 1 - run / 0.32);
+      } else {
+        // 停下来，转身对着镜头开始撬锁
+        thief.position.set(2.55, Math.sin(t * 3) * 0.012, state.octoZ - 7.4);
+        thief.rotation.y = Math.PI;
+      }
+
+      const swing = running ? Math.sin(t * 13) * 0.75 : 0;
+      legL.rotation.x = swing;
+      legR.rotation.x = -swing;
+
+      if (running) {
+        armL.rotation.x = 0.35 - swing * 0.6;
+        armL.rotation.z = -0.35;
+        armR.rotation.x = 1.15;
+        armR.rotation.z = 0.15;
+      } else {
+        const pry = smooth((t - 5.95) / 0.7);
+        const giveUp = smooth((t - 8.95) / 0.55);
+        const wob = Math.sin(t * 24) * 0.14 * pry * (1 - giveUp);
+        armR.rotation.x = (1.15 * (1 - pry) + (1.32 + wob) * pry) * (1 - giveUp) + 0.55 * giveUp;
+        armL.rotation.x = (0.35 * (1 - pry) + (1.32 - wob) * pry) * (1 - giveUp) + 0.55 * giveUp;
+        armL.rotation.z = -0.35 * (1 - pry) + (-0.08) * pry;
+      }
+
+      const fxNow = crackFx(t);
+      aura.material.opacity = (0.32 + Math.sin(t * 7) * 0.1 + fxNow.pulse * 0.4) * (1 - 0.8 * smooth((t - 8.95) / 0.55));
+      thief.updateMatrixWorld(true);
+    }
+
+    // ---- 数据包 ----
+    if (t < T_GRAB) {
+      state.packetMode = 'held';
+      tmpV.set(0, 0.74 + Math.sin(t * 3) * 0.02, -1.55);
+      octo.localToWorld(tmpV);
+      packet.position.copy(tmpV);
+      packet.rotation.set(Math.sin(t * 1.5) * 0.08, Math.sin(t * 1.1) * 0.12, 0);
+    } else if (state.packetMode === 'held') {
+      // 刚被抢的一瞬间：记录起点
+      tmpV.set(0, 0.74, -1.55);
+      octo.localToWorld(tmpV);
+      state.grabStart.copy(tmpV);
+      state.packetMode = 'flying';
+    } else if (state.packetMode === 'flying') {
+      handR.getWorldPosition(tmpV2);
+      const p = smooth((t - T_GRAB) / 0.32);
+      packet.position.lerpVectors(state.grabStart, tmpV2, p);
+      packet.rotation.z += dt * 6;
+      if (p >= 1) state.packetMode = 'stolen';
+    } else {
+      // 被抢之后：数据包跟着老辈子的手走；撬锁时被两只手抓住中间
+      if (t < 5.95) {
+        handR.getWorldPosition(tmpV2);
+      } else {
+        handR.getWorldPosition(handA);
+        handL.getWorldPosition(handB);
+        tmpV2.copy(handA).add(handB).multiplyScalar(0.5);
+        tmpV2.y += 0.04;
+      }
+      packet.position.copy(tmpV2);
+
+      const fxP = crackFx(t);
+      if (fxP.pulse > 0) {
+        packet.position.x += (Math.random() - 0.5) * 0.06 * fxP.pulse;
+        packet.position.y += (Math.random() - 0.5) * 0.06 * fxP.pulse;
+        packet.position.z += (Math.random() - 0.5) * 0.04 * fxP.pulse;
+      }
+      packet.rotation.z += dt * 2.2;
+      packet.rotation.x = Math.sin(t * 1.6) * 0.14;
+    }
+
+    // ---- 惊叹号 ----
+    const bangOn = (t > 4.28 && t < 5.9) ? Math.min(1, (t - 4.28) / 0.15) * Math.min(1, (5.9 - t) / 0.4) : 0;
+    bang.material.opacity = bangOn;
+    bang.position.set(octo.position.x, 2.32 + Math.sin(t * 3) * 0.06, octo.position.z - 0.15);
+
+    // ---- 镜头 ----
+    // 第一人称
+    fpPos.set(0, 1.16, -0.62);
+    octo.localToWorld(fpPos);
+    fpTarget.set(0, 1.06, -14);
+    octo.localToWorld(fpTarget);
+
+    // 第三人称
+    const ang = 0.52 + 0.12 * Math.sin(t * 0.6);
+    tpPos.set(
+      octo.position.x + Math.sin(ang) * 6.4,
+      2.55 + Math.sin(t * 0.8) * 0.12,
+      octo.position.z + Math.cos(ang) * 6.4
+    );
+    octoHead.copy(octo.position).add(tmpV.set(0, 1.02, 0));
+    thiefHead.copy(thief.position).add(tmpV2.set(0, 1.1, 0));
+    thiefHead.sub(octoHead);
+    if (thiefHead.length() > 9) thiefHead.setLength(9);
+    tpTarget.copy(octoHead).add(thiefHead.multiplyScalar(0.42));
+
+    // 特写：凑近看老辈子撬锁
+    closePos.set(thief.position.x + 2.6, thief.position.y + 1.8, thief.position.z + 3.7);
+    closeTgt.copy(packet.position).add(tmpV.set(0, 0.05, 0));
+
+    const k1 = smooth((t - 4.25) / 1.5);
+    const k2 = smooth((t - 6.05) / 1.35);
+    camPos.lerpVectors(fpPos, tpPos, k1);
+    camTgt.lerpVectors(fpTarget, tpTarget, k1);
+    if (k2 > 0) {
+      camPos.lerp(closePos, k2);
+      camTgt.lerp(closeTgt, k2);
+    }
+
+    // 被抢瞬间的轻微震动
+    const shake = 0.028 * Math.max(0, 1 - Math.abs(t - T_GRAB) / 0.45);
+    if (shake > 0) {
+      camPos.x += (Math.random() - 0.5) * shake;
+      camPos.y += (Math.random() - 0.5) * shake;
+    }
+
+    camera.position.copy(camPos);
+    camera.lookAt(camTgt);
+
+    // ---- 护盾涟漪 + 破解红光 ----
+    const fxCam = crackFx(t);
+    shield.position.copy(packet.position);
+    shield.lookAt(camera.position);
+    shield.scale.setScalar(1 + (1 - fxCam.pulse) * 1.8);
+    shield.material.opacity = fxCam.pulse * 0.95;
+    shield.visible = fxCam.pulse > 0.01;
+
+    pktGlow.material.opacity = 0.62 + fxCam.pulse * 0.5;
+    pktLight.intensity = 1.05 + fxCam.pulse * 1.8;
+    hackLight.position.copy(packet.position);
+    hackLight.intensity = fxCam.red * 3.4;
+
+    // 阳光跟随，保证阴影区域
+    sun.position.set(camera.position.x + 14, 26, camera.position.z + 16);
+    sun.target.position.set(camera.position.x, 0, camera.position.z - 8);
+    sun.target.updateMatrixWorld();
+
+    // ---- 文案 / 淡出 / 终幕 ----
+    setCaption(t);
+
+    fadeEl.style.opacity = String(smooth((t - T_FADE0) / (T_FADE1 - T_FADE0)));
+
+    if (t >= T_END && !state.ended) {
+      state.ended = true;
+      finaleEl.classList.add('show');
+      captionEl.style.opacity = '0';
+    }
+  }
+
+  /* ---------------- 尺寸 ---------------- */
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = camera.aspect < 0.92 ? 78 : 62;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ---------------- 主循环（60fps） ---------------- */
+  let last = performance.now();
+  let firstFrame = true;
+
+  renderer.setAnimationLoop(function () {
+    const now = performance.now();
+    let dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.06) dt = 0.06;
+    if (dt < 0) dt = 0;
+
+    if (!state.ended) {
+      state.time += dt;
+      update(state.time, dt);
+    }
+
+    renderer.render(scene, camera);
+
+    if (firstFrame) {
+      firstFrame = false;
+      window.__sceneStarted = true;
+      setCaption(state.time);
+    }
+  });
+
+  document.getElementById('replay').addEventListener('click', function () {
+    reset();
+    last = performance.now();
+  });
+
+  reset();
+})();
+</script>
 </body>
 </html>
