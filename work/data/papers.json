@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T13:09:19.539Z",
+  "updatedAt": "2026-12-04T01:10:15.300Z",
   "site": {
     "title": "作业答案中心",
     "subtitle": "选择试卷，查看题目与参考答案。逐题查看或整卷答案，由管理员统一设置。",
@@ -95,60 +95,6 @@
             "assets/uploads/p-shuxue-hw/05.jpg",
             "assets/uploads/p-shuxue-hw/06.jpg"
           ],
-          "questions": []
-        }
-      ],
-      "reviews": []
-    },
-    {
-      "id": "p-mx655b0y9ky",
-      "title": "英语试卷实卷",
-      "subject": "英语",
-      "grade": "七",
-      "date": "2026-12-02",
-      "summary": "感谢黄家佑提供！！！",
-      "mode": "full",
-      "cover": "",
-      "sections": [
-        {
-          "id": "s-mx655b13e5t",
-          "title": "题目与答案",
-          "kind": "images",
-          "note": "",
-          "images": [],
-          "questions": [
-            {
-              "id": "q-mx655b13vsh",
-              "label": "1",
-              "stem": "",
-              "images": [],
-              "answer": "",
-              "answerImages": []
-            }
-          ]
-        },
-        {
-          "id": "s-mx656pnod2l",
-          "title": "图片资料",
-          "kind": "images",
-          "note": "",
-          "images": [],
-          "questions": []
-        },
-        {
-          "id": "s-mx656qr0l6g",
-          "title": "图片资料",
-          "kind": "images",
-          "note": "",
-          "images": [],
-          "questions": []
-        },
-        {
-          "id": "s-mx656ry6ao3",
-          "title": "图片资料",
-          "kind": "images",
-          "note": "",
-          "images": [],
           "questions": []
         }
       ],
