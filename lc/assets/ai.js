@@ -8,14 +8,14 @@
      encrypted credentials (AES-256-GCM · PBKDF2-SHA256 120k)
      ============================================================ */
   const SECRET = {
-    v: 2, iter: 120000,
-    salt: 'UBn3YCsycm0TCP8dxRKy3w==',
-    iv: 'lCBXZ2SsnRj/m4rMYRjV9g==',
-    ct: 'DDmtUJuHNOn3UlWNlhdMwchXdq85rfzx3gG4LHysh8OAltHiQ3RWZSN+byG18vTz'
+    v: 3, iter: 120000,
+    salt: 'PKWtshlwBd9wMOmPHap4qw==',
+    iv: 'K+951zTLns79akWSZWXN7w==',
+    ct: '3ckgqxEIeq3iBVKgOAatlgV+gM5Q4VhGLH591WCqUMnD4k+eCVVE8uHiMlTc/ivx'
   };
-  const DEFAULT_BASE = 'https://api-inference.modelscope.cn/v1';
-  const DEFAULT_MODEL = 'ZhipuAI/GLM-5.3-Flash';
-  const COOKIE = 'olc_ai_key_ms';
+  const DEFAULT_BASE = 'https://api.deepseek.com/v1';
+  const DEFAULT_MODEL = 'deepseek-flash';
+  const COOKIE = 'olc_ai_key_ds';
   const CONF = 'olc-ai-config';
 
   async function decryptKey(password) {
@@ -44,10 +44,10 @@
   function cookieDel(name) { document.cookie = name + '=;path=/;max-age=0;SameSite=Lax'; }
   function getKey() {
     const fromCookie = cookieGet(COOKIE);
-    if (/^ms-/.test(fromCookie)) return fromCookie;
+    if (/^sk-/.test(fromCookie)) return fromCookie;
     try {
       const k = localStorage.getItem(COOKIE) || '';
-      return /^ms-/.test(k) ? k : '';
+      return /^sk-/.test(k) ? k : '';
     } catch (e) { return ''; }
   }
   function getCustom() {
@@ -83,17 +83,18 @@
     if (custom) list.push(custom.includes('{url}') ? custom.replace('{url}', encodeURIComponent(target)) : custom + encodeURIComponent(target));
     return list.concat(BUILTIN_PROXIES.map(fn => fn(target)));
   }
-  async function apiFetch(cfg, body) {
-    const proxies = proxyList(chatURL(cfg.base));
+  async function apiStream(cfg, body, onDelta) {
+    const target = chatURL(cfg.base);
+    const proxies = proxyList(target);
     let lastErr = null;
     const started = Date.now();
     for (let i = 0; i < proxies.length; i++) {
       const remain = 100000 - (Date.now() - started);
       if (remain < 1500) { lastErr = lastErr || new Error('连接 AI 服务超时'); break; }
       const url = proxies[i];
+      const direct = url === target;
       const ctrl = new AbortController();
-      const per = i === 0 ? 60000 : 12000;
-      const timer = setTimeout(() => ctrl.abort(), Math.min(per, remain));
+      const timer = setTimeout(() => ctrl.abort(), Math.min(direct ? 60000 : 20000, remain));
       try {
         const res = await fetch(url, {
           method: 'POST', signal: ctrl.signal,
@@ -101,22 +102,55 @@
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + cfg.key
           },
-          body: JSON.stringify(body)
+          body: JSON.stringify(Object.assign({}, body, { stream: true }))
         });
-        clearTimeout(timer);
-        const text = await res.text();
-        let data = null;
-        try { data = JSON.parse(text); } catch (e) {}
         if (!res.ok) {
+          clearTimeout(timer);
+          const text = await res.text();
+          let data = null;
+          try { data = JSON.parse(text); } catch (e) {}
           lastErr = new Error((data && data.error && data.error.message) || ('请求失败 HTTP ' + res.status));
-          // auth error is definitive
           if (res.status === 401 || res.status === 403) break;
           continue;
         }
-        if (!data) throw new Error('返回内容不是 JSON');
-        if (data.error) { lastErr = new Error(data.error.message || '上游返回错误'); continue; }
-        if (!data.choices) { lastErr = new Error('上游返回格式异常'); continue; }
-        return data;
+        const ct = res.headers.get('content-type') || '';
+        if (!/event-stream/i.test(ct) || !res.body) {
+          const text = await res.text();
+          clearTimeout(timer);
+          let data = null;
+          try { data = JSON.parse(text); } catch (e) { throw new Error('返回内容不是 JSON'); }
+          if (data.error) { lastErr = new Error(data.error.message || '上游返回错误'); continue; }
+          const msg = data.choices && data.choices[0] && data.choices[0].message;
+          if (!msg) throw new Error('上游返回格式异常');
+          const full = msg.content || '';
+          if (full) onDelta(full, full);
+          return { text: full, reasoning: msg.reasoning_content || '' };
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder('utf-8');
+        let buf = '', full = '', reasoning = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let idx;
+          while ((idx = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, idx).trim();
+            buf = buf.slice(idx + 1);
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === '[DONE]') continue;
+            try {
+              const j = JSON.parse(payload);
+              const d = j.choices && j.choices[0] && j.choices[0].delta;
+              if (!d) continue;
+              if (d.reasoning_content) reasoning += d.reasoning_content;
+              if (d.content) { full += d.content; onDelta(full, d.content); }
+            } catch (e) {}
+          }
+        }
+        clearTimeout(timer);
+        return { text: full, reasoning };
       } catch (e) {
         clearTimeout(timer);
         lastErr = e;
@@ -339,7 +373,7 @@
       <aside class="ai-panel" id="aiPanel" aria-label="AI 老师">
         <div class="ai-panel-head">
           <span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z"/></svg></span>
-          <div class="t"><b>AI 老师</b><span>GLM · PAGE MCP</span></div>
+          <div class="t"><b>AI 老师</b><span>DEEPSEEK · PAGE MCP</span></div>
           <button class="close" id="aiClose" aria-label="关闭" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="ai-context" id="aiCtx"></div>
@@ -451,7 +485,7 @@
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
         <h3>解锁 AI 老师</h3>
-        <p>默认使用 ModelScope 上的 <b>GLM-5.3-Flash</b>，密钥以密文保存在本站代码中；也可以填入任意 OpenAI 格式的接口。</p>
+        <p>默认使用 DeepSeek 的 <b>deepseek-flash</b>（已关闭思考、流式输出），密钥以密文保存在本站代码中；也可以填入任意 OpenAI 格式的接口。</p>
         <div class="ai-seg" role="tablist">
           <button id="aiModeDefault" class="on" type="button">课程默认</button>
           <button id="aiModeCustom" type="button">自定义 API</button>
@@ -577,7 +611,7 @@
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="17" r="3"/></svg></span>
         <h3>API 设置</h3>
-        <p>默认接口为 ModelScope 的 GLM-5.3-Flash。也可以使用任意 OpenAI 兼容接口；配置只保存在本机浏览器。</p>
+        <p>默认接口为 DeepSeek 的 deepseek-flash（关闭思考、流式输出）。也可以使用任意 OpenAI 兼容接口；配置只保存在本机浏览器。</p>
         <div>
           <label for="aiSBase">Base URL</label>
           <input id="aiSBase" type="url" value="${esc(cfg.custom ? cfg.base : '')}" placeholder="${DEFAULT_BASE}" autocomplete="off">
@@ -597,7 +631,7 @@
           <button class="btn" id="aiSBack" type="button">返回对话</button>
           <button class="btn" id="aiSProxy" type="button">代理</button>
         </div>
-        <p class="fine">当前：${esc(cfg.custom ? cfg.base + ' · ' + cfg.model : 'ModelScope · ' + DEFAULT_MODEL)}。接口必须允许浏览器跨域（CORS）；若直连失败，可在「代理」中填写自建跨域代理前缀。</p>
+        <p class="fine">当前：${esc(cfg.custom ? cfg.base + ' · ' + cfg.model : 'DeepSeek · ' + DEFAULT_MODEL)}。接口必须允许浏览器跨域（CORS）；若直连失败，可在「代理」中填写自建跨域代理前缀。</p>
       </div>`;
     $('#aiSSave').addEventListener('click', () => {
       const base = $('#aiSBase').value.trim();
@@ -692,6 +726,31 @@
     return { clean: text.replace(re, '').trim(), calls };
   }
 
+  function beginBot() {
+    const chat = $('#aiChat'); if (!chat) return null;
+    const div = document.createElement('div');
+    div.className = 'ai-msg bot';
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+  function streamPainter(el) {
+    let latest = '', scheduled = false;
+    const paint = () => {
+      scheduled = false;
+      el.innerHTML = renderMD(latest);
+      const chat = $('#aiChat'); if (chat) chat.scrollTop = chat.scrollHeight;
+    };
+    return {
+      update(t) { latest = t; if (!scheduled) { scheduled = true; requestAnimationFrame(paint); } },
+      final(t) { latest = t; paint(); }
+    };
+  }
+  function remember(role, content) {
+    state.history.push({ role, content });
+    try { sessionStorage.setItem('olc-ai-history', JSON.stringify(state.history.slice(-24))); } catch (e) {}
+  }
+
   async function ask(text) {
     text = (text || '').trim();
     if (!text || state.busy) return;
@@ -710,18 +769,19 @@
       let finalText = '';
       let lead = '';
       for (let round = 0; round < 4; round++) {
-        const data = await apiFetch(cfg, {
-          model: cfg.model,
-          messages,
-          temperature: 0.6,
-          max_tokens: 1800
-        });
-        const msg = data && data.choices && data.choices[0] && data.choices[0].message;
-        if (!msg) throw new Error('AI 返回为空');
-        const raw = msg.content || msg.reasoning_content || '';
+        const body = { model: cfg.model, messages, temperature: 0.6, max_tokens: 1800 };
+        if (/deepseek\.com/i.test(cfg.base)) body.thinking = { type: 'disabled' };
+        let el = null, painter = null;
+        const onDelta = (full) => {
+          if (!el) { typing(false); el = beginBot(); painter = streamPainter(el); }
+          painter.update(full);
+        };
+        const out = await apiStream(cfg, body, onDelta);
+        const raw = out.text || '';
         const { clean, calls } = extractTools(raw);
         if (calls.length && round < 3) {
           typing(false);
+          if (el) { if (clean) painter.final(clean); else el.remove(); }
           messages.push({ role: 'assistant', content: raw });
           const results = [];
           for (const call of calls.slice(0, 2)) {
@@ -734,12 +794,19 @@
           typing(true);
           continue;
         }
-        finalText = (lead + clean).trim() || raw.replace(/<<<TOOL[\s\S]*?>>>/g, '').trim();
+        finalText = (lead + clean).trim() || out.reasoning || '';
+        if (el) {
+          if (finalText) painter.final(finalText);
+          else el.remove();
+        } else if (finalText) {
+          const b = beginBot();
+          if (b) streamPainter(b).final(finalText);
+        }
+        if (finalText) remember('assistant', finalText);
         break;
       }
       typing(false);
-      if (!finalText) finalText = '我收到了，但这次没有生成有效回复，请再问一次。';
-      addMsg('bot', finalText);
+      if (!finalText) addMsg('bot', '我收到了，但这次没有生成有效回复，请再问一次。');
     } catch (err) {
       typing(false);
       const m = err && err.message ? err.message : String(err);
