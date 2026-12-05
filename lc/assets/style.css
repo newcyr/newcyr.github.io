@@ -478,6 +478,14 @@ pre.code .fn{color:#7fd7ff}
 .ai-unlock input:focus{border-color:var(--lime)}
 .ai-unlock .err{color:#ff6b5e;font-size:11.5px;min-height:16px}
 .ai-unlock .fine{font-size:10.5px;color:var(--ink-faint);line-height:1.7}
+.ai-seg{display:flex;border:1px solid var(--line);padding:3px;gap:3px}
+.ai-seg button{flex:1;padding:8px 6px;border:0;background:none;color:var(--ink-muted);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.ai-seg button:hover{color:var(--ink)}
+.ai-seg button.on{background:var(--lime);color:var(--canvas)}
+.ai-pane{display:flex;flex-direction:column;gap:12px}
+.ai-pane[hidden]{display:none}
+.ai-row{display:flex;gap:8px}
+.ai-row .btn{flex:1;height:36px;padding:0 6px;font-size:9.5px}
 .ai-driver{
   position:absolute;right:-4px;top:50%;width:8px;height:38px;border:1px solid var(--lime);
   background:var(--panel);cursor:ew-resize;transform:translateY(-50%);

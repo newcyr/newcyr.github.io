@@ -9,13 +9,14 @@
      ============================================================ */
   const SECRET = {
     v: 2, iter: 120000,
-    salt: 'SOxdnih18/4cHgOdlbUnHg==',
-    iv: 'BflqlMw9PClV1TghWq/wWw==',
-    ct: 'rHbykYSaf0A/zT2D0LNrv6+QLh64JFXlie3GoQVTQ974c73tLW+eMpReCYn+aX7ku/gfYxNY/Y9ROyAYpo+PgQ=='
+    salt: 'UBn3YCsycm0TCP8dxRKy3w==',
+    iv: 'lCBXZ2SsnRj/m4rMYRjV9g==',
+    ct: 'DDmtUJuHNOn3UlWNlhdMwchXdq85rfzx3gG4LHysh8OAltHiQ3RWZSN+byG18vTz'
   };
-  const ENDPOINT = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
-  const MODEL = 'glm-4.5-flash';
-  const COOKIE = 'olc_ai_key';
+  const DEFAULT_BASE = 'https://api-inference.modelscope.cn/v1';
+  const DEFAULT_MODEL = 'ZhipuAI/GLM-5.3-Flash';
+  const COOKIE = 'olc_ai_key_ms';
+  const CONF = 'olc-ai-config';
 
   async function decryptKey(password) {
     const C = window.CryptoJS;
@@ -43,46 +44,62 @@
   function cookieDel(name) { document.cookie = name + '=;path=/;max-age=0;SameSite=Lax'; }
   function getKey() {
     const fromCookie = cookieGet(COOKIE);
-    if (fromCookie) return fromCookie;
-    try { return localStorage.getItem(COOKIE) || ''; } catch (e) { return ''; }
+    if (/^ms-/.test(fromCookie)) return fromCookie;
+    try {
+      const k = localStorage.getItem(COOKIE) || '';
+      return /^ms-/.test(k) ? k : '';
+    } catch (e) { return ''; }
+  }
+  function getCustom() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CONF) || 'null');
+      return c && c.key ? c : null;
+    } catch (e) { return null; }
+  }
+  function activeConfig() {
+    const c = getCustom();
+    if (c && c.key) {
+      return { base: c.base || DEFAULT_BASE, model: c.model || DEFAULT_MODEL, key: c.key, custom: true };
+    }
+    return { base: DEFAULT_BASE, model: DEFAULT_MODEL, key: getKey(), custom: false };
+  }
+  function chatURL(base) {
+    let u = String(base || DEFAULT_BASE).trim().replace(/\/+$/, '');
+    if (/\/chat\/completions$/.test(u)) return u;
+    if (/\/v1$/.test(u)) return u + '/chat/completions';
+    return u + '/v1/chat/completions';
   }
 
   /* ============================================================
      proxied fetch (CORS fallbacks)
      ============================================================ */
   const BUILTIN_PROXIES = [
-    (u) => u,
-    (u) => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-    (u) => 'https://test.cors.workers.dev/?' + encodeURIComponent(u),
-    (u) => 'https://api.cors.lol/?url=' + encodeURIComponent(u),
-    (u) => 'https://cors.eu.org/' + u,
-    (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-    (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)
+    (u) => u
   ];
-  function proxyList() {
+  function proxyList(target) {
     let custom = '';
     try { custom = localStorage.getItem('olc-ai-proxy') || ''; } catch (e) {}
     const list = [];
-    if (custom) list.push((u) => custom.includes('{url}') ? custom.replace('{url}', encodeURIComponent(u)) : custom + encodeURIComponent(u));
-    return list.concat(BUILTIN_PROXIES);
+    if (custom) list.push(custom.includes('{url}') ? custom.replace('{url}', encodeURIComponent(target)) : custom + encodeURIComponent(target));
+    return list.concat(BUILTIN_PROXIES.map(fn => fn(target)));
   }
-  async function apiFetch(key, body, signal) {
-    const proxies = proxyList();
+  async function apiFetch(cfg, body) {
+    const proxies = proxyList(chatURL(cfg.base));
     let lastErr = null;
     const started = Date.now();
     for (let i = 0; i < proxies.length; i++) {
-      const remain = 38000 - (Date.now() - started);
+      const remain = 90000 - (Date.now() - started);
       if (remain < 1500) { lastErr = lastErr || new Error('连接 AI 服务超时'); break; }
-      const url = proxies[i](ENDPOINT);
+      const url = proxies[i];
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), Math.min(12000, remain));
+      const per = i === 0 ? 45000 : 12000;
+      const timer = setTimeout(() => ctrl.abort(), Math.min(per, remain));
       try {
         const res = await fetch(url, {
           method: 'POST', signal: ctrl.signal,
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + key,
-            'X-Api-Key': key
+            'Authorization': 'Bearer ' + cfg.key
           },
           body: JSON.stringify(body)
         });
@@ -133,47 +150,21 @@
       '你只能操作当前站点 newcyr.github.io/lc 下的页面元素，不能访问外部网站，不能伪造用户身份。',
       '你可以调用 mcp_* 工具在页面上点击、输入、删除、按键、滚动、高亮、跳转，帮助用户完成操作。',
       '当用户要求"帮我点/输入/删除/跳到"时，优先调用工具；操作前用一句话说明要做什么，操作后用一句话确认。',
+      '页面工具使用文本协议（多数接口不支持原生 function calling）：需要操作时，在回答末尾单独一行输出：',
+      '<<<TOOL {"name":"mcp_click","args":{"target":"开始学习"}} >>>',
+      '可用工具：mcp_click(target)、mcp_type(text,target,mode)、mcp_clear(target)、mcp_key(key)、mcp_scroll(target)、mcp_highlight(target)、mcp_inspect(target)、mcp_navigate(url)。',
+      '一次最多输出 2 条指令；系统会执行并把结果发给你，你再给出最终答复。用户只是问知识时不要输出工具指令。',
       '如果问题与 C++ 或本题无关，可以简短回答，但要引导学生回到学习内容。',
       '',
       '当前页面：' + c.title,
       '当前 URL：' + c.url,
       c.chapter ? ('所属章节：' + c.chapter) : '',
       c.problem ? ('当前题目：' + c.problem) : '',
-      '页面正文如下（供你理解用户在看什么）：',
-      '"""',
+      '页面正文如下（供你理解用户在看什么）：',      '"""',
       c.text,
       '"""'
     ].filter(Boolean).join('\n');
   }
-
-  const TOOLS = [
-    { type: 'function', function: {
-      name: 'mcp_click', description: '点击当前页面上的元素。target 可以是 CSS 选择器，也可以是按钮/链接的可见文字。',
-      parameters: { type: 'object', properties: { target: { type: 'string', description: 'CSS 选择器或可见文字' } }, required: ['target'] } } },
-    { type: 'function', function: {
-      name: 'mcp_type', description: '向输入框模拟键盘输入文字。target 省略时使用当前聚焦的输入框。mode 为 append（追加，默认）或 replace（替换）。',
-      parameters: { type: 'object', properties: {
-        text: { type: 'string' }, target: { type: 'string' }, mode: { type: 'string', enum: ['append', 'replace'] }
-      }, required: ['text'] } } },
-    { type: 'function', function: {
-      name: 'mcp_clear', description: '清空输入框内容（模拟全选删除）。target 省略时使用当前聚焦的输入框。',
-      parameters: { type: 'object', properties: { target: { type: 'string' } } } } },
-    { type: 'function', function: {
-      name: 'mcp_key', description: '模拟按下键盘按键，如 Backspace、Enter、Escape、Tab、ArrowDown。',
-      parameters: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } } },
-    { type: 'function', function: {
-      name: 'mcp_scroll', description: '把某个元素滚动到视野内，或滚动页面。target 省略时滚动到底部。',
-      parameters: { type: 'object', properties: { target: { type: 'string' } } } } },
-    { type: 'function', function: {
-      name: 'mcp_highlight', description: '高亮页面上的某个元素，帮助用户定位。',
-      parameters: { type: 'object', properties: { target: { type: 'string' } }, required: ['target'] } } },
-    { type: 'function', function: {
-      name: 'mcp_inspect', description: '读取页面上某个元素的文字内容。',
-      parameters: { type: 'object', properties: { target: { type: 'string' } }, required: ['target'] } } },
-    { type: 'function', function: {
-      name: 'mcp_navigate', description: '在当前站点 /lc 内跳转，例如 chapter.html?c=101 或 problem.html?c=100&p=P1001。不允许外部链接。',
-      parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] } } }
-  ];
 
   function findEl(target) {
     if (!target) return null;
@@ -443,7 +434,7 @@
   }
 
   function initLockUI() {
-    const key = getKey();
+    const key = activeConfig().key;
     state.locked = !key;
     const tab = $('#aiTab');
     if (tab) tab.classList.toggle('locked', state.locked);
@@ -455,19 +446,53 @@
 
   function renderUnlock() {
     const body = $('#aiBody');
+    const cur = getCustom() || {};
     body.innerHTML = `
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
         <h3>解锁 AI 老师</h3>
-        <p>API 凭据以 AES-256-GCM 密文保存在本站代码中。输入一次课程密码完成解锁，密钥会写入浏览器 Cookie，无需再次输入。</p>
-        <div>
-          <label for="aiPass">课程密码</label>
-          <input id="aiPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+        <p>默认使用 ModelScope 上的 <b>GLM-5.3-Flash</b>，密钥以密文保存在本站代码中；也可以填入任意 OpenAI 格式的接口。</p>
+        <div class="ai-seg" role="tablist">
+          <button id="aiModeDefault" class="on" type="button">课程默认</button>
+          <button id="aiModeCustom" type="button">自定义 API</button>
         </div>
-        <div class="err" id="aiErr"></div>
-        <button class="btn primary" id="aiUnlockBtn" type="button" style="width:100%">解锁并载入</button>
-        <p class="fine">解锁后 API Key 仅存于你的浏览器 Cookie（站点路径 /），不会上传到除大模型服务外的任何地方。可随时在面板底部「锁定」清除。若浏览器直连被跨域策略拦截，会依次尝试公共跨域代理；如不希望使用公共代理，请在「代理」中填写自建代理前缀。</p>
+        <div class="ai-pane" id="aiDefaultPane">
+          <div>
+            <label for="aiPass">课程密码</label>
+            <input id="aiPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+          </div>
+          <div class="err" id="aiErr"></div>
+          <button class="btn primary" id="aiUnlockBtn" type="button" style="width:100%">解锁并载入</button>
+          <p class="fine">默认接口已支持浏览器直连，无需代理。解锁后 API Key 仅存于你的浏览器 Cookie（站点路径 /），不会上传到除大模型服务外的任何地方。可随时在面板底部「API」或「锁定」管理。</p>
+        </div>
+        <div class="ai-pane" id="aiCustomPane" hidden>
+          <div>
+            <label for="aiBase">接口地址 · OpenAI 兼容 Base URL</label>
+            <input id="aiBase" type="url" placeholder="https://api.openai.com/v1" value="${esc(cur.base || '')}" autocomplete="off">
+          </div>
+          <div>
+            <label for="aiModel">模型名称</label>
+            <input id="aiModel" type="text" placeholder="gpt-4o-mini" value="${esc(cur.model || '')}" autocomplete="off">
+          </div>
+          <div>
+            <label for="aiKey">API Key</label>
+            <input id="aiKey" type="password" placeholder="sk-..." value="${esc(cur.key || '')}" autocomplete="off">
+          </div>
+          <div class="err" id="aiCErr"></div>
+          <button class="btn primary" id="aiCSave" type="button" style="width:100%">保存并解锁</button>
+          <p class="fine">自定义配置只保存在本机浏览器 localStorage，不会写入站点代码，也不经过本站服务器。接口需允许浏览器跨域访问。</p>
+        </div>
       </div>`;
+    const paneD = $('#aiDefaultPane'), paneC = $('#aiCustomPane');
+    const modeD = $('#aiModeDefault'), modeC = $('#aiModeCustom');
+    const setMode = (custom) => {
+      paneD.hidden = custom; paneC.hidden = !custom;
+      modeD.classList.toggle('on', !custom); modeC.classList.toggle('on', custom);
+      setTimeout(() => { const el = custom ? $('#aiBase') : $('#aiPass'); if (el) el.focus(); }, 30);
+    };
+    modeD.addEventListener('click', () => setMode(false));
+    modeC.addEventListener('click', () => setMode(true));
+
     const pass = $('#aiPass'), err = $('#aiErr'), btn = $('#aiUnlockBtn');
     const submit = async () => {
       err.textContent = '';
@@ -479,6 +504,7 @@
         try { localStorage.setItem(COOKIE, key); } catch (e) {}
         state.locked = false;
         const tab = $('#aiTab'); if (tab) tab.classList.remove('locked');
+        toast('AI 老师已解锁');
         renderChat();
       } catch (e) {
         console.error('[AI unlock]', e);
@@ -488,10 +514,30 @@
     };
     btn.addEventListener('click', submit);
     pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+
+    const saveCustom = () => {
+      const base = $('#aiBase').value.trim();
+      const model = $('#aiModel').value.trim();
+      const keyV = $('#aiKey').value.trim();
+      const ce = $('#aiCErr');
+      ce.textContent = '';
+      if (!/^https?:\/\//i.test(base)) { ce.textContent = '请填写完整的 Base URL（以 http:// 或 https:// 开头）'; return; }
+      if (!model) { ce.textContent = '请填写模型名称'; return; }
+      if (keyV.length < 8) { ce.textContent = '请填写有效的 API Key'; return; }
+      try {
+        localStorage.setItem(CONF, JSON.stringify({ base, model, key: keyV }));
+      } catch (e) { ce.textContent = '无法保存到浏览器：' + (e && e.message || e); return; }
+      state.locked = false;
+      const tab = $('#aiTab'); if (tab) tab.classList.remove('locked');
+      toast('已使用自定义 API');
+      renderChat();
+    };
+    $('#aiCSave').addEventListener('click', saveCustom);
   }
 
   function renderChat() {
     const body = $('#aiBody');
+    const cfg = activeConfig();
     body.innerHTML = `
       <div class="ai-chat" id="aiChat"></div>
       <div class="ai-suggest" id="aiSuggest"></div>
@@ -499,7 +545,7 @@
         <textarea id="aiPrompt" rows="1" placeholder="问老师：这道题为什么这样写？"></textarea>
         <button class="ai-send" id="aiSend" aria-label="发送" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12l16-7-6 16-2.5-6.5L4 12z"/></svg></button>
       </div>
-      <div class="ai-foot"><span>密文解锁 · PAGE MCP 已启用</span><span><button id="aiProxy">代理</button> · <button id="aiLock">锁定</button></span></div>`;
+      <div class="ai-foot"><span>${cfg.custom ? '自定义 API' : '密文解锁'} · PAGE MCP 已启用</span><span><button id="aiApi">API</button> · <button id="aiLock">锁定</button></span></div>`;
     const chat = $('#aiChat');
     state.history.forEach(m => addMsg(m.role, m.content, false));
     if (!state.history.length) {
@@ -513,19 +559,77 @@
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(ta.value); } });
     send.addEventListener('click', () => ask(ta.value));
     $('#aiLock').addEventListener('click', () => {
-      cookieDel(COOKIE); try { localStorage.removeItem(COOKIE); } catch (e) {}
+      cookieDel(COOKIE);
+      try { localStorage.removeItem(COOKIE); localStorage.removeItem(CONF); localStorage.removeItem('olc-ai-history'); } catch (e) {}
+      state.history = [];
       state.locked = true; const tab = $('#aiTab'); if (tab) tab.classList.add('locked');
       renderUnlock();
     });
-    $('#aiProxy').addEventListener('click', () => {
+    $('#aiApi').addEventListener('click', renderApiSettings);
+
+    renderSuggest();
+  }
+
+  function renderApiSettings() {
+    const body = $('#aiBody');
+    const cfg = activeConfig();
+    body.innerHTML = `
+      <div class="ai-unlock">
+        <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="17" r="3"/></svg></span>
+        <h3>API 设置</h3>
+        <p>默认接口为 ModelScope 的 GLM-5.3-Flash。也可以使用任意 OpenAI 兼容接口；配置只保存在本机浏览器。</p>
+        <div>
+          <label for="aiSBase">Base URL</label>
+          <input id="aiSBase" type="url" value="${esc(cfg.custom ? cfg.base : '')}" placeholder="${DEFAULT_BASE}" autocomplete="off">
+        </div>
+        <div>
+          <label for="aiSModel">模型名称</label>
+          <input id="aiSModel" type="text" value="${esc(cfg.custom ? cfg.model : '')}" placeholder="${DEFAULT_MODEL}" autocomplete="off">
+        </div>
+        <div>
+          <label for="aiSKey">API Key</label>
+          <input id="aiSKey" type="password" value="${esc(cfg.custom ? cfg.key : '')}" placeholder="留空则继续使用课程默认密钥" autocomplete="off">
+        </div>
+        <div class="err" id="aiSErr"></div>
+        <button class="btn primary" id="aiSSave" type="button" style="width:100%">保存并重启对话</button>
+        <div class="ai-row">
+          <button class="btn" id="aiSReset" type="button">恢复默认</button>
+          <button class="btn" id="aiSBack" type="button">返回对话</button>
+          <button class="btn" id="aiSProxy" type="button">代理</button>
+        </div>
+        <p class="fine">当前：${esc(cfg.custom ? cfg.base + ' · ' + cfg.model : 'ModelScope · ' + DEFAULT_MODEL)}。接口必须允许浏览器跨域（CORS）；若直连失败，可在「代理」中填写自建跨域代理前缀。</p>
+      </div>`;
+    $('#aiSSave').addEventListener('click', () => {
+      const base = $('#aiSBase').value.trim();
+      const model = $('#aiSModel').value.trim();
+      const key = $('#aiSKey').value.trim();
+      const err = $('#aiSErr');
+      err.textContent = '';
+      if (!base && !model && !key) {
+        try { localStorage.removeItem(CONF); } catch (e) {}
+        state.history = [];
+        renderChat(); toast('已恢复默认 API'); return;
+      }
+      if (!/^https?:\/\//i.test(base)) { err.textContent = '请填写完整的 Base URL'; return; }
+      if (!model) { err.textContent = '请填写模型名称'; return; }
+      if (key.length < 8) { err.textContent = '请填写有效的 API Key'; return; }
+      try { localStorage.setItem(CONF, JSON.stringify({ base, model, key })); } catch (e) { err.textContent = '保存失败：' + (e && e.message || e); return; }
+      state.history = [];
+      renderChat(); toast('API 设置已保存');
+    });
+    $('#aiSReset').addEventListener('click', () => {
+      try { localStorage.removeItem(CONF); } catch (e) {}
+      state.history = [];
+      if (getKey()) { renderChat(); toast('已恢复默认 API'); } else { renderUnlock(); toast('已清除自定义 API'); }
+    });
+    $('#aiSBack').addEventListener('click', () => { if (activeConfig().key) renderChat(); else renderUnlock(); });
+    $('#aiSProxy').addEventListener('click', () => {
       const cur = (() => { try { return localStorage.getItem('olc-ai-proxy') || ''; } catch (e) { return ''; } })();
       const v = window.prompt('自定义跨域代理前缀（用 {url} 代表目标地址，留空恢复直连）：', cur);
       if (v === null) return;
       try { v.trim() ? localStorage.setItem('olc-ai-proxy', v.trim()) : localStorage.removeItem('olc-ai-proxy'); } catch (e) {}
       toast('代理设置已保存');
     });
-
-    renderSuggest();
   }
 
   function renderSuggest() {
@@ -575,49 +679,62 @@
     } else if (el) el.remove();
   }
 
+  function extractTools(text) {
+    const calls = [];
+    const re = /<<<TOOL\s*([\s\S]*?)\s*>>>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      try {
+        const t = JSON.parse(m[1].trim());
+        if (t && /^mcp_[a-z]+$/.test(t.name || '')) calls.push({ name: t.name, args: t.args || {} });
+      } catch (e) {}
+    }
+    return { clean: text.replace(re, '').trim(), calls };
+  }
+
   async function ask(text) {
     text = (text || '').trim();
     if (!text || state.busy) return;
-    const key = getKey();
-    if (!key) { renderUnlock(); return; }
+    const cfg = activeConfig();
+    if (!cfg.key) { renderUnlock(); return; }
     const ta = $('#aiPrompt'); if (ta) ta.value = '';
     addMsg('user', text);
     state.busy = true;
     const send = $('#aiSend'); if (send) send.disabled = true;
     typing(true);
     try {
-      const c = pageContext();
       const messages = [
         { role: 'system', content: systemPrompt() },
         ...state.history.filter(m => m.role === 'user' || m.role === 'assistant').slice(-10)
       ];
       let finalText = '';
+      let lead = '';
       for (let round = 0; round < 4; round++) {
-        const data = await apiFetch(key, {
-          model: MODEL,
+        const data = await apiFetch(cfg, {
+          model: cfg.model,
           messages,
-          tools: TOOLS,
-          tool_choice: 'auto',
           temperature: 0.6,
           max_tokens: 1800
         });
         const msg = data && data.choices && data.choices[0] && data.choices[0].message;
         if (!msg) throw new Error('AI 返回为空');
-        const calls = msg.tool_calls || [];
-        if (calls.length) {
+        const raw = msg.content || msg.reasoning_content || '';
+        const { clean, calls } = extractTools(raw);
+        if (calls.length && round < 3) {
           typing(false);
-          messages.push({ role: 'assistant', content: msg.content || '', tool_calls: msg.tool_calls });
-          for (const call of calls) {
-            let args = {};
-            try { args = JSON.parse(call.function.arguments || '{}'); } catch (e) {}
-            const result = await runTool(call.function.name, args);
-            addToolChip(call.function.name, args, result);
-            messages.push({ role: 'tool', tool_call_id: call.id, content: result });
+          messages.push({ role: 'assistant', content: raw });
+          const results = [];
+          for (const call of calls.slice(0, 2)) {
+            const result = await runTool(call.name, call.args);
+            addToolChip(call.name, call.args, result);
+            results.push(call.name + ' → ' + result);
           }
+          if (clean) lead += clean + '\n\n';
+          messages.push({ role: 'user', content: '工具执行结果：\n' + results.join('\n') + '\n请根据结果继续；如果操作已完成，直接给用户最终答复，不要重复输出相同工具指令。' });
           typing(true);
           continue;
         }
-        finalText = msg.content || msg.reasoning_content || '';
+        finalText = (lead + clean).trim() || raw.replace(/<<<TOOL[\s\S]*?>>>/g, '').trim();
         break;
       }
       typing(false);
@@ -628,9 +745,11 @@
       const m = err && err.message ? err.message : String(err);
       let hint = m;
       if (/Failed to fetch|NetworkError|load failed/i.test(m)) {
-        hint = '网络请求被浏览器拦截（CORS）。可以点面板底部「代理」设置一个支持 POST 的跨域代理前缀后重试。';
+        hint = '网络请求被浏览器拦截（CORS）。可以在「API」设置中换用支持跨域的接口，或填写自建代理前缀后重试。';
       } else if (/aborted|abort/i.test(m)) {
-        hint = '请求超时或被中断。请检查网络，或在面板底部「代理」中填写可用的跨域代理后重试。';
+        hint = '请求超时或被中断。请检查网络，或在「API」设置中填写可用的跨域代理后重试。';
+      } else if (/401|403|Unauthorized|invalid.*key/i.test(m)) {
+        hint = 'API Key 无效或没有权限。请在「API」设置中检查 Key 与模型名称。';
       }
       addMsg('bot', '抱歉，AI 服务暂时不可用：' + hint);
     } finally {
