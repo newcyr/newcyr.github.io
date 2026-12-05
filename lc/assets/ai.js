@@ -69,10 +69,13 @@
   async function apiFetch(key, body, signal) {
     const proxies = proxyList();
     let lastErr = null;
+    const started = Date.now();
     for (let i = 0; i < proxies.length; i++) {
+      const remain = 38000 - (Date.now() - started);
+      if (remain < 1500) { lastErr = lastErr || new Error('连接 AI 服务超时'); break; }
       const url = proxies[i](ENDPOINT);
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 22000);
+      const timer = setTimeout(() => ctrl.abort(), Math.min(12000, remain));
       try {
         const res = await fetch(url, {
           method: 'POST', signal: ctrl.signal,
@@ -626,6 +629,8 @@
       let hint = m;
       if (/Failed to fetch|NetworkError|load failed/i.test(m)) {
         hint = '网络请求被浏览器拦截（CORS）。可以点面板底部「代理」设置一个支持 POST 的跨域代理前缀后重试。';
+      } else if (/aborted|abort/i.test(m)) {
+        hint = '请求超时或被中断。请检查网络，或在面板底部「代理」中填写可用的跨域代理后重试。';
       }
       addMsg('bot', '抱歉，AI 服务暂时不可用：' + hint);
     } finally {
