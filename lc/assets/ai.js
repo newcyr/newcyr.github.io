@@ -88,11 +88,11 @@
     let lastErr = null;
     const started = Date.now();
     for (let i = 0; i < proxies.length; i++) {
-      const remain = 90000 - (Date.now() - started);
+      const remain = 100000 - (Date.now() - started);
       if (remain < 1500) { lastErr = lastErr || new Error('连接 AI 服务超时'); break; }
       const url = proxies[i];
       const ctrl = new AbortController();
-      const per = i === 0 ? 45000 : 12000;
+      const per = i === 0 ? 60000 : 12000;
       const timer = setTimeout(() => ctrl.abort(), Math.min(per, remain));
       try {
         const res = await fetch(url, {
