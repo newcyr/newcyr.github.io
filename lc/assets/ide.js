@@ -103,7 +103,7 @@
     state.key = 'id:' + id;
     const crumb = $('#ideCrumb'); if (crumb) crumb.textContent = id;
     const back = $('#backProblem');
-    if (back) back.href = 'custom.html?id=' + encodeURIComponent(id);
+    if (back) back.href = 'custom.html?id=' + encodeURIComponent(id) + '&v=20261206i';
     document.title = (id + ' ' + (payload.title || '') + ' · AI IDE · OPEN LEARN C++').trim();
 
     const md = (window.OLC_AI && OLC_AI.markdown) ? OLC_AI.markdown(payload.markdown || '') : '<pre>' + esc(payload.markdown || '') + '</pre>';

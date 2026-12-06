@@ -9,6 +9,7 @@
   const CACHE_PREFIX = 'olc-custom:';
   const EXPLAIN_PREFIX = 'olc-custom-explained:';
   const DIFF = ['暂无', '入门', '普及-', '普及/提高-', '普及+/提高', '提高+/省选-', '省选/NOI-', 'NOI/NOI+'];
+  const PAGE_V = '20261206i';
 
   function storeGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -316,7 +317,7 @@
     if (!wrap) return;
     const list = readList();
     if (!list.length) { wrap.innerHTML = '<span class="faint">还没有自定义讲解记录</span>'; return; }
-    wrap.innerHTML = list.slice(0, 6).map(x => '<a href="custom.html?id=' + encodeURIComponent(x.id) + '">' + esc(x.id) + ' · ' + esc(x.title || '') + '</a>').join('');
+    wrap.innerHTML = list.slice(0, 6).map(x => '<a href="custom.html?id=' + encodeURIComponent(x.id) + '&v=' + PAGE_V + '">' + esc(x.id) + ' · ' + esc(x.title || '') + '</a>').join('');
   }
 
   function initHome() {
@@ -342,8 +343,8 @@
         if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(payload);
         status.textContent = '已获取题面，正在跳转…';
         setTimeout(() => {
-          if (window.OLC && window.OLC.leaveTo) window.OLC.leaveTo('custom.html?id=' + encodeURIComponent(payload.id));
-          else location.href = 'custom.html?id=' + encodeURIComponent(payload.id);
+          if (window.OLC && window.OLC.leaveTo) window.OLC.leaveTo('custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V);
+          else location.href = 'custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V;
         }, 260);
       } catch (err) {
         status.textContent = '抓取失败：' + (err && err.message || err);
