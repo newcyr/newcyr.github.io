@@ -300,15 +300,24 @@
     return [
       'https://' + CFG.owner + '.github.io/' + path,
       'https://cdn.jsdelivr.net/gh/' + CFG.owner + '/' + CFG.repo + '@' + CFG.branch + '/' + path,
-      raw,
-      'https://proxy.cors.dev/' + raw
+      'https://proxy.cors.dev/' + raw,
+      raw
     ];
+  }
+  async function fetchWithTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 5000);
+    try {
+      return await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
   }
   async function fetchFirst(urls, kind) {
     let last = null;
     for (const u of urls) {
       try {
-        const res = await fetch(u, { cache: 'no-store' });
+        const res = await fetchWithTimeout(u, 5000);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return kind === 'json' ? await res.json() : await res.text();
       } catch (e) { last = e; }
@@ -339,10 +348,12 @@
     const idx = await loadPublicIndex(false);
     const meta = idx.items && idx.items[key];
     if (!meta) return null;
-    const file = (typeof meta === 'string') ? meta : (meta.file || ('explain-' + key + '.md'));
+    const file = (typeof meta === 'string') ? meta : (meta.file || ('explain-' + key + '.txt'));
     try {
       const text = await fetchFirst(pubUrls(file), 'text');
       if (!text || text.length < 80) return null;
+      // 旧版 .md 会被 GitHub Pages 的 Jekyll 渲染成 HTML，不能当 Markdown 用
+      if (/^\s*<!doctype html|<html[\s>]/i.test(text)) return null;
       return { text, meta: typeof meta === 'object' ? meta : {}, file };
     } catch (e) { return null; }
   }
@@ -381,9 +392,16 @@
     if (!key || !text || text.length < 80) return { ok: false, reason: '内容为空' };
     if (!getSession()) return { ok: false, reason: '未登录云盘' };
     try {
-      const file = 'explain-' + key + '.md';
+      const file = 'explain-' + key + '.txt';
+      const title = (meta && meta.title) || key;
       const existing = await ghPubGet(PUB.dir + '/' + file).catch(() => null);
-      await ghPubPut(PUB.dir + '/' + file, text, 'lc: explain ' + key, existing && existing.sha);
+      let existingText = '';
+      if (existing) {
+        try { existingText = dec.decode(b64d(String(existing.content || '').replace(/[\r\n]/g, ''))); } catch (e) {}
+      }
+      if (!existing || existingText.trim() !== String(text).trim()) {
+        await ghPubPut(PUB.dir + '/' + file, text, 'lc: explain ' + key, existing && existing.sha);
+      }
 
       let idx = null, sha = null;
       const cur = await ghPubGet(PUB.dir + '/' + PUB.index).catch(() => null);
@@ -392,16 +410,14 @@
         sha = cur.sha;
       }
       if (!idx) idx = { items: {} };
-      idx.items[key] = {
-        file: file,
-        title: (meta && meta.title) || key,
-        ts: Date.now(),
-        by: getSession().u || ''
-      };
-      idx.updated = Date.now();
-      await ghPubPut(PUB.dir + '/' + PUB.index, JSON.stringify(idx, null, 2), 'lc: update public index', sha);
+      const prev = idx.items[key];
+      if (!prev || prev.file !== file || prev.title !== title) {
+        idx.items[key] = { file: file, title: title, ts: Date.now(), by: getSession().u || '' };
+        idx.updated = Date.now();
+        await ghPubPut(PUB.dir + '/' + PUB.index, JSON.stringify(idx, null, 2), 'lc: update public index', sha);
+      }
       pubIndexCache = idx; pubIndexAt = Date.now();
-      return { ok: true, file };
+      return { ok: true, file, cached: !!(existing && existingText.trim() === String(text).trim()) };
     } catch (e) {
       console.warn('[cloud] publish explanation', e && e.message);
       return { ok: false, reason: e && e.message || String(e) };

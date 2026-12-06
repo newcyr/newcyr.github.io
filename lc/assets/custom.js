@@ -286,6 +286,20 @@
     }
   }
 
+  async function sharePublic(payload) {
+    const status = $('#explainStatus');
+    const text = loadExplanation(payload.id);
+    if (!text || text.length < 80) { if (status) status.textContent = '还没有可分享的讲解，请先生成'; return; }
+    if (!window.OLC_CLOUD || !window.OLC_CLOUD.getSession || !window.OLC_CLOUD.getSession()) {
+      if (status) status.textContent = '请先点击右上角「登录」绑定云盘，再分享到公开库';
+      return;
+    }
+    if (status) status.textContent = '正在发布到公开库…';
+    const r = await window.OLC_CLOUD.publishExplanation(payload.id, text, { title: payload.title });
+    if (status) status.textContent = (r && r.ok) ? '已发布到公开库 · 其他用户可直接查看' : ('发布失败：' + ((r && r.reason) || '未知错误'));
+    if (window.OLC_CLOUD.toast) window.OLC_CLOUD.toast((r && r.ok) ? '已发布到公开库' : '发布失败');
+  }
+
   /* ---------- homepage ---------- */
   function renderRecent() {
     const wrap = $('#customRecent');
@@ -369,6 +383,8 @@
     if (regen) regen.addEventListener('click', () => explain(payload, true));
     const ask = $('#explainAsk');
     if (ask) ask.addEventListener('click', () => window.OLC_AI && window.OLC_AI.open());
+    const share = $('#explainShare');
+    if (share) share.addEventListener('click', () => sharePublic(payload));
     explain(payload, false);
   }
 
