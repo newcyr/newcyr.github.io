@@ -260,7 +260,6 @@
         saveExplanation(payload.id, cloudText);
         setSource('云盘缓存提取');
         if (status) status.textContent = '已从云盘读取讲解';
-        syncPublic(payload, cloudText, status, '已从云盘读取 · 已同步到公开库');
         return;
       }
     }
@@ -295,10 +294,8 @@
       if (latest) {
         setSource('AI 现生成');
         saveExplanation(payload.id, latest);
-        if (window.OLC_CLOUD && window.OLC_CLOUD.saveExplanation) window.OLC_CLOUD.saveExplanation(payload.id, latest);
         const p = localProblem(payload.id);
         if (p) { p.explained = true; p.explainAt = Date.now(); storeSet(CACHE_PREFIX + payload.id, p); }
-        if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(Object.assign({}, p || payload, { explained: true, explainAt: Date.now() }));
         if (syncPublic(payload, latest, status, '讲解完成 · 已同步到公开库')) return;
       }
       if (status) status.textContent = '讲解完成 · AI 老师可继续追问';
