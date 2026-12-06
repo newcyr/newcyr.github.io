@@ -316,6 +316,17 @@
     wrap.innerHTML = list.slice(0, 6).map(x => '<a href="custom.html?id=' + encodeURIComponent(x.id) + '&v=' + PAGE_V + '">' + esc(x.id) + ' · ' + esc(x.title || '') + '</a>').join('');
   }
 
+  function openCustom(payload, status, label) {
+    if (!payload || !payload.id) return false;
+    try { sessionStorage.setItem('olc-custom-payload', JSON.stringify(payload)); } catch (e) {}
+    if (status) status.textContent = label || '已在 JSON 中找到题面，正在打开…';
+    setTimeout(() => {
+      if (window.OLC && window.OLC.leaveTo) window.OLC.leaveTo('custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V);
+      else location.href = 'custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V;
+    }, 260);
+    return true;
+  }
+
   function initHome() {
     const form = $('#customForm');
     if (!form) return;
@@ -324,8 +335,28 @@
       e.preventDefault();
       let info;
       try { info = normalizeInput(input.value); } catch (err) { status.textContent = err.message; input.focus(); return; }
+
+      // 1) 先查本地 JSON（含刚抓取的 session 缓存），找到就直接打开，不需要登录
+      let cached = null;
+      try {
+        const s = JSON.parse(sessionStorage.getItem('olc-custom-payload') || 'null');
+        if (s && s.id === info.id) cached = s;
+      } catch (err) {}
+      if (!cached) cached = localProblem(info.id);
+      if (cached) { openCustom(cached, status); return; }
+
+      // 2) 已登录云盘则查云盘 JSON，同样不需要 AI
+      if (window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession()) {
+        status.textContent = '正在云盘 JSON 中查找题面…';
+        try {
+          const p = await window.OLC_CLOUD.loadProblem(info.id);
+          if (p) { openCustom(p, status); return; }
+        } catch (err) {}
+      }
+
+      // 3) JSON 中都没有，才需要解锁 AI 抓取题面
       if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
-        status.textContent = '请先用课程密码解锁 AI 老师，再生成讲解。';
+        status.textContent = 'JSON 中没有这道题，需要解锁 AI 老师抓取题面。';
         if (window.OLC_AI) window.OLC_AI.open();
         return;
       }
@@ -335,13 +366,8 @@
         const payload = await fetchProblem(info.id);
         payload.url = info.url;
         saveProblem(payload);
-        try { sessionStorage.setItem('olc-custom-payload', JSON.stringify(payload)); } catch (err) {}
         if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(payload);
-        status.textContent = '已获取题面，正在跳转…';
-        setTimeout(() => {
-          if (window.OLC && window.OLC.leaveTo) window.OLC.leaveTo('custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V);
-          else location.href = 'custom.html?id=' + encodeURIComponent(payload.id) + '&v=' + PAGE_V;
-        }, 260);
+        openCustom(payload, status, '已获取题面，正在跳转…');
       } catch (err) {
         status.textContent = '抓取失败：' + (err && err.message || err);
         btn.disabled = false; input.disabled = false;
