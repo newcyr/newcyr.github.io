@@ -760,6 +760,42 @@
   function openVerModal() { $('#verModal').classList.add('open'); }
   function closeVerModal() { $('#verModal').classList.remove('open'); }
 
+  /* ---------- submit to Luogu ---------- */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const t = document.createElement('textarea');
+      t.value = text;
+      t.setAttribute('readonly', '');
+      t.style.position = 'fixed';
+      t.style.left = '-9999px';
+      document.body.appendChild(t);
+      t.select();
+      const ok = document.execCommand('copy');
+      t.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  function submitToLuogu() {
+    if (!state.problem) { toast('当前没有绑定洛谷题目'); return; }
+    const id = String(state.problem.id || '').trim();
+    if (!/^[A-Za-z]{1,6}[A-Za-z0-9_]*$/.test(id)) { toast('当前题号无法提交到洛谷'); return; }
+    const code = $('#editor').value;
+    if (!code.trim()) { toast('请先写一点代码'); return; }
+    const url = 'https://www.luogu.com.cn/problem/' + encodeURIComponent(id) + '#submit';
+    let win = null;
+    try { win = window.open(url, '_blank'); if (win) win.opener = null; } catch (e) {}
+    copyText(code).then(ok => {
+      toast(ok ? '代码已复制，已打开洛谷提交页，粘贴即可提交' : '已打开洛谷提交页，但复制失败，请手动复制');
+      if (!win) location.href = url;
+    });
+  }
+
   /* ---------- boot ---------- */
   async function boot() {
     const v = getVer();
@@ -778,6 +814,9 @@
     renderSuggest();
 
     $('#btnRun').addEventListener('click', run);
+    $('#btnSubmit').addEventListener('click', submitToLuogu);
+    const sb = $('#btnSubmit');
+    if (sb) sb.disabled = !(state.problem && /^[A-Za-z]{1,6}[A-Za-z0-9_]*$/.test(String(state.problem.id || '')));
     $('#btnCheck').addEventListener('click', checkSamples);
     $('#btnSave').addEventListener('click', save);
     $('#btnReset').addEventListener('click', () => { setCode(TEMPLATE); toast('已重置为初始模板'); });
