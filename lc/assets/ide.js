@@ -726,7 +726,7 @@
     }
   }
 
-  function aiAccess() {
+  function directAccess() {
     if (!aiReady()) { toast('请先解锁 AI 老师'); if (window.OLC_AI) OLC_AI.open(); return; }
     if (!openDrawer()) return;
     const p = state.problem;
@@ -735,6 +735,32 @@
       (err ? ('。最近一次运行输出：\n```\n' + err.slice(0, 1200) + '\n```') : '。') +
       '\n\n请先指出问题原因，再给出修改后的完整代码。';
     send(msg);
+  }
+
+  function aiAccess() {
+    if (!aiReady()) { toast('请先解锁 AI 老师'); if (window.OLC_AI) OLC_AI.open(); return; }
+    if (!openDrawer()) return;
+    const chat = chatEl();
+    if (!chat) return;
+    const old = chat.querySelector('#ideAccessChoice');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.className = 'ide-ask';
+    box.id = 'ideAccessChoice';
+    box.innerHTML = '<div class="ide-ask-q">要先让 AI 读取当前代码并直接接入 IDE，还是向它提问？</div>' +
+      '<div class="ide-ask-opts">' +
+      '<button type="button" data-act="attach">直接接入 IDE（检查并修改代码）</button>' +
+      '<button type="button" data-act="ask">向 AI 提问</button>' +
+      '</div>';
+    chat.appendChild(box);
+    scrollChat();
+    box.querySelector('[data-act="attach"]').addEventListener('click', () => { box.remove(); directAccess(); });
+    box.querySelector('[data-act="ask"]').addEventListener('click', () => {
+      box.remove();
+      const input = $('#ideAIPrompt');
+      if (input) input.focus();
+      toast('在下方输入你的问题，发送给 AI');
+    });
   }
 
   function renderSuggest() {
@@ -761,39 +787,48 @@
   function closeVerModal() { $('#verModal').classList.remove('open'); }
 
   /* ---------- submit to Luogu ---------- */
-  async function copyText(text) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch (e) {}
+  function copyText(text) {
+    // 先在点击手势内同步复制，避免先开新标签页导致失焦、剪贴板写入失败
     try {
       const t = document.createElement('textarea');
       t.value = text;
-      t.setAttribute('readonly', '');
       t.style.position = 'fixed';
+      t.style.top = '0';
       t.style.left = '-9999px';
+      t.style.opacity = '0';
       document.body.appendChild(t);
+      t.focus({ preventScroll: true });
       t.select();
+      t.setSelectionRange(0, t.value.length);
       const ok = document.execCommand('copy');
       t.remove();
-      return ok;
-    } catch (e) { return false; }
+      if (ok) return Promise.resolve(true);
+    } catch (e) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true, () => false);
+      }
+    } catch (e) {}
+    return Promise.resolve(false);
   }
-  function submitToLuogu() {
+  async function submitToLuogu() {
     if (!state.problem) { toast('当前没有绑定洛谷题目'); return; }
     const id = String(state.problem.id || '').trim();
     if (!/^[A-Za-z]{1,6}[A-Za-z0-9_]*$/.test(id)) { toast('当前题号无法提交到洛谷'); return; }
-    const code = $('#editor').value;
+    const editor = $('#editor');
+    const code = editor.value;
     if (!code.trim()) { toast('请先写一点代码'); return; }
     const url = 'https://www.luogu.com.cn/problem/' + encodeURIComponent(id) + '#submit';
+    const ok = await copyText(code);
+    if (!ok) {
+      try { editor.focus(); editor.select(); } catch (e) {}
+      toast('复制失败，已全选代码，请按 Ctrl / ⌘ + C 后重试');
+      return;
+    }
     let win = null;
     try { win = window.open(url, '_blank'); if (win) win.opener = null; } catch (e) {}
-    copyText(code).then(ok => {
-      toast(ok ? '代码已复制，已打开洛谷提交页，粘贴即可提交' : '已打开洛谷提交页，但复制失败，请手动复制');
-      if (!win) location.href = url;
-    });
+    toast('代码已复制，正在打开洛谷提交页，粘贴即可提交');
+    if (!win) location.href = url;
   }
 
   /* ---------- boot ---------- */
