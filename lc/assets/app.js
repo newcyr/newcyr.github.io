@@ -360,6 +360,8 @@
       <span class="chip">${esc(ch.title)}</span>`;
     const luogu = 'https://www.luogu.com.cn/problem/' + encodeURIComponent(pid);
     $('#luoguBtn').href = luogu;
+    const ideBtn = $('#ideBtn');
+    if (ideBtn) ideBtn.href = 'ide.html?c=' + encodeURIComponent(ch.id) + '&p=' + encodeURIComponent(pid);
     const back = 'chapter.html?c=' + ch.id;
     const bc1 = $('#backChapter'), bc2 = $('#backChapter2');
     if (bc1) bc1.href = back;

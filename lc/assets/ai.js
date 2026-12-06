@@ -13,22 +13,11 @@
     iv: 'K+951zTLns79akWSZWXN7w==',
     ct: '3ckgqxEIeq3iBVKgOAatlgV+gM5Q4VhGLH591WCqUMnD4k+eCVVE8uHiMlTc/ivx'
   };
-  const SECRET_GLM = {
-    v: 2, iter: 120000,
-    salt: 'klQkEk2mKJJLSkezJzGLSw==',
-    iv: 'UIKyfyL3BMclJEV2wSeo3Q==',
-    ct: '5EhSq6c0KAdn2z9m6NVwSTJbEAHWV4P5i1r9FPF1gd6VLUcMSj+yfeL/p1YCV5vpdgmiijLH9sNa3tr8azfNqA=='
-  };
   const ROUTES = {
     ds: {
-      key: 'ds', label: '路线一 · DeepSeek', short: 'DEEPSEEK',
+      key: 'ds', label: 'DeepSeek', short: 'DEEPSEEK',
       base: 'https://api.deepseek.com/v1', model: 'deepseek-flash',
       cookie: 'olc_ai_key_ds', prefix: /^sk-/, secret: SECRET_DS
-    },
-    glm: {
-      key: 'glm', label: '路线二 · GLM-4-Flash', short: 'GLM',
-      base: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-flash',
-      cookie: 'olc_ai_key_glm', prefix: /^[0-9a-f]{32}\./i, secret: SECRET_GLM
     }
   };
   const DEFAULT_BASE = ROUTES.ds.base;
@@ -79,10 +68,10 @@
   function getRoute() {
     let v = '';
     try { v = localStorage.getItem(ROUTE_STORE) || ''; } catch (e) {}
-    return (v === 'glm' || v === 'custom') ? v : 'ds';
+    return v === 'custom' ? 'custom' : 'ds';
   }
   function setRoute(route) {
-    const v = (route === 'glm' || route === 'custom') ? route : 'ds';
+    const v = route === 'custom' ? 'custom' : 'ds';
     try { localStorage.setItem(ROUTE_STORE, v); } catch (e) {}
     return v;
   }
@@ -96,8 +85,8 @@
       const c = getCustom();
       if (c) return { base: c.base || DEFAULT_BASE, model: c.model || DEFAULT_MODEL, key: c.key, route: 'custom', custom: true };
     }
-    const r = ROUTES[route === 'glm' ? 'glm' : 'ds'];
-    return { base: r.base, model: r.model, key: getKey(route), route: r.key, custom: false };
+    const r = ROUTES.ds;
+    return { base: r.base, model: r.model, key: getKey('ds'), route: r.key, custom: false };
   }
   function chatURL(base) {
     let u = String(base || DEFAULT_BASE).trim().replace(/\/+$/, '');
@@ -441,7 +430,7 @@
       <aside class="ai-panel" id="aiPanel" aria-label="AI 老师">
         <div class="ai-panel-head">
           <span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z"/></svg></span>
-          <div class="t"><b>AI 老师</b><span>DEEPSEEK / GLM · PAGE MCP</span></div>
+          <div class="t"><b>AI 老师</b><span>DEEPSEEK · PAGE MCP</span></div>
           <button class="close" id="aiClose" aria-label="关闭" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="ai-context" id="aiCtx"></div>
@@ -549,15 +538,14 @@
   function renderUnlock(route) {
     const body = $('#aiBody');
     const cur = getCustom() || {};
-    let sel = (route === 'glm' || route === 'custom') ? route : 'ds';
+    let sel = route === 'custom' ? 'custom' : 'ds';
     body.innerHTML = `
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
         <h3>解锁 AI 老师</h3>
-        <p>同一套课程密码可解锁 <b>路线一 DeepSeek</b> 与 <b>路线二 GLM</b>（均关闭思考、流式输出）；也可以填入任意 OpenAI 格式的自定义接口。</p>
-        <div class="ai-seg ai-seg-3" role="tablist">
-          <button id="aiRouteDs" class="on" type="button">路线一 · DeepSeek</button>
-          <button id="aiRouteGlm" type="button">路线二 · GLM-4-Flash</button>
+        <p>用课程密码解锁 <b>DeepSeek</b>（关闭思考、流式输出）；也可以填入任意 OpenAI 格式的自定义接口。</p>
+        <div class="ai-seg" role="tablist">
+          <button id="aiRouteDs" class="on" type="button">DeepSeek</button>
           <button id="aiRouteCustom" type="button">自定义</button>
         </div>
         <div class="ai-pane" id="aiDefaultPane">
@@ -568,7 +556,7 @@
           </div>
           <div class="err" id="aiErr"></div>
           <button class="btn primary" id="aiUnlockBtn" type="button" style="width:100%">解锁并载入</button>
-          <p class="fine">解锁后会同时保存两条路线的密钥（密文），之后可在面板底部随时切换。Key 仅存于你的浏览器 Cookie，不会上传到除大模型服务外的任何地方。</p>
+          <p class="fine">Key 仅存于你的浏览器 Cookie，不会上传到除大模型服务外的任何地方。</p>
         </div>
         <div class="ai-pane" id="aiCustomPane" hidden>
           <div>
@@ -589,19 +577,17 @@
         </div>
       </div>`;
     const paneD = $('#aiDefaultPane'), paneC = $('#aiCustomPane');
-    const modeDs = $('#aiRouteDs'), modeGlm = $('#aiRouteGlm'), modeC = $('#aiRouteCustom');
+    const modeDs = $('#aiRouteDs'), modeC = $('#aiRouteCustom');
     const note = $('#aiRouteNote');
     const setMode = (m) => {
       sel = m;
       paneD.hidden = m === 'custom'; paneC.hidden = m !== 'custom';
       modeDs.classList.toggle('on', m === 'ds');
-      modeGlm.classList.toggle('on', m === 'glm');
       modeC.classList.toggle('on', m === 'custom');
-      if (note) note.innerHTML = m === 'custom' ? '' : ('当前路线：<b>' + ROUTES[m].label + '</b> · ' + ROUTES[m].model + (getKey(m) ? '（本机已解锁，可直接切换）' : ''));
+      if (note) note.innerHTML = m === 'custom' ? '' : ('当前路线：<b>' + ROUTES.ds.label + '</b> · ' + ROUTES.ds.model + (getKey('ds') ? '（本机已解锁，可直接切换）' : ''));
       setTimeout(() => { const el = m === 'custom' ? $('#aiBase') : $('#aiPass'); if (el) el.focus(); }, 30);
     };
     modeDs.addEventListener('click', () => setMode('ds'));
-    modeGlm.addEventListener('click', () => setMode('glm'));
     modeC.addEventListener('click', () => setMode('custom'));
 
     const pass = $('#aiPass'), err = $('#aiErr'), btn = $('#aiUnlockBtn');
@@ -611,20 +597,15 @@
       err.textContent = '';
       btn.disabled = true; btn.textContent = '正在解密…';
       const plain = pass.value;
-      let chosen = '', other = '';
       try {
         const ds = await decryptKey(plain, 'ds').catch(() => '');
-        const glm = await decryptKey(plain, 'glm').catch(() => '');
-        if (ds && ds.length >= 20) { cookieSet(ROUTES.ds.cookie, ds, 30); try { localStorage.setItem(ROUTES.ds.cookie, ds); } catch (e) {} }
-        if (glm && glm.length >= 20) { cookieSet(ROUTES.glm.cookie, glm, 30); try { localStorage.setItem(ROUTES.glm.cookie, glm); } catch (e) {} }
-        chosen = target === 'glm' ? glm : ds;
-        other = target === 'glm' ? ds : glm;
-        if (!chosen) throw new Error('密码错误，或该路线密钥不可用');
-        setRoute(target);
+        if (!ds || ds.length < 20) throw new Error('密码错误，或密钥不可用');
+        cookieSet(ROUTES.ds.cookie, ds, 30);
+        try { localStorage.setItem(ROUTES.ds.cookie, ds); } catch (e) {}
+        setRoute('ds');
         state.locked = false;
         const tab = $('#aiTab'); if (tab) tab.classList.remove('locked');
-        toast('已解锁 ' + ROUTES[target].label);
-        if (other) setTimeout(() => toast('两条路线均已解锁，可在底部切换'), 1200);
+        toast('已解锁 ' + ROUTES.ds.label);
         if (window.OLC_CLOUD && window.OLC_CLOUD.onAIChange) window.OLC_CLOUD.onAIChange();
         renderChat();
       } catch (e) {
@@ -670,8 +651,7 @@
         <button class="ai-send" id="aiSend" aria-label="发送" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12l16-7-6 16-2.5-6.5L4 12z"/></svg></button>
       </div>
       <div class="ai-foot"><span class="ai-route-wrap"><select id="aiRouteSel" aria-label="选择 AI 路线">
-        <option value="ds"${cfg.route === 'ds' ? ' selected' : ''}>路线一 · DeepSeek</option>
-        <option value="glm"${cfg.route === 'glm' ? ' selected' : ''}>路线二 · GLM</option>
+        <option value="ds"${cfg.route === 'ds' ? ' selected' : ''}>DeepSeek</option>
         <option value="custom"${cfg.route === 'custom' ? ' selected' : ''}>自定义 API</option>
       </select><span class="ai-foot-note">PAGE MCP</span></span><span><button id="aiApi">API</button> · <button id="aiLock">锁定</button></span></div>`;
     const chat = $('#aiChat');
@@ -719,12 +699,11 @@
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="17" r="3"/></svg></span>
         <h3>API 设置</h3>
-        <p>路线一使用 DeepSeek，路线二使用智谱 BigModel 的 GLM-4-Flash（均关闭思考、流式输出）。同一密码可解锁两条路线；也可以使用任意 OpenAI 兼容接口。</p>
+        <p>默认使用 DeepSeek（关闭思考、流式输出）；也可以使用任意 OpenAI 兼容接口。</p>
         <div>
           <label for="aiSRoute">当前路线</label>
           <select id="aiSRoute">
-            <option value="ds"${cfg.route === 'ds' ? ' selected' : ''}>路线一 · DeepSeek（${ROUTES.ds.model}）</option>
-            <option value="glm"${cfg.route === 'glm' ? ' selected' : ''}>路线二 · GLM（${ROUTES.glm.model}）</option>
+            <option value="ds"${cfg.route === 'ds' ? ' selected' : ''}>DeepSeek（${ROUTES.ds.model}）</option>
             <option value="custom"${cfg.route === 'custom' ? ' selected' : ''}>自定义 API</option>
           </select>
         </div>
@@ -784,7 +763,7 @@
       try { localStorage.removeItem(CONF); } catch (e) {}
       setRoute('ds');
       state.history = [];
-      if (getKey('ds')) { renderChat(); toast('已恢复路线一 · DeepSeek'); } else { renderUnlock(); toast('已清除自定义 API'); }
+      if (getKey('ds')) { renderChat(); toast('已恢复默认 DeepSeek'); } else { renderUnlock(); toast('已清除自定义 API'); }
       if (window.OLC_CLOUD && window.OLC_CLOUD.onAIChange) window.OLC_CLOUD.onAIChange();
     });
     $('#aiSBack').addEventListener('click', () => { if (activeConfig().key) renderChat(); else renderUnlock(); });
@@ -901,7 +880,7 @@
       let lead = '';
       for (let round = 0; round < 4; round++) {
         const body = { model: cfg.model, messages, temperature: 0.6, max_tokens: 1800 };
-        if (cfg.route !== 'glm' && /deepseek\.com/i.test(cfg.base)) body.thinking = { type: 'disabled' };
+        if (/deepseek\.com/i.test(cfg.base)) body.thinking = { type: 'disabled' };
         let el = null, painter = null;
         const onDelta = (full) => {
           if (!el) { typing(false); el = beginBot(); painter = streamPainter(el); }
@@ -968,7 +947,7 @@
       temperature: (opts && opts.temperature != null) ? opts.temperature : 0.5,
       max_tokens: (opts && opts.max_tokens) || 2400
     };
-    if (cfg.route !== 'glm' && /deepseek\.com/i.test(cfg.base)) body.thinking = { type: 'disabled' };
+    if (/deepseek\.com/i.test(cfg.base)) body.thinking = { type: 'disabled' };
     const out = await apiStream(cfg, body, (full) => { if (onDelta) onDelta(full); });
     return out.text || '';
   }
@@ -980,7 +959,7 @@
     if (cfg.custom && cfg.custom.key) {
       try { localStorage.setItem(CONF, JSON.stringify(cfg.custom)); } catch (e) {}
     }
-    const route = (cfg.route === 'glm' || cfg.route === 'custom') ? cfg.route : 'ds';
+    const route = cfg.route === 'custom' ? 'custom' : 'ds';
     if (route === 'custom' ? getCustom() : getKey(route)) {
       setRoute(route);
       if (state.open) renderChat();

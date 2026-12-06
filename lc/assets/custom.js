@@ -211,6 +211,30 @@
         return;
       }
     }
+    if (!force && window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession() && window.OLC_CLOUD.loadExplanation) {
+      if (status) status.textContent = '正在从云盘读取讲解…';
+      const cloudText = await window.OLC_CLOUD.loadExplanation(payload.id).catch(() => '');
+      if (cloudText && cloudText.length > 80) {
+        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cloudText) : esc(cloudText);
+        saveExplanation(payload.id, cloudText);
+        if (status) status.textContent = '已从云盘读取讲解';
+        return;
+      }
+    }
+    if (!force && window.OLC_CLOUD && window.OLC_CLOUD.loadPublicExplanation) {
+      if (status) status.textContent = '正在查询公开讲解库…';
+      let pub = null;
+      try { pub = await window.OLC_CLOUD.loadPublicExplanation(payload.id); } catch (e) {}
+      if (pub && pub.text) {
+        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(pub.text) : esc(pub.text);
+        if (window.renderMathInElement) {
+          try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+        }
+        saveExplanation(payload.id, pub.text);
+        if (status) status.textContent = '已从公开库载入讲解 · 未消耗 token';
+        return;
+      }
+    }
     if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
       box.innerHTML = '<div class="explain-empty">AI 老师尚未解锁。解锁后即可用同一套密码生成这道题的讲解。<br><button class="btn primary" id="explainUnlock" type="button">解锁 AI 老师</button></div>';
       const b = $('#explainUnlock');
@@ -240,9 +264,19 @@
       }
       if (latest) {
         saveExplanation(payload.id, latest);
+        if (window.OLC_CLOUD && window.OLC_CLOUD.saveExplanation) window.OLC_CLOUD.saveExplanation(payload.id, latest);
         const p = localProblem(payload.id);
         if (p) { p.explained = true; p.explainAt = Date.now(); storeSet(CACHE_PREFIX + payload.id, p); }
         if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(Object.assign({}, p || payload, { explained: true, explainAt: Date.now() }));
+        const route = (window.OLC_AI && window.OLC_AI.route) ? window.OLC_AI.route() : 'ds';
+        const logged = window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession();
+        if (route === 'ds' && logged && window.OLC_CLOUD.publishExplanation) {
+          if (status) status.textContent = '讲解完成 · 正在同步到公开库…';
+          window.OLC_CLOUD.publishExplanation(payload.id, latest, { title: payload.title })
+            .then(r => { if (status) status.textContent = (r && r.ok) ? '讲解完成 · 已同步到公开库' : '讲解完成 · AI 老师可继续追问'; })
+            .catch(() => { if (status) status.textContent = '讲解完成 · AI 老师可继续追问'; });
+          return;
+        }
       }
       if (status) status.textContent = '讲解完成 · AI 老师可继续追问';
     } catch (err) {
@@ -326,6 +360,7 @@
     const meta = $('#customMeta');
     if (meta) meta.innerHTML = '<span class="chip lime">' + esc(payload.id) + '</span><span class="chip">' + esc(diffName(payload.difficulty)) + '</span><span class="chip">自定义题 · AI 讲解</span>';
     const link = $('#customLuogu'); if (link) link.href = payload.url || ('https://www.luogu.com.cn/problem/' + payload.id);
+    const ideLink = $('#customIDE'); if (ideLink) ideLink.href = 'ide.html?id=' + encodeURIComponent(payload.id);
     renderStatement(payload.markdown);
     const crumb = $('#customCrumb'); if (crumb) crumb.textContent = payload.id;
     const status = $('#explainStatus');

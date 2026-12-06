@@ -215,6 +215,17 @@
       if (f && window.OLC_CUSTOM) OLC_CUSTOM.mergeList(JSON.parse(f.text) || []);
     } catch (e) {}
   }
+  async function saveExplanation(id, text) {
+    if (!getSession() || !id || !text) return;
+    try { await putFile('explanations/' + id + '.md', text, 'lc: save explanation ' + id); } catch (e) { console.warn('[cloud] save explanation', e && e.message); }
+  }
+  async function loadExplanation(id) {
+    if (!getSession() || !id) return '';
+    try {
+      const f = await getFile('explanations/' + id + '.md');
+      return f ? f.text : '';
+    } catch (e) { return ''; }
+  }
 
   /* ---------- learning sync ---------- */
   function localLearning() {
@@ -277,6 +288,124 @@
       if (data.expires && Date.now() > data.expires) return;
       OLC_AI.applyConfig({ route: data.route, custom: data.custom });
     } catch (e) { console.warn('[cloud] load ai', e && e.message); }
+  }
+
+  /* ---------- public course library ---------- */
+  const PUB = { dir: 'lc', index: 'ml.json' };
+  let pubIndexCache = null, pubIndexAt = 0;
+
+  function pubUrls(file) {
+    const path = PUB.dir + '/' + file;
+    const raw = 'https://raw.githubusercontent.com/' + CFG.owner + '/' + CFG.repo + '/' + CFG.branch + '/' + path;
+    return [
+      'https://' + CFG.owner + '.github.io/' + path,
+      'https://cdn.jsdelivr.net/gh/' + CFG.owner + '/' + CFG.repo + '@' + CFG.branch + '/' + path,
+      raw,
+      'https://proxy.cors.dev/' + raw
+    ];
+  }
+  async function fetchFirst(urls, kind) {
+    let last = null;
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return kind === 'json' ? await res.json() : await res.text();
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('无法读取公开库');
+  }
+  function normalizeIndex(j) {
+    if (!j || typeof j !== 'object') return { items: {} };
+    if (j.items && typeof j.items === 'object') return j;
+    const items = {};
+    Object.keys(j).forEach(k => { if (/^[A-Za-z0-9_]+$/.test(k) && j[k] && typeof j[k] === 'object') items[k] = j[k]; });
+    return { items };
+  }
+  async function loadPublicIndex(force) {
+    if (!force && pubIndexCache && Date.now() - pubIndexAt < 5 * 60 * 1000) return pubIndexCache;
+    try {
+      const j = await fetchFirst(pubUrls(PUB.index), 'json');
+      pubIndexCache = normalizeIndex(j);
+      pubIndexAt = Date.now();
+      return pubIndexCache;
+    } catch (e) {
+      return pubIndexCache || { items: {} };
+    }
+  }
+  async function loadPublicExplanation(id) {
+    const key = String(id || '').replace(/[^A-Za-z0-9_]/g, '');
+    if (!key) return null;
+    const idx = await loadPublicIndex(false);
+    const meta = idx.items && idx.items[key];
+    if (!meta) return null;
+    const file = (typeof meta === 'string') ? meta : (meta.file || ('explain-' + key + '.md'));
+    try {
+      const text = await fetchFirst(pubUrls(file), 'text');
+      if (!text || text.length < 80) return null;
+      return { text, meta: typeof meta === 'object' ? meta : {}, file };
+    } catch (e) { return null; }
+  }
+  async function ghPubGet(path) {
+    const s = getSession(); if (!s) throw new Error('未登录云盘');
+    const res = await fetch(API + '/contents/' + path + '?ref=' + CFG.branch, {
+      cache: 'no-store',
+      headers: { 'Authorization': 'token ' + s.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('公开库读取失败 HTTP ' + res.status);
+    return res.json();
+  }
+  async function ghPubPut(path, text, message, sha) {
+    const s = getSession(); if (!s) throw new Error('未登录云盘');
+    const body = { message, content: b64e(enc.encode(text)), branch: CFG.branch };
+    if (sha) body.sha = sha;
+    const send = () => fetch(API + '/contents/' + path, {
+      method: 'PUT',
+      headers: { 'Authorization': 'token ' + s.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    let res = await send();
+    if ((res.status === 409 || res.status === 422) && !sha) {
+      try { const cur = await ghPubGet(path); if (cur) { body.sha = cur.sha; res = await send(); } } catch (e) {}
+    }
+    if (!res.ok) {
+      let msg = 'HTTP ' + res.status;
+      try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (e) {}
+      throw new Error('公开库写入失败：' + msg);
+    }
+    return res.json();
+  }
+  async function publishExplanation(id, text, meta) {
+    const key = String(id || '').replace(/[^A-Za-z0-9_]/g, '');
+    if (!key || !text || text.length < 80) return { ok: false, reason: '内容为空' };
+    if (!getSession()) return { ok: false, reason: '未登录云盘' };
+    try {
+      const file = 'explain-' + key + '.md';
+      const existing = await ghPubGet(PUB.dir + '/' + file).catch(() => null);
+      await ghPubPut(PUB.dir + '/' + file, text, 'lc: explain ' + key, existing && existing.sha);
+
+      let idx = null, sha = null;
+      const cur = await ghPubGet(PUB.dir + '/' + PUB.index).catch(() => null);
+      if (cur) {
+        try { idx = normalizeIndex(JSON.parse(dec.decode(b64d(String(cur.content || '').replace(/[\r\n]/g, ''))))); } catch (e) { idx = null; }
+        sha = cur.sha;
+      }
+      if (!idx) idx = { items: {} };
+      idx.items[key] = {
+        file: file,
+        title: (meta && meta.title) || key,
+        ts: Date.now(),
+        by: getSession().u || ''
+      };
+      idx.updated = Date.now();
+      await ghPubPut(PUB.dir + '/' + PUB.index, JSON.stringify(idx, null, 2), 'lc: update public index', sha);
+      pubIndexCache = idx; pubIndexAt = Date.now();
+      return { ok: true, file };
+    } catch (e) {
+      console.warn('[cloud] publish explanation', e && e.message);
+      return { ok: false, reason: e && e.message || String(e) };
+    }
   }
 
   /* ---------- UI ---------- */
@@ -452,7 +581,9 @@
   }
   window.OLC_CLOUD = {
     login, getSession, saveProblem, loadProblem, pushLearning, pullLearning,
-    summarize, onAIChange, toast, renderAccount
+    summarize, onAIChange, toast, renderAccount,
+    loadPublicIndex, loadPublicExplanation, publishExplanation,
+    saveExplanation, loadExplanation
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
