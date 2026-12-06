@@ -199,28 +199,34 @@
     '6. 不要复述整道题面，不要输出与本页无关的内容。'
   ].join('\n');
 
+  function setSource(label) {
+    const el = $('#explainSource');
+    if (!el) return;
+    if (!label) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '数据来源 · <b>' + esc(label) + '</b>';
+  }
+
+  function canSyncPublic(text) {
+    if (!text || text.length < 80) return false;
+    const route = (window.OLC_AI && window.OLC_AI.route) ? window.OLC_AI.route() : 'ds';
+    if (route !== 'ds') return false;
+    return !!(window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession() && window.OLC_CLOUD.publishExplanation);
+  }
+  function syncPublic(payload, text, status, doneText) {
+    if (!canSyncPublic(text)) return false;
+    if (status) status.textContent = '正在同步到公开库…';
+    window.OLC_CLOUD.publishExplanation(payload.id, text, { title: payload.title })
+      .then(r => { if (status) status.textContent = (r && r.ok) ? (doneText || '已同步到公开库') : (doneText || ''); })
+      .catch(() => { if (status) status.textContent = doneText || ''; });
+    return true;
+  }
+
   async function explain(payload, force) {
     const box = $('#customExplain');
     const status = $('#explainStatus');
     if (!box) return;
-    if (!force) {
-      const cached = loadExplanation(payload.id);
-      if (cached && cached.length > 80) {
-        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cached) : esc(cached);
-        if (status) status.textContent = '已读取本地缓存的讲解';
-        return;
-      }
-    }
-    if (!force && window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession() && window.OLC_CLOUD.loadExplanation) {
-      if (status) status.textContent = '正在从云盘读取讲解…';
-      const cloudText = await window.OLC_CLOUD.loadExplanation(payload.id).catch(() => '');
-      if (cloudText && cloudText.length > 80) {
-        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cloudText) : esc(cloudText);
-        saveExplanation(payload.id, cloudText);
-        if (status) status.textContent = '已从云盘读取讲解';
-        return;
-      }
-    }
+    setSource('');
     if (!force && window.OLC_CLOUD && window.OLC_CLOUD.loadPublicExplanation) {
       if (status) status.textContent = '正在查询公开讲解库…';
       let pub = null;
@@ -231,15 +237,39 @@
           try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
         }
         saveExplanation(payload.id, pub.text);
-        if (status) status.textContent = '已从公开库载入讲解 · 未消耗 token';
+        setSource('公开库提取');
+        if (status) status.textContent = '已从公开库载入讲解 · 无需登录 AI';
+        return;
+      }
+    }
+    if (!force) {
+      const cached = loadExplanation(payload.id);
+      if (cached && cached.length > 80) {
+        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cached) : esc(cached);
+        setSource('本地缓存提取');
+        if (status) status.textContent = '已读取本地缓存的讲解';
+        syncPublic(payload, cached, status, '已读取本地缓存 · 已同步到公开库');
+        return;
+      }
+    }
+    if (!force && window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession() && window.OLC_CLOUD.loadExplanation) {
+      if (status) status.textContent = '正在从云盘读取讲解…';
+      const cloudText = await window.OLC_CLOUD.loadExplanation(payload.id).catch(() => '');
+      if (cloudText && cloudText.length > 80) {
+        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cloudText) : esc(cloudText);
+        saveExplanation(payload.id, cloudText);
+        setSource('云盘缓存提取');
+        if (status) status.textContent = '已从云盘读取讲解';
+        syncPublic(payload, cloudText, status, '已从云盘读取 · 已同步到公开库');
         return;
       }
     }
     if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
-      box.innerHTML = '<div class="explain-empty">AI 老师尚未解锁。解锁后即可用同一套密码生成这道题的讲解。<br><button class="btn primary" id="explainUnlock" type="button">解锁 AI 老师</button></div>';
+      box.innerHTML = '<div class="explain-empty">该题暂未收录到公开库，需要先解锁 AI 老师生成讲解。<br><button class="btn primary" id="explainUnlock" type="button">解锁 AI 老师</button></div>';
       const b = $('#explainUnlock');
       if (b) b.addEventListener('click', () => window.OLC_AI && window.OLC_AI.open());
-      if (status) status.textContent = '需要先解锁 AI';
+      if (status) status.textContent = '公开库暂无该题 · 需要解锁 AI';
+      setSource('');
       return;
     }
     if (status) status.textContent = 'AI 正在生成讲解…';
@@ -263,41 +293,21 @@
         try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
       }
       if (latest) {
+        setSource('AI 现生成');
         saveExplanation(payload.id, latest);
         if (window.OLC_CLOUD && window.OLC_CLOUD.saveExplanation) window.OLC_CLOUD.saveExplanation(payload.id, latest);
         const p = localProblem(payload.id);
         if (p) { p.explained = true; p.explainAt = Date.now(); storeSet(CACHE_PREFIX + payload.id, p); }
         if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(Object.assign({}, p || payload, { explained: true, explainAt: Date.now() }));
-        const route = (window.OLC_AI && window.OLC_AI.route) ? window.OLC_AI.route() : 'ds';
-        const logged = window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession();
-        if (route === 'ds' && logged && window.OLC_CLOUD.publishExplanation) {
-          if (status) status.textContent = '讲解完成 · 正在同步到公开库…';
-          window.OLC_CLOUD.publishExplanation(payload.id, latest, { title: payload.title })
-            .then(r => { if (status) status.textContent = (r && r.ok) ? '讲解完成 · 已同步到公开库' : '讲解完成 · AI 老师可继续追问'; })
-            .catch(() => { if (status) status.textContent = '讲解完成 · AI 老师可继续追问'; });
-          return;
-        }
+        if (syncPublic(payload, latest, status, '讲解完成 · 已同步到公开库')) return;
       }
       if (status) status.textContent = '讲解完成 · AI 老师可继续追问';
     } catch (err) {
       box.innerHTML = '<div class="explain-empty">生成讲解失败：' + esc(err && err.message || err) + '<br><button class="btn" id="explainRetry" type="button">重试</button></div>';
       const b = $('#explainRetry'); if (b) b.addEventListener('click', () => explain(payload, true));
       if (status) status.textContent = '生成失败';
+      setSource('');
     }
-  }
-
-  async function sharePublic(payload) {
-    const status = $('#explainStatus');
-    const text = loadExplanation(payload.id);
-    if (!text || text.length < 80) { if (status) status.textContent = '还没有可分享的讲解，请先生成'; return; }
-    if (!window.OLC_CLOUD || !window.OLC_CLOUD.getSession || !window.OLC_CLOUD.getSession()) {
-      if (status) status.textContent = '请先点击右上角「登录」绑定云盘，再分享到公开库';
-      return;
-    }
-    if (status) status.textContent = '正在发布到公开库…';
-    const r = await window.OLC_CLOUD.publishExplanation(payload.id, text, { title: payload.title });
-    if (status) status.textContent = (r && r.ok) ? '已发布到公开库 · 其他用户可直接查看' : ('发布失败：' + ((r && r.reason) || '未知错误'));
-    if (window.OLC_CLOUD.toast) window.OLC_CLOUD.toast((r && r.ok) ? '已发布到公开库' : '发布失败');
   }
 
   /* ---------- homepage ---------- */
@@ -383,8 +393,6 @@
     if (regen) regen.addEventListener('click', () => explain(payload, true));
     const ask = $('#explainAsk');
     if (ask) ask.addEventListener('click', () => window.OLC_AI && window.OLC_AI.open());
-    const share = $('#explainShare');
-    if (share) share.addEventListener('click', () => sharePublic(payload));
     explain(payload, false);
   }
 
