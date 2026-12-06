@@ -15,7 +15,7 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261206g">
+<link rel="stylesheet" href="assets/style.css?v=20261206h">
 </head>
 <body data-page="ide">
 
@@ -150,6 +150,20 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
   </div>
 </div>
 
+<div class="submit-progress" id="submitProgress" aria-hidden="true">
+  <div class="sp-card" role="status" aria-live="polite">
+    <div class="sp-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="sp-track" cx="60" cy="60" r="52"></circle>
+        <circle class="sp-bar" id="spBar" cx="60" cy="60" r="52"></circle>
+      </svg>
+      <b id="spNum">0%</b>
+    </div>
+    <div class="sp-label" id="spLabel">正在备份代码到云盘</div>
+    <div class="sp-sub" id="spSub">备份完成后自动复制代码并打开洛谷提交页</div>
+  </div>
+</div>
+
 <script src="assets/data/problems.js"></script><script src="assets/data/chapters.js"></script>
 <script src="assets/data/solutions-100.js"></script>
 <script src="assets/data/solutions-101.js"></script>
@@ -164,6 +178,6 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
 <script src="assets/ai.js?v=20261206f"></script>
 <script src="assets/custom.js?v=20261206k"></script>
 <script src="assets/cloud.js?v=20261206g"></script>
-<script src="assets/ide.js?v=20261206j"></script>
+<script src="assets/ide.js?v=20261206k"></script>
 </body>
 </html>

@@ -746,6 +746,19 @@ body[data-page="ide"] #boot .boot-txt::after{content:""}
 .ide-ver-card p{font-size:12px;line-height:1.75;color:var(--ink-muted)}
 .ide-ver-card .v-go{margin-top:auto;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);border-top:1px solid var(--line-soft);padding-top:10px}
 
+/* submit progress */
+.submit-progress{position:fixed;inset:0;z-index:10040;display:none;place-items:center;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+.submit-progress.open{display:grid}
+.sp-card{width:min(320px,86vw);display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.sp-ring{position:relative;width:120px;height:120px}
+.sp-ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.sp-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.sp-track{stroke:var(--line-soft)}
+.sp-bar{stroke:var(--lime);stroke-dasharray:326.73;stroke-dashoffset:326.73}
+.sp-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:22px;font-weight:500;color:var(--ink)}
+.sp-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);text-align:center}
+.sp-sub{font-size:11.5px;line-height:1.6;color:var(--ink-faint);text-align:center}
+
 @media(max-width:900px){
   .ide-shell{grid-template-columns:1fr;grid-template-rows:minmax(0,36vh) minmax(0,1fr)}
   .ide-problem{border-right:0;border-bottom:1px solid var(--line)}

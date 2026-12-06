@@ -811,6 +811,59 @@
     } catch (e) {}
     return Promise.resolve(false);
   }
+  const SP_C = 2 * Math.PI * 52;
+  let spVal = 0, spTarget = 0, spRaf = 0, spStart = 0;
+  function spPaint() {
+    const bar = $('#spBar'), num = $('#spNum');
+    if (bar) bar.style.strokeDashoffset = String(SP_C * (1 - spVal / 100));
+    if (num) num.textContent = Math.round(spVal) + '%';
+  }
+  function spTick() {
+    const d = spTarget - spVal;
+    if (d <= 0.15) { spVal = spTarget; spPaint(); spRaf = 0; return; }
+    spVal += Math.max(0.35, d * 0.07);
+    spPaint();
+    spRaf = requestAnimationFrame(spTick);
+  }
+  function spSet(n) {
+    spTarget = Math.max(0, Math.min(100, n));
+    if (!spRaf) spRaf = requestAnimationFrame(spTick);
+  }
+  function spShow() {
+    const el = $('#submitProgress'); if (!el) return;
+    spVal = 0; spTarget = 0; spStart = Date.now();
+    spPaint();
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+    spSet(3);
+  }
+  function spHide() {
+    const el = $('#submitProgress'); if (!el) return;
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+    if (spRaf) cancelAnimationFrame(spRaf);
+    spRaf = 0;
+  }
+  function spText(label, sub) {
+    const a = $('#spLabel'), b = $('#spSub');
+    if (a && label) a.textContent = label;
+    if (b && sub) b.textContent = sub;
+  }
+  function spFinish() {
+    spSet(100);
+    return new Promise(res => {
+      const t0 = Date.now();
+      (function poll() {
+        const waited = Date.now() - spStart;
+        if (spVal >= 99.5 && waited >= 1100) return res();
+        if (Date.now() - t0 > 6000) return res();
+        setTimeout(poll, 24);
+      })();
+    });
+  }
+  function withTimeout(p, ms, fallback) {
+    return Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
+  }
   async function submitToLuogu() {
     if (!state.problem) { toast('当前没有绑定洛谷题目'); return; }
     const id = String(state.problem.id || '').trim();
@@ -819,30 +872,41 @@
     const code = editor.value;
     if (!code.trim()) { toast('请先写一点代码'); return; }
     const url = 'https://www.luogu.com.cn/problem/' + encodeURIComponent(id) + '#submit';
-    const ok = await copyText(code);
+
+    spShow();
+    spText('正在备份代码到云盘', '备份完成后自动复制代码并打开洛谷提交页');
+    // 点击手势内先复制一次，保证进度结束后剪贴板里一定有代码
+    const early = await copyText(code);
+
+    const creep = setInterval(() => { if (spTarget < 90) spSet(spTarget + 1.5); }, 160);
+    let backed = false;
+    const cloud = window.OLC_CLOUD;
+    if (cloud && cloud.getSession && cloud.getSession()) {
+      try { backed = await withTimeout(cloud.saveCodeBackup(id, code), 15000, false); } catch (e) { backed = false; }
+      if (backed) {
+        try { if (window.OLC) OLC.markDone(id); } catch (e) {}
+        try { await withTimeout(cloud.pushLearning(), 10000, null); } catch (e) {}
+        spText('云盘备份完成', '正在准备提交到洛谷');
+      } else {
+        spText('云盘备份失败', '继续提交，代码仍会复制到剪贴板');
+      }
+    } else {
+      spText('未登录云盘，跳过备份', '正在准备提交到洛谷');
+    }
+    clearInterval(creep);
+    spSet(backed ? 95 : 92);
+    await spFinish();
+    spHide();
+
+    let ok = false;
+    try { ok = await copyText(code); } catch (e) {}
+    if (!ok) ok = early;
     if (!ok) {
       try { editor.focus(); editor.select(); } catch (e) {}
       toast('复制失败，已全选代码，请按 Ctrl / ⌘ + C 后重试');
       return;
     }
-    // 先占住新标签页，备份完成后再导航，避免异步备份导致弹窗被拦截
-    let win = null;
-    try { win = window.open('about:blank', '_blank'); } catch (e) {}
-    let backed = false;
-    const cloud = window.OLC_CLOUD;
-    if (cloud && cloud.getSession && cloud.getSession()) {
-      toast('正在把代码备份到云盘…');
-      backed = await cloud.saveCodeBackup(id, code);
-      if (backed) {
-        try { if (window.OLC) OLC.markDone(id); } catch (e) {}
-        try { await cloud.pushLearning(); } catch (e) {}
-      }
-    }
-    toast(backed ? '代码已备份到云盘，正在打开洛谷提交页' : '代码已复制，正在打开洛谷提交页，粘贴即可提交');
-    if (win) {
-      try { win.opener = null; win.location.href = url; } catch (e) { win = null; }
-    }
-    if (!win) location.href = url;
+    location.assign(url);
   }
 
   async function restoreCloudBackup() {
