@@ -342,6 +342,20 @@
       return pubIndexCache || { items: {} };
     }
   }
+  async function publicText(path) {
+    // 逐源尝试：Pages 可能把 .md 渲染成 HTML，此时继续尝试 jsDelivr / raw 取原文
+    for (const u of pubUrls(path)) {
+      try {
+        const res = await fetchWithTimeout(u, 5000);
+        if (!res.ok) continue;
+        const t = await res.text();
+        if (!t || t.length < 80) continue;
+        if (/^\s*<!doctype html|<html[\s>]/i.test(t)) continue;
+        return { text: t, url: u };
+      } catch (e) {}
+    }
+    return null;
+  }
   async function loadPublicExplanation(id) {
     const key = String(id || '').replace(/[^A-Za-z0-9_]/g, '');
     if (!key) return null;
@@ -349,13 +363,10 @@
     const meta = idx.items && idx.items[key];
     if (!meta) return null;
     const file = (typeof meta === 'string') ? meta : (meta.file || ('explain-' + key + '.txt'));
-    try {
-      const text = await fetchFirst(pubUrls(file), 'text');
-      if (!text || text.length < 80) return null;
-      // 旧版 .md 会被 GitHub Pages 的 Jekyll 渲染成 HTML，不能当 Markdown 用
-      if (/^\s*<!doctype html|<html[\s>]/i.test(text)) return null;
-      return { text, meta: typeof meta === 'object' ? meta : {}, file };
-    } catch (e) { return null; }
+    let hit = await publicText(file);
+    if (!hit && file !== ('explain-' + key + '.txt')) hit = await publicText('explain-' + key + '.txt');
+    if (!hit) return null;
+    return { text: hit.text, meta: typeof meta === 'object' ? meta : {}, file, url: hit.url };
   }
   async function ghPubGet(path) {
     const s = getSession(); if (!s) throw new Error('未登录云盘');

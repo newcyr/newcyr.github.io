@@ -109,6 +109,11 @@
     return list.concat(BUILTIN_PROXIES.map(fn => fn(target)));
   }
   async function apiStream(cfg, body, onDelta) {
+    const key = String(cfg.key == null ? '' : cfg.key).trim();
+    if (!key || /[^\x20-\x7E\xA0-\xFF]/.test(key)) {
+      throw new Error('API Key 含有无法放入请求头的字符（可能复制时混入了中文），请重新解锁或重新填写');
+    }
+    cfg = Object.assign({}, cfg, { key });
     const target = chatURL(cfg.base);
     const proxies = proxyList(target);
     let lastErr = null;
