@@ -249,7 +249,6 @@
         box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cached) : esc(cached);
         setSource('本地缓存提取');
         if (status) status.textContent = '已读取本地缓存的讲解';
-        syncPublic(payload, cached, status, '已读取本地缓存 · 已同步到公开库');
         return;
       }
     }
