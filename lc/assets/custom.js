@@ -345,7 +345,16 @@
       if (!cached) cached = localProblem(info.id);
       if (cached) { openCustom(cached, status); return; }
 
-      // 2) 已登录云盘则查云盘 JSON，同样不需要 AI
+      // 2) 未登录也要查公开 JSON（各账户已保存的题面）
+      if (window.OLC_CLOUD && window.OLC_CLOUD.loadPublicProblem) {
+        status.textContent = '正在公开 JSON 中查找题面…';
+        try {
+          const p = await withTimeout(window.OLC_CLOUD.loadPublicProblem(info.id), 6000).catch(() => null);
+          if (p) { saveProblem(p); openCustom(p, status, '已在公开 JSON 中找到题面，正在打开…'); return; }
+        } catch (err) {}
+      }
+
+      // 3) 已登录云盘则查云盘 JSON，同样不需要 AI
       if (window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession()) {
         status.textContent = '正在云盘 JSON 中查找题面…';
         try {
@@ -354,7 +363,7 @@
         } catch (err) {}
       }
 
-      // 3) JSON 中都没有，才需要解锁 AI 抓取题面
+      // 4) JSON 中都没有，才需要解锁 AI 抓取题面
       if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
         status.textContent = 'JSON 中没有这道题，需要解锁 AI 老师抓取题面。';
         if (window.OLC_AI) window.OLC_AI.open();
@@ -386,6 +395,12 @@
       if (s && s.id === id) payload = s;
     } catch (e) {}
     if (!payload) payload = localProblem(id);
+    if (!payload && window.OLC_CLOUD && window.OLC_CLOUD.loadPublicProblem) {
+      const st = $('#customPageStatus');
+      if (st) st.textContent = '正在公开 JSON 中查找题面…';
+      payload = await withTimeout(window.OLC_CLOUD.loadPublicProblem(id), 6000).catch(() => null);
+      if (payload) saveProblem(payload);
+    }
     if (!payload && !window.OLC_CLOUD) await new Promise(r => setTimeout(r, 0));
     if (!payload && window.OLC_CLOUD) {
       const st = $('#customPageStatus');

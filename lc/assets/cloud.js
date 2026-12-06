@@ -208,6 +208,40 @@
       return p;
     } catch (e) { return null; }
   }
+  // 无需登录：从各账户公开的云盘 JSON 中查找已保存的自定义题
+  let pubProblemCache = {}, pubProblemAt = 0;
+  function userPubUrls(user, path) {
+    const rel = CFG.dir + '/' + encodeURIComponent(user) + '/' + path;
+    const raw = 'https://raw.githubusercontent.com/' + CFG.owner + '/' + CFG.repo + '/' + CFG.branch + '/' + rel;
+    return [
+      raw,
+      'https://cdn.jsdelivr.net/gh/' + CFG.owner + '/' + CFG.repo + '@' + CFG.branch + '/' + rel
+    ];
+  }
+  async function loadPublicProblem(id) {
+    const key = String(id || '').trim();
+    if (!key) return null;
+    const lk = key.toLowerCase();
+    if (pubProblemCache[lk] && Date.now() - pubProblemAt < 5 * 60 * 1000) return pubProblemCache[lk];
+    let users = [];
+    try { users = await loadRegistry(); } catch (e) { return null; }
+    for (const u of users.slice(0, 8)) {
+      const name = u && u.name;
+      if (!name) continue;
+      try {
+        const list = await fetchFirst(userPubUrls(name, 'lc/custom.json'), 'json');
+        const arr = Array.isArray(list) ? list : [];
+        const hit = arr.find(x => x && String(x.id).toLowerCase() === lk);
+        if (!hit) continue;
+        const p = await fetchFirst(userPubUrls(name, 'lc/problems/' + encodeURIComponent(hit.id) + '.json'), 'json');
+        if (p && p.id && p.markdown) {
+          pubProblemCache[lk] = p; pubProblemAt = Date.now();
+          return p;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
   async function loadCloudList() {
     if (!getSession()) return;
     try {
@@ -638,7 +672,7 @@
     if (sum) sum.addEventListener('click', summarize);
   }
   window.OLC_CLOUD = {
-    login, getSession, saveProblem, loadProblem, pushLearning, pullLearning,
+    login, getSession, saveProblem, loadProblem, loadPublicProblem, pushLearning, pullLearning,
     summarize, onAIChange, toast, renderAccount,
     loadPublicIndex, loadPublicExplanation, publishExplanation,
     saveExplanation, loadExplanation,

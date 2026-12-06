@@ -93,6 +93,7 @@
     let payload = null;
     try {
       if (window.OLC_CUSTOM) payload = OLC_CUSTOM.localProblem(id);
+      if (!payload && window.OLC_CLOUD && OLC_CLOUD.loadPublicProblem) payload = await withTimeout(OLC_CLOUD.loadPublicProblem(id), 6000, null);
       if (!payload && window.OLC_CLOUD) payload = await OLC_CLOUD.loadProblem(id);
       if (!payload && window.OLC_CUSTOM) payload = await OLC_CUSTOM.fetchProblem(id);
     } catch (e) {}
