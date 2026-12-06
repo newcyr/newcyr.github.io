@@ -9,6 +9,8 @@
   const params = new URLSearchParams(location.search);
   const VER_KEY = 'olc-ide-version';
   const WANDBOX = 'https://wandbox.org/api/compile.json';
+  const GODBOLT = 'https://godbolt.org/api/compiler/g132/compile';
+  const stripAnsi = (s) => String(s == null ? '' : s).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
 
   const TEMPLATE = '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n';
 
@@ -217,35 +219,94 @@
     return String(s == null ? '' : s).replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/[ \t]+$/g, '')).join('\n').replace(/^\n+|\n+$/g, '').trim();
   }
 
+  async function postJSON(url, body, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 30000);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('编译服务返回 HTTP ' + res.status);
+      return res.json();
+    } finally { clearTimeout(timer); }
+  }
   async function compileOnce(code, stdin) {
-    const res = await fetch(WANDBOX, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        compiler: 'gcc-13.2.0',
-        code: code,
-        stdin: stdin || '',
-        'compiler-option-raw': '-std=c++17\n-O2',
-        'runtime-option-raw': ''
-      })
-    });
-    if (!res.ok) throw new Error('编译服务返回 HTTP ' + res.status);
-    return res.json();
+    return postJSON(WANDBOX, {
+      compiler: 'gcc-13.2.0',
+      code: code,
+      stdin: stdin || '',
+      'compiler-option-raw': '-std=c++17\n-O2',
+      'runtime-option-raw': ''
+    }, 30000);
+  }
+  async function compileGodbolt(code, stdin) {
+    const j = await postJSON(GODBOLT, {
+      source: code,
+      options: { userArguments: '-std=c++17 -O2', filters: { execute: true } },
+      executeParameters: { stdin: stdin || '', args: [] }
+    }, 45000);
+    const lines = (arr) => (arr || []).map(x => stripAnsi(x && x.text || '')).join('\n');
+    if (j.code !== 0 || j.timedOut) {
+      return {
+        status: '1',
+        compiler_error: (lines(j.stderr) + '\n' + lines(j.stdout)).trim() || ('编译失败（退出码 ' + j.code + '）'),
+        compiler_message: '', program_output: '', program_error: ''
+      };
+    }
+    const er = j.execResult;
+    if (!er || er.didExecute === false) {
+      return { status: '1', compiler_error: '备用编译服务未返回运行结果，请稍后重试', compiler_message: '', program_output: '', program_error: '' };
+    }
+    return {
+      status: String(er.timedOut ? 124 : (er.code == null ? 0 : er.code)),
+      program_output: lines(er.stdout),
+      program_error: lines(er.stderr) || (er.timedOut ? '运行超时（超过 20 秒）' : ''),
+      compiler_error: '', compiler_message: ''
+    };
+  }
+  function isBusy(j) {
+    if (!j) return false;
+    const err = String((j.compiler_error || '') + (j.compiler_message || '') + (j.program_error || ''));
+    return String(j.status) === '126' || /OCI runtime error|crun:\s*clone|Resource temporarily unavailable/i.test(err);
   }
   async function compile(code, stdin) {
-    let j = await compileOnce(code, stdin);
-    const err = String((j.compiler_error || '') + (j.compiler_message || ''));
-    if (String(j.status) === '126' || /OCI runtime error|Resource temporarily unavailable/i.test(err)) {
-      await new Promise(r => setTimeout(r, 900));
-      try { j = await compileOnce(code, stdin); } catch (e) { throw e; }
+    let last = null;
+    try {
+      const j = await compileOnce(code, stdin);
+      if (!isBusy(j)) return j;
+      last = j;
+    } catch (e) {
+      last = { status: '126', compiler_error: (e && e.message) || '编译服务连接失败' };
     }
-    return j;
+    // Wandbox 容器资源不足时，立即切到 Compiler Explorer 执行
+    try {
+      return await compileGodbolt(code, stdin);
+    } catch (e) {
+      last = { status: '126', compiler_error: (e && e.message) || '备用编译服务连接失败' };
+    }
+    await new Promise(r => setTimeout(r, 1000 + Math.round(Math.random() * 300)));
+    try {
+      const j = await compileOnce(code, stdin);
+      if (!isBusy(j)) return j;
+      last = j;
+    } catch (e) {}
+    return last;
   }
 
   function interpret(j) {
     const status = String(j.status == null ? '0' : j.status);
     const out = (j.program_output || '') + (j.program_error || '');
     const cerr = (j.compiler_error || '') + (j.compiler_message || '');
+    if (isBusy(j)) {
+      return {
+        ok: false, compileError: false, runtimeError: false, busy: true,
+        text: '编译服务当前繁忙（Wandbox 容器资源不足，备用服务也未能完成）。请稍等几秒再点「运行」。',
+        stdout: '', status: status
+      };
+    }
     const compileFailed = status !== '0' && status !== '0\n';
     let text = '';
     if (compileFailed) {
@@ -275,7 +336,7 @@
       state.lastError = !r.ok;
       if (outEl) outEl.textContent = r.text;
       if (statusEl) {
-        statusEl.textContent = r.compileError ? '编译失败' : (r.runtimeError ? ('运行错误 · 退出码 ' + r.status) : '运行成功');
+        statusEl.textContent = r.busy ? '编译服务繁忙' : (r.compileError ? '编译失败' : (r.runtimeError ? ('运行错误 · 退出码 ' + r.status) : '运行成功'));
         statusEl.className = 'ide-run-status ' + (r.ok ? 'ok' : 'bad');
       }
       if (!r.ok) pulseAI();
