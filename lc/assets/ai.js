@@ -15,9 +15,9 @@
   };
   const SECRET_GLM = {
     v: 2, iter: 120000,
-    salt: 'UBn3YCsycm0TCP8dxRKy3w==',
-    iv: 'lCBXZ2SsnRj/m4rMYRjV9g==',
-    ct: 'DDmtUJuHNOn3UlWNlhdMwchXdq85rfzx3gG4LHysh8OAltHiQ3RWZSN+byG18vTz'
+    salt: 'klQkEk2mKJJLSkezJzGLSw==',
+    iv: 'UIKyfyL3BMclJEV2wSeo3Q==',
+    ct: '5EhSq6c0KAdn2z9m6NVwSTJbEAHWV4P5i1r9FPF1gd6VLUcMSj+yfeL/p1YCV5vpdgmiijLH9sNa3tr8azfNqA=='
   };
   const ROUTES = {
     ds: {
@@ -26,9 +26,9 @@
       cookie: 'olc_ai_key_ds', prefix: /^sk-/, secret: SECRET_DS
     },
     glm: {
-      key: 'glm', label: '路线二 · GLM', short: 'GLM',
-      base: 'https://api-inference.modelscope.cn/v1', model: 'ZhipuAI/GLM-5.3-Flash',
-      cookie: 'olc_ai_key_ms', prefix: /^ms-/, secret: SECRET_GLM
+      key: 'glm', label: '路线二 · GLM-4-Flash', short: 'GLM',
+      base: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-flash',
+      cookie: 'olc_ai_key_glm', prefix: /^[0-9a-f]{32}\./i, secret: SECRET_GLM
     }
   };
   const DEFAULT_BASE = ROUTES.ds.base;
@@ -557,7 +557,7 @@
         <p>同一套课程密码可解锁 <b>路线一 DeepSeek</b> 与 <b>路线二 GLM</b>（均关闭思考、流式输出）；也可以填入任意 OpenAI 格式的自定义接口。</p>
         <div class="ai-seg ai-seg-3" role="tablist">
           <button id="aiRouteDs" class="on" type="button">路线一 · DeepSeek</button>
-          <button id="aiRouteGlm" type="button">路线二 · GLM</button>
+          <button id="aiRouteGlm" type="button">路线二 · GLM-4-Flash</button>
           <button id="aiRouteCustom" type="button">自定义</button>
         </div>
         <div class="ai-pane" id="aiDefaultPane">
@@ -719,7 +719,7 @@
       <div class="ai-unlock">
         <span class="lock-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="17" r="3"/></svg></span>
         <h3>API 设置</h3>
-        <p>路线一使用 DeepSeek，路线二使用 ModelScope 的 GLM（均关闭思考、流式输出）。同一密码可解锁两条路线；也可以使用任意 OpenAI 兼容接口。</p>
+        <p>路线一使用 DeepSeek，路线二使用智谱 BigModel 的 GLM-4-Flash（均关闭思考、流式输出）。同一密码可解锁两条路线；也可以使用任意 OpenAI 兼容接口。</p>
         <div>
           <label for="aiSRoute">当前路线</label>
           <select id="aiSRoute">
