@@ -227,6 +227,37 @@
     } catch (e) { return ''; }
   }
 
+  /* ---------- IDE code backups ---------- */
+  function codeFileName(id) { return String(id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'; }
+  async function saveCodeBackup(id, code) {
+    const s = getSession(); if (!s || !id || !code) return false;
+    try {
+      const box = await encryptJSON({ id: String(id), code: String(code), ts: Date.now() }, s.token);
+      await putFile('code/' + codeFileName(id), JSON.stringify(box, null, 2), 'lc: backup code ' + id);
+      let idx = {};
+      try { const f = await getFile('code/index.json'); if (f) idx = JSON.parse(f.text) || {}; } catch (e) {}
+      if (!idx.backups || typeof idx.backups !== 'object') idx.backups = {};
+      idx.backups[id] = { file: codeFileName(id), ts: Date.now() };
+      idx.updated = Date.now();
+      await putFile('code/index.json', JSON.stringify(idx, null, 2), 'lc: update code backup index');
+      return true;
+    } catch (e) { console.warn('[cloud] save code backup', e && e.message); return false; }
+  }
+  async function loadCodeBackup(id) {
+    const s = getSession(); if (!s || !id) return null;
+    try {
+      const f = await getFile('code/index.json');
+      if (!f) return null;
+      const idx = JSON.parse(f.text) || {};
+      const meta = idx.backups && idx.backups[id];
+      if (!meta) return null;
+      const bf = await getFile('code/' + (meta.file || codeFileName(id)));
+      if (!bf) return null;
+      const data = await decryptJSON(JSON.parse(bf.text), s.token);
+      return data && typeof data.code === 'string' ? data : null;
+    } catch (e) { console.warn('[cloud] load code backup', e && e.message); return null; }
+  }
+
   /* ---------- learning sync ---------- */
   function localLearning() {
     let progress = {}, quiz = {};
@@ -610,7 +641,8 @@
     login, getSession, saveProblem, loadProblem, pushLearning, pullLearning,
     summarize, onAIChange, toast, renderAccount,
     loadPublicIndex, loadPublicExplanation, publishExplanation,
-    saveExplanation, loadExplanation
+    saveExplanation, loadExplanation,
+    saveCodeBackup, loadCodeBackup
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

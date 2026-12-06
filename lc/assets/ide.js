@@ -825,10 +825,37 @@
       toast('复制失败，已全选代码，请按 Ctrl / ⌘ + C 后重试');
       return;
     }
+    // 先占住新标签页，备份完成后再导航，避免异步备份导致弹窗被拦截
     let win = null;
-    try { win = window.open(url, '_blank'); if (win) win.opener = null; } catch (e) {}
-    toast('代码已复制，正在打开洛谷提交页，粘贴即可提交');
+    try { win = window.open('about:blank', '_blank'); } catch (e) {}
+    let backed = false;
+    const cloud = window.OLC_CLOUD;
+    if (cloud && cloud.getSession && cloud.getSession()) {
+      toast('正在把代码备份到云盘…');
+      backed = await cloud.saveCodeBackup(id, code);
+      if (backed) {
+        try { if (window.OLC) OLC.markDone(id); } catch (e) {}
+        try { await cloud.pushLearning(); } catch (e) {}
+      }
+    }
+    toast(backed ? '代码已备份到云盘，正在打开洛谷提交页' : '代码已复制，正在打开洛谷提交页，粘贴即可提交');
+    if (win) {
+      try { win.opener = null; win.location.href = url; } catch (e) { win = null; }
+    }
     if (!win) location.href = url;
+  }
+
+  async function restoreCloudBackup() {
+    if (!state.problem) return;
+    const cloud = window.OLC_CLOUD;
+    if (!cloud || !cloud.getSession || !cloud.getSession()) return;
+    if (storeGet(codeKey(), '')) return;
+    const data = await cloud.loadCodeBackup(state.problem.id);
+    if (!data || typeof data.code !== 'string' || !data.code.trim()) return;
+    const ta = $('#editor');
+    if (!ta || (ta.value && ta.value !== TEMPLATE)) return;
+    setCode(data.code);
+    toast('已从云盘恢复上次提交的代码');
   }
 
   /* ---------- boot ---------- */
@@ -845,6 +872,7 @@
     if (!ok) renderBlank();
 
     initEditor();
+    restoreCloudBackup();
     applyVer();
     renderSuggest();
 
