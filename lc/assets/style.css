@@ -612,3 +612,5 @@ pre.code .fn{color:#7fd7ff}
 .summary-body h3{font-family:var(--display);font-size:14px;color:var(--ink);margin:16px 0 7px}
 .summary-body ul{list-style:disc;padding-left:20px;margin:8px 0}
 .summary-body pre{font-family:var(--mono);font-size:11px;background:var(--code-bg);border:1px solid var(--line-soft);padding:11px;overflow:auto}
+.explain-body .math,.ai-msg .math{font-family:var(--mono);font-size:.92em;color:var(--lime);background:var(--lime-dim);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.explain-body .math sup,.explain-body .math sub{font-size:.72em}

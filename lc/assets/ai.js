@@ -350,6 +350,33 @@
     }
   }
 
+  /* LaTeX → readable Unicode fallback (works even when KaTeX CDN is blocked) */
+  function fmtMath(tex) {
+    let s = String(tex == null ? '' : tex).trim();
+    s = s.replace(/\\(?:mathrm|textrm|text|texttt|mathbf|mathit|operatorname)\s*\{([^{}]*)\}/g, '$1');
+    s = s.replace(/\\pmod\s*\{([^{}]*)\}/g, ' (mod $1)');
+    s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)');
+    s = s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)');
+    s = s.replace(/\\lfloor/g, '⌊').replace(/\\rfloor/g, '⌋')
+         .replace(/\\lceil/g, '⌈').replace(/\\rceil/g, '⌉');
+    s = s.replace(/\\le(?:q)?\b/g, '≤').replace(/\\ge(?:q)?\b/g, '≥').replace(/\\ne(?:q)?\b/g, '≠');
+    s = s.replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷').replace(/\\cdot\b/g, '·')
+         .replace(/\\pm\b/g, '±').replace(/\\infty\b/g, '∞').replace(/\\pi\b/g, 'π')
+         .replace(/\\bmod\b/g, ' mod ');
+    s = s.replace(/\\to\b|\\rightarrow\b/g, '→').replace(/\\Rightarrow\b/g, '⇒')
+         .replace(/\\leftarrow\b/g, '←').replace(/\\in\b/g, '∈').replace(/\\notin\b/g, '∉')
+         .replace(/\\subseteq\b/g, '⊆').replace(/\\cup\b/g, '∪').replace(/\\cap\b/g, '∩');
+    s = s.replace(/\\sum\b/g, 'Σ').replace(/\\prod\b/g, '∏').replace(/\\int\b/g, '∫')
+         .replace(/\\cdots\b|\\ldots\b|\\dots\b/g, '…');
+    s = s.replace(/\\[{}]/g, m => m === '\\{' ? '{' : '}').replace(/\\%/g, '%');
+    s = s.replace(/\\[,;:! ]/g, ' ').replace(/\\quad\b|\\qquad\b/g, ' ');
+    s = s.replace(/\\[a-zA-Z]+/g, '');
+    s = s.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([0-9A-Za-z])/g, '<sup>$1</sup>')
+         .replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>').replace(/_([0-9A-Za-z])/g, '<sub>$1</sub>')
+         .replace(/\{([^{}]*)\}/g, '$1');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
   /* ============================================================
      tiny markdown renderer for AI output
      ============================================================ */
@@ -373,11 +400,16 @@
     s = esc(s.trim());
     const lines = s.split('\n');
     let html = '', list = null;
-    const inline = (t) => t
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const inline = (t) => {
+      let x = t
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      x = x.replace(/\$\$([^$]+?)\$\$/g, (m, tex) => '<span class="math">' + fmtMath(tex) + '</span>')
+           .replace(/\$([^$\n]+?)\$/g, (m, tex) => '<span class="math">' + fmtMath(tex) + '</span>');
+      return x;
+    };
     const flush = () => { if (list) { html += '<ul>' + list.join('') + '</ul>'; list = null; } };
     for (const raw of lines) {
       const line = raw.trimEnd();
