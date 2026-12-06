@@ -16,7 +16,7 @@ try{var t=JSON.parse(localStorage.getItem('olc-theme')||'"dark"');document.docum
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261205d">
+<link rel="stylesheet" href="assets/style.css?v=20261206b">
 </head>
 <body data-page="home">
 
@@ -61,6 +61,30 @@ try{var t=JSON.parse(localStorage.getItem('olc-theme')||'"dark"');document.docum
     </div>
   </section>
 
+  <section class="custom-lab" aria-labelledby="customTitle">
+    <div class="wrap">
+      <div class="custom-card reveal">
+        <div class="custom-copy">
+          <span class="eyebrow">Custom Problem · AI</span>
+          <h2 id="customTitle">自定义 AI 老师题讲解</h2>
+          <p>输入任意洛谷题号（如 <b>B4496</b>）或题目链接。网页会先在后台静默抓取题面 Markdown，再跳到讲解页并逐字生成思路与参考代码。</p>
+          <form class="custom-form" id="customForm" autocomplete="off">
+            <input id="customInput" type="text" placeholder="B4496 或 https://www.luogu.com.cn/problem/B4496" aria-label="洛谷题号或题目链接">
+            <button class="btn primary" id="customGo" type="submit">生成讲解</button>
+          </form>
+          <div class="custom-status" id="customStatus">需要先解锁 AI 老师；同一套课程密码即可。</div>
+          <div class="custom-recent" id="customRecent"></div>
+        </div>
+        <div class="custom-side">
+          <span class="cs-tag">YUNPAN SYNC</span>
+          <h3>登录云盘</h3>
+          <p>右上角登录后，自定义讲解、学习记录与 AI 设置会同步到你的云盘目录。</p>
+          <button class="btn" id="aiSummaryBtn" type="button" hidden>AI 总结学习记录 · 查漏补缺</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="modules" aria-labelledby="modulesTitle">
     <div class="wrap">
       <div class="modules-head">
@@ -90,8 +114,10 @@ try{var t=JSON.parse(localStorage.getItem('olc-theme')||'"dark"');document.docum
 <script src="assets/data/solutions-103.js"></script>
 <script src="assets/data/solutions-104.js"></script>
 <script src="assets/data/solutions-105.js"></script>
-<script src="assets/app.js?v=20261205"></script>
+<script src="assets/app.js?v=20261206a"></script>
 <script src="assets/vendor/crypto-js.js?v=20261205"></script>
-<script src="assets/ai.js?v=20261206a"></script>
+<script src="assets/ai.js?v=20261206b"></script>
+<script src="assets/custom.js?v=20261206a"></script>
+<script src="assets/cloud.js?v=20261206a"></script>
 </body>
 </html>

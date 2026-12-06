@@ -25,7 +25,7 @@
 
   function progress() { return store.get('olc-progress', {}); }
   function markDone(pid) {
-    const p = progress(); if (!p[pid]) { p[pid] = Date.now(); store.set('olc-progress', p); }
+    const p = progress(); if (!p[pid]) { p[pid] = Date.now(); store.set('olc-progress', p); window.dispatchEvent(new CustomEvent('olc-progress-change')); }
   }
   function doneCount(ids) { const p = progress(); return ids.filter(x => p[x]).length; }
 
@@ -319,6 +319,7 @@
           if (box.dataset.answered) return;
           const sel = Number(btn.dataset.opt), ans = Number(btn.dataset.answer);
           const all = store.get('olc-quiz', {}); all[key] = sel; store.set('olc-quiz', all);
+          window.dispatchEvent(new CustomEvent('olc-progress-change'));
           applyQuiz(box, sel);
           if (sel !== ans) {
             const exp = box.querySelector('.quiz-explain');
