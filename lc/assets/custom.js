@@ -252,17 +252,6 @@
         return;
       }
     }
-    if (!force && window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession() && window.OLC_CLOUD.loadExplanation) {
-      if (status) status.textContent = '正在从云盘读取讲解…';
-      const cloudText = await window.OLC_CLOUD.loadExplanation(payload.id).catch(() => '');
-      if (cloudText && cloudText.length > 80) {
-        box.innerHTML = window.OLC_AI ? window.OLC_AI.markdown(cloudText) : esc(cloudText);
-        saveExplanation(payload.id, cloudText);
-        setSource('云盘缓存提取');
-        if (status) status.textContent = '已从云盘读取讲解';
-        return;
-      }
-    }
     if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
       box.innerHTML = '<div class="explain-empty">该题暂未收录到公开库，需要先解锁 AI 老师生成讲解。<br><button class="btn primary" id="explainUnlock" type="button">解锁 AI 老师</button></div>';
       const b = $('#explainUnlock');
@@ -354,16 +343,7 @@
         } catch (err) {}
       }
 
-      // 3) 已登录云盘则查云盘 JSON，同样不需要 AI
-      if (window.OLC_CLOUD && window.OLC_CLOUD.getSession && window.OLC_CLOUD.getSession()) {
-        status.textContent = '正在云盘 JSON 中查找题面…';
-        try {
-          const p = await window.OLC_CLOUD.loadProblem(info.id);
-          if (p) { openCustom(p, status); return; }
-        } catch (err) {}
-      }
-
-      // 4) JSON 中都没有，才需要解锁 AI 抓取题面
+      // 3) JSON 中都没有，才需要解锁 AI 抓取题面
       if (!window.OLC_AI || !window.OLC_AI.hasKey()) {
         status.textContent = 'JSON 中没有这道题，需要解锁 AI 老师抓取题面。';
         if (window.OLC_AI) window.OLC_AI.open();
@@ -375,7 +355,6 @@
         const payload = await fetchProblem(info.id);
         payload.url = info.url;
         saveProblem(payload);
-        if (window.OLC_CLOUD) window.OLC_CLOUD.saveProblem(payload);
         openCustom(payload, status, '已获取题面，正在跳转…');
       } catch (err) {
         status.textContent = '抓取失败：' + (err && err.message || err);
@@ -400,12 +379,6 @@
       if (st) st.textContent = '正在公开 JSON 中查找题面…';
       payload = await withTimeout(window.OLC_CLOUD.loadPublicProblem(id), 6000).catch(() => null);
       if (payload) saveProblem(payload);
-    }
-    if (!payload && !window.OLC_CLOUD) await new Promise(r => setTimeout(r, 0));
-    if (!payload && window.OLC_CLOUD) {
-      const st = $('#customPageStatus');
-      if (st) st.textContent = '正在从云盘读取题面…';
-      payload = await window.OLC_CLOUD.loadProblem(id).catch(() => null);
     }
     if (!payload) {
       const st = $('#customPageStatus');

@@ -186,28 +186,7 @@
     return res.json();
   }
 
-  /* ---------- custom problems ---------- */
-  async function saveProblem(payload) {
-    const s = getSession(); if (!s || !payload || !payload.id) return;
-    try {
-      await putFile('problems/' + payload.id + '.json', JSON.stringify(payload, null, 2), 'lc: save problem ' + payload.id);
-      let list = [];
-      try { const f = await getFile('custom.json'); if (f) list = JSON.parse(f.text) || []; } catch (e) {}
-      list = list.filter(x => x.id !== payload.id);
-      list.unshift({ id: payload.id, title: payload.title || payload.id, url: payload.url, difficulty: payload.difficulty, ts: payload.ts || Date.now(), explained: !!payload.explained });
-      await putFile('custom.json', JSON.stringify(list.slice(0, 60), null, 2), 'lc: update custom index');
-    } catch (e) { console.warn('[cloud] save problem', e && e.message); }
-  }
-  async function loadProblem(id) {
-    if (!getSession()) return null;
-    try {
-      const f = await getFile('problems/' + id + '.json');
-      if (!f) return null;
-      const p = JSON.parse(f.text);
-      if (window.OLC_CUSTOM) OLC_CUSTOM.saveProblem(p);
-      return p;
-    } catch (e) { return null; }
-  }
+  /* ---------- public problems ---------- */
   // 无需登录：从各账户公开的云盘 JSON 中查找已保存的自定义题
   let pubProblemCache = {}, pubProblemAt = 0;
   function userPubUrls(user, path) {
@@ -249,18 +228,6 @@
       if (f && window.OLC_CUSTOM) OLC_CUSTOM.mergeList(JSON.parse(f.text) || []);
     } catch (e) {}
   }
-  async function saveExplanation(id, text) {
-    if (!getSession() || !id || !text) return;
-    try { await putFile('explanations/' + id + '.md', text, 'lc: save explanation ' + id); } catch (e) { console.warn('[cloud] save explanation', e && e.message); }
-  }
-  async function loadExplanation(id) {
-    if (!getSession() || !id) return '';
-    try {
-      const f = await getFile('explanations/' + id + '.md');
-      return f ? f.text : '';
-    } catch (e) { return ''; }
-  }
-
   /* ---------- IDE code backups ---------- */
   function codeFileName(id) { return String(id).replace(/[^A-Za-z0-9_-]/g, '_') + '.json'; }
   async function saveCodeBackup(id, code) {
@@ -672,10 +639,9 @@
     if (sum) sum.addEventListener('click', summarize);
   }
   window.OLC_CLOUD = {
-    login, getSession, saveProblem, loadProblem, loadPublicProblem, pushLearning, pullLearning,
+    login, getSession, loadPublicProblem, pushLearning, pullLearning,
     summarize, onAIChange, toast, renderAccount,
     loadPublicIndex, loadPublicExplanation, publishExplanation,
-    saveExplanation, loadExplanation,
     saveCodeBackup, loadCodeBackup
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
