@@ -15,7 +15,7 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261206h">
+<link rel="stylesheet" href="assets/style.css?v=20261206i">
 </head>
 <body data-page="ide">
 
@@ -23,7 +23,7 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
   <div class="boot-mark">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square"><path d="M17 47V17l30 30V17"/></svg>
     <div class="boot-line"></div>
-    <div class="boot-txt">Loading AI IDE</div>
+    <div class="boot-txt">Loading IDE</div>
   </div>
 </div>
 
@@ -33,7 +33,7 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="OPEN LEARN C++ 首页">
       <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"><path d="M17 47V17l30 30V17"/></svg>
-      <span><b>OPEN LEARN C++</b><span>NEWCYR · AI IDE</span></span>
+      <span><b>OPEN LEARN C++</b><span id="brandSub">NEWCYR · AI IDE</span></span>
     </a>
     <nav class="head-nav" aria-label="主导航">
       <a href="index.html" class="head-home">课程首页</a>
@@ -54,8 +54,8 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
         <span id="ideCrumb">IDE</span><span class="sep">/</span><span>在线编写与自检</span>
       </nav>
       <div class="ide-top-right">
-        <button class="ide-ver-chip" id="verChip" type="button" title="切换 AI IDE 版本">
-          <b id="verName">S-1.0</b><span>切换版本</span>
+        <button class="ide-ver-chip" id="verChip" type="button" title="切换 IDE 模式">
+          <b id="verName">S-1.00</b><span>切换模式</span>
         </button>
         <a class="btn" id="backProblem" href="javascript:history.back()">返回题目</a>
       </div>
@@ -131,20 +131,20 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
 
 <div class="ide-ver-modal" id="verModal">
   <div class="ide-ver-dialog">
-    <div class="modal-head"><b>选择 AI IDE 版本</b><button class="close" id="verClose" type="button" aria-label="关闭">×</button></div>
-    <p class="modal-sub">第一次进入需要选择版本，之后随时可以在这块面板或右上角切换。</p>
+    <div class="modal-head"><b>选择 IDE 模式</b><button class="close" id="verClose" type="button" aria-label="关闭">×</button></div>
+    <p class="modal-sub">S-1.00 不含 AI；X-1.01 即原 X-1.0 的完整体验。之后随时可以在这块面板或右上角切换。</p>
     <div class="ide-ver-grid">
       <button class="ide-ver-card" data-ver="s" type="button">
-        <span class="v-tag">S-1.0</span>
-        <h3>代码伴学</h3>
-        <p>题目与代码并排，在线编译、运行、样例自检。报错时一键让 AI 分析并给出改好的代码，也能边写边问老师。</p>
-        <span class="v-go">选择 S-1.0</span>
+        <span class="v-tag">S-1.00</span>
+        <h3>纯 IDE · 无 AI</h3>
+        <p>题目与代码并排，在线编译、运行、样例自检。界面不加载 AI 老师，也没有任何 AI 按钮，专注独立练习。</p>
+        <span class="v-go">选择 S-1.00</span>
       </button>
       <button class="ide-ver-card" data-ver="x" type="button">
-        <span class="v-tag lime">X-1.0</span>
-        <h3>全权协作</h3>
-        <p>在 S-1.0 基础上，AI 掌握页面全部能力，可主动向你提出选择题、实时确认思路，并直接改代码、运行、切换版本。</p>
-        <span class="v-go">选择 X-1.0</span>
+        <span class="v-tag lime">X-1.01</span>
+        <h3>AI 全权协作</h3>
+        <p>合并原 S-1.0 与 X-1.0：AI 掌握页面全部能力，可主动向你提问、实时确认思路，并直接改代码、运行、切换版本。</p>
+        <span class="v-go">选择 X-1.01</span>
       </button>
     </div>
   </div>
@@ -178,6 +178,6 @@ if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(locat
 <script src="assets/ai.js?v=20261206f"></script>
 <script src="assets/custom.js?v=20261206n"></script>
 <script src="assets/cloud.js?v=20261206i"></script>
-<script src="assets/ide.js?v=20261206m"></script>
+<script src="assets/ide.js?v=20261206n"></script>
 </body>
 </html>

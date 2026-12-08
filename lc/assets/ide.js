@@ -1,4 +1,4 @@
-/* OPEN LEARN C++ — AI IDE (S-1.0 / X-1.0) */
+/* OPEN LEARN C++ — IDE (S-1.00 无 AI / X-1.01 全权协作) */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -36,11 +36,22 @@
     applyVer();
   }
   function applyVer() {
-    const name = state.version === 'x' ? 'X-1.0' : 'S-1.0';
+    const isX = state.version === 'x';
+    const name = isX ? 'X-1.01' : 'S-1.00';
     const nm = $('#verName'); if (nm) nm.textContent = name;
     const mode = $('#ideAIMode');
-    if (mode) mode.textContent = state.version === 'x' ? 'X-1.0 · 全权协作' : 'S-1.0 · 代码伴学';
-    document.body.classList.toggle('ide-x', state.version === 'x');
+    if (mode) mode.textContent = isX ? 'X-1.01 · 全权协作' : 'S-1.00 · 无 AI';
+    document.body.classList.toggle('ide-x', isX);
+    document.body.classList.toggle('ide-noai', !isX);
+    if (!isX) {
+      if (state.drawer) closeDrawer();
+      state.drawer = false;
+      const d = $('#ideAI'); if (d) d.classList.remove('open');
+      document.body.classList.remove('ide-ai-open');
+    }
+    const sub = $('#brandSub');
+    if (sub) sub.textContent = isX ? 'NEWCYR · AI IDE' : 'NEWCYR · IDE';
+    document.title = document.title.replace(/ · (AI IDE|IDE) · /, isX ? ' · AI IDE · ' : ' · IDE · ');
     renderSuggest();
   }
 
@@ -144,7 +155,7 @@
     state.problem = null; state.key = 'free';
     $('#ideProblem').innerHTML = '<div class="ide-problem-inner"><div class="ide-p-head"><span class="chip lime">FREE</span></div>' +
       '<h2 class="ide-p-title">自由练习</h2>' +
-      '<p class="ide-free-note">没有绑定题目。可以直接在右侧写代码、运行和自检；从任意题目详情页点击「AI IDE」会自动带入题面与样例。</p>' +
+      '<p class="ide-free-note">没有绑定题目。可以直接在右侧写代码、运行和自检；从任意题目详情页的 IDE 入口进入会自动带入题面与样例。</p>' +
       '<div class="ide-free-tips"><b>快捷键</b><ul><li>Ctrl / ⌘ + Enter：运行</li><li>Tab：缩进 4 格</li><li>Ctrl / ⌘ + S：保存</li></ul></div></div>';
   }
 
@@ -401,6 +412,7 @@
   }
 
   function pulseAI() {
+    if (state.version !== 'x') return;
     const b = $('#btnAI'); if (!b) return;
     b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
   }
@@ -409,6 +421,7 @@
   function aiReady() { return !!(window.OLC_AI && OLC_AI.hasKey && OLC_AI.hasKey()); }
 
   function openDrawer() {
+    if (state.version !== 'x') return false;
     state.drawer = true;
     $('#ideAI').classList.add('open');
     document.body.classList.add('ide-ai-open');
@@ -434,7 +447,7 @@
     const p = state.problem;
     addBot('你好，我是 IDE 里的 AI 老师。' +
       (p ? ('当前题目是 **' + p.id + ' ' + p.name + '**。') : '当前是自由练习。') +
-      (state.version === 'x' ? '\n\nX-1.0 已开启：我可以直接改代码、运行、自检，也可以在需要时向你提出选择题。' : '\n\nS-1.0：我可以分析报错、给出修改后的代码，也能边写边回答你的问题。') +
+      '\n\nX-1.01 已开启：我可以直接改代码、运行、自检，也可以在需要时向你提出选择题。' +
       '\n\n写完后点「运行」或「自检样例」，出错时点 **AI 接入** 最快。');
   }
 
@@ -474,10 +487,10 @@
       toolList().map(t => '· ' + t).join('\n'),
       '',
       state.version === 'x'
-        ? '当前为 X-1.0：你拥有本页面的全部能力。当需求不明确时，应主动调用 ide_ask_user 提出选择题并等待用户选择，再继续；可以自行运行、自检、修改并保存代码。'
-        : '当前为 S-1.0：以讲解和给出修改后代码为主。除非用户明确要求，不要擅自大幅改动编辑器；可以在给出代码后建议用户应用。',
+        ? '当前为 X-1.01：你拥有本页面的全部能力。当需求不明确时，应主动调用 ide_ask_user 提出选择题并等待用户选择，再继续；可以自行运行、自检、修改并保存代码。'
+        : '当前为 S-1.00（无 AI）：界面不提供 AI 能力。',
       '',
-      '当前版本：' + (state.version === 'x' ? 'X-1.0' : 'S-1.0'),
+      '当前版本：' + (state.version === 'x' ? 'X-1.01' : 'S-1.00'),
       p ? ('当前题目：' + p.id + ' ' + p.name) : '当前题目：自由练习（没有绑定题目）',
       brief ? ('题目内容（节选）：\n"""\n' + brief + '\n"""') : '',
       '当前代码：\n```cpp\n' + code.slice(0, 4500) + '\n```',
@@ -641,10 +654,10 @@
       if (name === 'ide_open_problem') { const el = $('#ideProblem'); if (el) el.scrollTop = 0; return '已滚动到题目顶部'; }
       if (name === 'ide_switch_version') {
         const v = String(args.version || '').toLowerCase() === 'x' ? 'x' : 's';
-        setVer(v); return '已切换到 ' + (v === 'x' ? 'X-1.0' : 'S-1.0');
+        setVer(v); return '已切换到 ' + (v === 'x' ? 'X-1.01' : 'S-1.00');
       }
       if (name === 'ide_ask_user') {
-        if (state.version !== 'x') return '当前 S-1.0 不支持向用户提问';
+        if (state.version !== 'x') return '当前 S-1.00 不支持向用户提问';
         return await askUser(args.question || args.q, args.options);
       }
       return '未知工具：' + name;
@@ -738,6 +751,7 @@
   }
 
   function aiAccess() {
+    if (state.version !== 'x') { toast('当前为 S-1.00 纯 IDE 模式，切换到 X-1.01 可使用 AI'); openVerModal(); return; }
     if (!aiReady()) { toast('请先解锁 AI 老师'); if (window.OLC_AI) OLC_AI.open(); return; }
     if (!openDrawer()) return;
     const chat = chatEl();
@@ -765,6 +779,8 @@
 
   function renderSuggest() {
     const wrap = $('#ideAISuggest'); if (!wrap) return;
+    if (state.version !== 'x') { wrap.innerHTML = ''; wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
     const p = state.problem;
     let items = p
       ? ['这题的思路是什么？', '帮我检查边界情况', '运行报错了，帮我改', '解释一下样例']
@@ -952,7 +968,7 @@
     $('#verClose').addEventListener('click', closeVerModal);
     $('#verModal').addEventListener('click', (e) => { if (e.target === $('#verModal')) closeVerModal(); });
     $$('.ide-ver-card').forEach(card => card.addEventListener('click', () => {
-      setVer(card.dataset.ver); closeVerModal(); toast('已切换到 ' + (card.dataset.ver === 'x' ? 'X-1.0' : 'S-1.0'));
+      setVer(card.dataset.ver); closeVerModal(); toast('已切换到 ' + (card.dataset.ver === 'x' ? 'X-1.01' : 'S-1.00'));
     }));
     $('#ideAIClose').addEventListener('click', closeDrawer);
     $('#ideAISend').addEventListener('click', () => send($('#ideAIPrompt').value));
