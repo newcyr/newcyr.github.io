@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · 电子书</title>
+<meta name="description" content="一部关于技术债、遗留系统与组织失序的长篇调查：屎山从哪里来，如何在其中活下来，又怎样不再亲手堆一座。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">论屎山是如何形成的</div>
+  <div class="sp"></div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">LONGFORM · 技术观察</div><div class="big">论屎山是如何形成的</div><p class="sub">一部关于技术债、遗留系统与组织失序的长篇调查：屎山从哪里来，如何在其中活下来，又怎样不再亲手堆一座。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>全书 23 章　约 97,160 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">引言</span><span class="tt">每一座屎山都曾经是希望</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">一</span><span class="tt">何为屎山：从一句粗话到一门显学</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">二</span><span class="tt">技术债：一个被用坏的隐喻</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">三</span><span class="tt">需求：唯一不变的是变化</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">四</span><span class="tt">工期：时间压力下的工程物理学</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">五</span><span class="tt">人：流动、交接与知识的蒸发</span><span class="tpg"></span></a><a class="toc-item" data-ch="6"><span class="tno">六</span><span class="tt">测试：没有安全网的高空行走</span><span class="tpg"></span></a><a class="toc-item" data-ch="7"><span class="tno">七</span><span class="tt">架构：大泥球是怎样滚起来的</span><span class="tpg"></span></a><a class="toc-item" data-ch="8"><span class="tno">八</span><span class="tt">组织：康威定律与 KPI 的引力场</span><span class="tpg"></span></a><a class="toc-item" data-ch="9"><span class="tno">九</span><span class="tt">语言与依赖：地基里的沙子</span><span class="tpg"></span></a><a class="toc-item" data-ch="10"><span class="tno">十</span><span class="tt">重写的神话：Netscape、Vista 与 Chandler</span><span class="tpg"></span></a><a class="toc-item" data-ch="11"><span class="tno">十一</span><span class="tt">崩溃现场：一行代码如何杀死一家公司</span><span class="tpg"></span></a><a class="toc-item" data-ch="12"><span class="tno">十二</span><span class="tt">开源的地基：Heartbleed、Log4Shell 与 xz</span><span class="tpg"></span></a><a class="toc-item" data-ch="13"><span class="tno">十三</span><span class="tt">迁移的长征：Python 2、Perl 6 与 COBOL</span><span class="tpg"></span></a><a class="toc-item" data-ch="14"><span class="tno">十四</span><span class="tt">反例：那些没有变成屎山的系统</span><span class="tpg"></span></a><a class="toc-item" data-ch="15"><span class="tno">十五</span><span class="tt">演化律：软件为什么会衰老</span><span class="tpg"></span></a><a class="toc-item" data-ch="16"><span class="tno">十六</span><span class="tt">心理学：为什么我们明知故犯</span><span class="tpg"></span></a><a class="toc-item" data-ch="17"><span class="tno">十七</span><span class="tt">经济学：屎山为什么符合理性</span><span class="tpg"></span></a><a class="toc-item" data-ch="18"><span class="tno">十八</span><span class="tt">共存：在外科手术中活着</span><span class="tpg"></span></a><a class="toc-item" data-ch="19"><span class="tno">十九</span><span class="tt">预防：不制造屎山的工程学</span><span class="tpg"></span></a><a class="toc-item" data-ch="20"><span class="tno">二十</span><span class="tt">抉择：重构还是重写</span><span class="tpg"></span></a><a class="toc-item" data-ch="21"><span class="tno">结语</span><span class="tt">在熵增的世界里做园丁</span><span class="tpg"></span></a><a class="toc-item" data-ch="22"><span class="tno">附录</span><span class="tt">体检表、术语与延伸阅读</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">引言</div><h1>每一座屎山都曾经是希望</h1><div class="ch-rule"></div></div><blockquote><p>我们不是继承了父辈的代码，我们继承的是父辈在某个下午三点做出的妥协。</p><span class="src">—— 一句流传于代码评审区的行话</span></blockquote>
+<p>一个风和日丽的周二上午，你接到一个任务：给"用户中心"加一个字段。</p>
+<p>你打开仓库，找到那个叫 <code>user_service.py</code> 的文件。它有四千三百行。没有目录结构，没有模块划分，函数名从 <code>getUserInfo</code> 到 <code>do_stuff_2</code> 到 <code>handleDataFinalNew</code> 依次排列，像一条被反复拓宽却从不重铺的老路，路面下埋着十几个朝代的水管。你小心翼翼地加了一行，跑测试，没报错。你提交，上线。</p>
+<p>三天后，一个三年没有登录过的老用户触发了另一个分支，系统给他发了一封标题为 <code>None</code> 的邮件，内容是空的。你回去查，发现你加的那行代码调用了一个 <code>format_name()</code> 函数，而这个函数在某个 <code>if user.level == 3</code> 的分支里返回 <code>None</code>——那是 2016 年某个实习生为了绕过一次线上事故临时写的补丁，注释是"临时方案，下周重构"。</p>
+<p>下周没有来。它只是变成了七年。</p>
+<p>这就是屎山。</p>
+<h2>一个不太好听但很准确的说法</h2>
+<p>"屎山"这个词难登大雅之堂，但它之所以在中文技术圈里流传得如此顽固，是因为它精确。它不是"烂代码"的同义词，烂代码可以是一段写得很差的算法，删掉重写就行；屎山是一种<strong>地形</strong>，它的核心特征不是单点的糟糕，而是整体的不可分割性——你想改 A，必须改 B，因为 B 依赖 A 的内部实现；你想删 C，不敢删，因为没人知道谁在用；你想重写 D，评估之后发现 D 与另外四十个模块共享一张表、一个缓存键、一个全局锁。</p>
+<p>山的比喻也很准。山不是被设计出来的，是被堆积出来的。造山运动没有图纸，只有板块挤压、沉积、风化、再沉积。你今天看到的每一层岩层，都是某一年某一天某个具体压力下的产物，都能在显微镜下读出当时的温度和历史。屎山同样可读：那些莫名其妙的兼容分支是某次客户投诉的化石，那些 <code>if (env === 'prod' &amp;&amp; date &lt; '2019-06-01')</code> 是某次紧急回滚的疤痕，那些复制了六遍的函数是六个不同团队各自"先抄一份救急"的沉积层。</p>
+<p>地质学家不会对着山脉骂"这山设计得真烂"。他们知道山有山的历史。这本书想做的，就是给屎山做一次地层学。</p>
+<h2>这本书要回答什么</h2>
+<p>关于技术债和遗留系统，行业里已经有很多正确但无用的话：要写好代码、要有测试、要持续重构、要技术负责人把关。这些话都对，也都像"要多运动、少熬夜"一样，说了等于没说。因为它们回答的是"应该怎样"，而屎山的问题是"为什么明知不该，还是变成了这样"。</p>
+<p>所以本书关心的是另外几个问题：</p>
+<ul><li>一座屎山在最初的六个月里长什么样？那时候它还只是一段有点丑的代码，是什么让它越过了不可逆的临界点？</li><li>为什么最优秀的工程师也会亲手堆山？为什么赶工期这个理由在三十年后依然有效，而且往往真的有效？</li><li>历史上的重大事故里，有多少可以归因于"遗留系统"而不是"某个人写错了"？那些案例的公开记录到底说了什么？</li><li>重写为什么总是失败？又是什么情况下它真的成功了？</li><li>一个组织如果不想堆山，需要付出什么代价？这个代价为什么大多数组织付不起？</li><li>如果你此刻正站在一座山上，明天还要上班，你该怎么办？</li></ul>
+<p>最后一个问题是我写这本书最真实的动机。绝大多数关于软件质量的写作，都是写给"有权限做决定的人"看的，或者写给"可以从零开始的新项目"看的。但现实是，绝大多数工程师一辈子都在别人堆好的山上干活，他们没有重写的预算，没有停止需求的权力，甚至没有让测试覆盖率从 12% 涨到 30% 的时间。他们需要的是登山绳，不是山体改造方案。</p>
+<h2>一个反直觉的判断</h2>
+<p>在展开之前，我想先把这本书最核心的判断放在这里，后面的所有章节都是在对它做论证和限定：</p>
+<p><strong>屎山不是失败的证据，它通常是成功的副产品。</strong></p>
+<p>这个判断听上去像在为糟糕的代码辩护，但它是可以被观察支持的。你去看看那些运行了十五年以上的核心系统，银行账务、航空订票、电信计费、电商交易、税务申报——它们几乎无一例外是屎山。它们丑陋、难以修改、让新来的工程师崩溃，但它们同时也在处理每秒数万笔交易，它们的业务规则里凝结着这个行业二十年来的全部例外、补丁、监管变更和客户脾气。</p>
+<p>一个系统能长成屎山，前提是它活得足够久、改得足够多、承载了足够多的真实世界。写得很干净但三年就下线的系统，没有机会变成屎山。从这个角度看，屎山是复杂业务在时间里留下的沉积岩，是"我们确实解决了足够多真问题"的物证。</p>
+<p>反过来说，这也意味着：<strong>没有屎山的组织，往往不是代码写得好，而是业务还没复杂到那个程度。</strong> 这句话会在第八章被展开成更难听的形式——很多团队的"代码洁癖"是一种奢侈品，由业务的简单或人员的稳定供养着，一旦这两者消失，洁癖会以惊人的速度崩塌。</p>
+<p>但请注意，这个判断只解释屎山为什么会出现，不为它开脱。因为同一枚硬币的另一面是：屎山的代价确实存在，而且越来越贵。它表现为新功能上线越来越慢、事故越来越多、招人越来越难、老员工越来越不可替代、审计越来越难通过。当这些代价累积到超过系统创造的价值时，屎山就从"成功的副产品"变成了"成功的墓碑"。本书的最后一章会讨论如何识别这条曲线，以及在这条曲线上做决策。</p>
+<h2>关于材料与方法</h2>
+<p>这本书里会出现大量真实案例：Netscape 的重写灾难、Windows Vista 的重置、Knight Capital 四十五分钟蒸发的四亿四千万美元、英国 TSB 银行迁移的崩盘、Ariane 5 首飞的自毁、Therac-25 的六起事故、OpenSSL 的 Heartbleed、Log4j 的地震、xz 后门、Python 2 到 3 的十四年长征、亚马逊 Prime Video 把微服务搬回单体。这些案例我尽量依据公开可查的资料：官方事后报告、监管文件、当事工程师的公开复盘、学术论文、当事人博客。凡是二手转述中数字有冲突的，我会说明"公开报道中存在不同说法"，而不是挑一个最戏剧化的写上去。</p>
+<p>同时必须说明：书里会有大量没有名字的场景——"某电商""某银行""某团队"。这些不是伪装的真实故事，而是模式化的典型情境，是从许多公开的技术分享、事故复盘和行业访谈中抽象出来的复合体。把它们的细节安在某家具体公司头上，是不诚实的。我在写作时遵守一条规则：<strong>有名有姓的，必须有出处；没有出处的，就不给名字。</strong></p>
+<p>另外，这本书里会反复出现一个词："组织"。请把它理解为一个中性词，指代一群人为了共同目标而协作的结构，包括它的汇报线、它的考核方式、它的会议、它的沉默。软件是人写的，但决定人怎么写软件的，往往不是人的技术水平，而是组织的形状。第七章到第九章会专门讨论这件事，因为我认为它是所有技术讨论里被低估最严重的一环。</p>
+<h2>本书不讨论什么</h2>
+<p>为了不浪费时间，先说清楚边界。</p>
+<p><strong>不讨论具体的技术选型。</strong> 这本书不会告诉你该用哪种语言、哪个框架、单体还是微服务。它讨论的是"为什么会变成这样"，而不是"应该选哪个"。</p>
+<p><strong>不讨论代码风格。</strong> 缩进几格、函数多长、命名用驼峰还是下划线，这些都有价值，但它们不是屎山的成因。一段风格完美的代码同样可以是一座山的一部分，因为它可能被放在了错误的位置。</p>
+<p><strong>不讨论个人修炼。</strong> "多读书、多写代码、多看优秀开源项目"是对的，但它属于另一个话题。这本书关心的是：为什么一群训练有素的人在正常的组织里，依然会造出山。</p>
+<p><strong>不提供银弹。</strong> 布鲁克斯在 1986 年就说过，没有一种单一的技术或管理上的突破，能保证十年内把软件生产率、可靠性、简洁性提高一个数量级。四十年过去了，这句话依然成立。任何声称"用了 X 就不会有屎山"的说法，都值得怀疑。</p>
+<p><strong>不假装中立。</strong> 我有明确的立场：我认为大多数技术问题最终是组织问题；我认为重写在多数情况下是错误的，但在少数情况下是唯一选择；我认为"提高意识"不能解决问题，只有改变结构可以。这些立场会在书里被反复论证，如果你不同意，书里也给了你可以反驳的材料。</p>
+<h2>怎么读这本书</h2>
+<p>全书分五部分。</p>
+<p>第一部分（第一、二章）定义问题：屎山到底是什么，技术债这个隐喻是怎么被用坏的。</p>
+<p>第二部分（第三至第九章）拆解成因：需求、工期、人员流动、测试缺失、架构腐化、组织激励、语言与依赖。这七章是全书的地基，每一章都会给出一个"临界点"——也就是在这个机制里，事情从"可以接受"变成"不可逆"的那个位置。</p>
+<p>第三部分（第十至第十四章）进入案例：重写为什么失败、事故为什么发生、开源世界的地基有多脆、迁移为什么以十年为单位、以及那些没有变成屎山的反例。</p>
+<p>第四部分（第十五至第十六章）拉高视角：软件演化的规律（Lehman 定律、Parnas 的软件衰老），以及心理学与经济学如何解释"明知故犯"。</p>
+<p>第五部分（第十七至第十九章）给出路：如何与山共存、如何不制造新山、以及重构还是重写的决策框架。</p>
+<p>最后是结语。</p>
+<p>如果你时间有限，我建议先读第一章、第十一章和第十九章。第一章告诉你山长什么样，第十一章告诉你山塌下来是什么样子，第十九章告诉你明天该做什么。如果你正在为一个"要不要重写"的决策失眠，直接跳到第十章和第十九章。</p>
+<p>如果你只是想找点共鸣，那随便翻。这座山上住着很多人，你并不孤单。</p>
+<p>现在，让我们从山脚开始走。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第一章</div><h1>何为屎山：从一句粗话到一门显学</h1><div class="ch-rule"></div></div><blockquote><p>大泥球是那种没有架构的架构：它是一堆混乱的、错综复杂的、意大利面条式的代码，信息在系统各部分之间随意流动。</p><span class="src">—— 布赖恩·富特、约瑟夫·约德《大泥球》，1997</span></blockquote>
+<p>先讲一个真实的对话。</p>
+<p>某年冬天，我在一个技术群里看到有人提问：接手了一个项目，<code>src</code> 目录下有一个文件夹叫 <code>old</code>，<code>old</code> 里有一个文件夹叫 <code>old2</code>，<code>old2</code> 里有一个文件夹叫 <code>old2_new</code>，<code>old2_new</code> 里有一个文件夹叫 <code>backup_before_refactor</code>。他问：这几个目录哪个是线上在跑的？</p>
+<p>底下最高赞的回答是：都跑。</p>
+<p>这个回答之所以好笑，是因为它是一句经验之谈。在足够老的系统里，"废弃"这个词是没有意义的，没有任何东西真的被废弃，它们只是不再被提及。新代码在旧代码上盖楼，旧代码在地下继续承重，谁也不敢拆，因为没有人做过地质勘探。</p>
+<p>这就是我们要讨论的对象。</p>
+<h2>一、词的来历</h2>
+<p>"屎山"是一个中文互联网的原生词，英文里没有完全对应的说法。最接近的几个词各有侧重：</p>
+<p><strong>Spaghetti code（意大利面条式代码）</strong>，这个词从 1970 年代就开始用了，形容控制流纠缠不清、GOTO 满天飞的代码。它描述的是<strong>结构</strong>。</p>
+<p><strong>Big ball of mud（大泥球）</strong>，1997 年由布赖恩·富特（Brian Foote）和约瑟夫·约德（Joseph Yoder）在 PLoP 会议上发表的同名论文提出，被收进《Pattern Languages of Program Design 4》。他们对它的定义是："一个杂乱无章、草率拼凑、东拉西扯、意大利面条式的代码丛林。"这篇论文是理解屎山的经典文献，它的深刻之处在于一个论断：<strong>大泥球之所以普遍存在，不是因为它好，而是因为它便宜。</strong> 在短期内，快速堆砌总是比设计更省钱，而做出这个决定的人，往往不用承担长期的账单。</p>
+<p><strong>Legacy code（遗留代码）</strong>，迈克尔·费瑟斯（Michael Feathers）在 2004 年的《修改代码的艺术》里给了一个刻薄又精准的定义：<strong>遗留代码就是没有测试的代码。</strong> 这个定义绕开了"老"这个容易引起误解的维度——一段昨天写的、没有任何自动化验证的代码，在你需要修改它的那一刻，就已经是遗留代码了。</p>
+<p><strong>Technical debt（技术债）</strong>，沃德·坎宁安（Ward Cunningham）1992 年在 OOPSLA 的经验报告里提出的隐喻，原本的意思非常克制，第二章会专门讨论它是怎么被用坏的。</p>
+<p>而"屎山"这个词的独特之处在于，它同时包含了<strong>体量</strong>、<strong>气味</strong>和<strong>不可分割</strong>三层意思。它不是一个技术分类，是一个现场描述。你说"这段代码有坏味道"，说的是代码；你说"这是一座屎山"，说的是你此刻的处境——你站在它面前，你必须爬过去，而你没有绳索。</p>
+<h2>二、一个可操作的定义</h2>
+<p>骂人不解决问题。要讨论，先得能指认。我给屎山下一个尽量可操作的定义：<strong>同时满足以下五条的软件系统，就是屎山。</strong></p>
+<p><strong>第一条：修改成本随修改次数非线性上升。</strong> 正常的系统，改第十个功能和改第一个功能的成本大致相当；屎山不是，改第十个功能要花三倍时间，因为你要先搞清楚前面九个功能是怎么互相打架的。</p>
+<p><strong>第二条：知识高度集中，且不可替代。</strong> 系统里存在若干"只有某个人知道"的区域，这个人休假、离职、或者只是请了三天病假，相关模块就进入事实上的冻结状态。注意，这不是文档问题——文档写了也没用，因为真正的知识是"为什么这里要这么写"，而"为什么"通常不在文档里。</p>
+<p><strong>第三条：行为不可预测，只有现象没有规格。</strong> 你问"这个接口在用户没登录时会返回什么"，得到的回答是"你试试"。规格不存在，只有观测记录。系统的真实行为定义在它的历史数据里，而不是在它的设计文档里。</p>
+<p><strong>第四条：变更的爆炸半径无法估量。</strong> 改 A 之前，没有人能说清楚会影响什么。于是每次上线都变成一次赌博，团队发展出一套仪式来对抗这种不确定性：灰度、开关、深夜发布、发布前烧香、发布后盯着监控看半小时。</p>
+<p><strong>第五条：它还在赚钱。</strong> 这一条经常被忽略，但极其重要。如果一个系统既不产生价值又难以维护，它早就被杀掉了。所有活着的屎山都是"劣迹斑斑但仍被需要"的，这个矛盾正是所有痛苦的来源，也是所有决策的起点。</p>
+<p>用这五条去筛，你会发现很多被骂作"屎山"的系统其实不配。有些只是丑，有些只是老，有些只是你不熟。真正的屎山是有重量的，你靠在上面能感觉到它在承重。</p>
+<h2>三、山的四种常见地貌</h2>
+<p>地质学区分山脉的成因，屎山也有几种典型地貌。认清自己脚下是哪一种，比笼统地说"这代码真烂"有用得多，因为不同地貌的应对策略完全不同。</p>
+<p><strong>第一种：复制粘贴丛林。</strong> 特征是同一个逻辑在十几个地方各有一份，每一份都略有不同。它们的分叉不是设计出来的，是历次紧急修改留下的。这种山的危险在于"修一处漏九处"，典型的现场是：你修好了主流程的优惠券计算，三个月后发现另外五个入口算的还是老逻辑，客服工单堆成山。这种地形相对好治，因为它的病灶是重复，而重复可以被机械地发现（相似度扫描）和机械地合并。</p>
+<p><strong>第二种：千层饼。</strong> 特征是层次很多但没有一层是完整的，每一层都在"适配"下一层，于是同一份数据在系统里被转换了七次，字段名从 <code>userName</code> 到 <code>user_name</code> 到 <code>user</code> 到 <code>usr</code> 到 <code>uid_str</code>。每次转换都丢失一点信息，每次新增需求都在某一层打一个洞，让数据从第三层直通第七层，绕过中间四层。这种山最典型的症状是"改一个字段要改七个文件"。它比复制粘贴难治，因为你不能简单地合并，你得先想清楚哪一层应该是真的。</p>
+<p><strong>第三种：大泥球。</strong> 这是富特和约德描述的那种，模块边界彻底失效，任何部分都可以调用任何部分，共享全局状态，没有依赖方向。这种山的特征是"没有地图"，你打开任何一个文件，都会在十分钟内被引向另外二十个文件。它是最难治的一种，因为重构的前提是"能隔离出一块安全区域"，而大泥球的定义就是无法隔离。</p>
+<p><strong>第四种：分布式泥球。</strong> 这是最近十年新增的地貌，也是最有讽刺意味的一种。它的成因是一群聪明人为了逃离大泥球，把系统拆成了四十个微服务，结果因为团队没有相应的组织和运维能力，四十个服务变成了四十个大泥球，外加一套比泥球更复杂的服务治理层。服务之间的调用链长达十几跳，一次故障要在八个日志系统里拼图，一个字段的变更要发四十次版。它把"耦合"从代码里赶了出去，赶进了网络、消息队列和发布流程里。</p>
+<p>判断自己面对的是哪一种，方法很简单：打开系统，随便挑一个线上功能，试着从头到尾追踪它。如果十分钟内你找到了三份相同逻辑，是第一种；如果你穿过了五层名字不同但结构相同的类，是第二种；如果半小时后你已经忘了自己从哪儿出发，是第三种；如果你追到了另一个服务的边界，然后发现那边还需要另一个团队给你开权限，是第四种。</p>
+<h2>四、屎山为什么是"山"不是"坑"</h2>
+<p>中文里"坑"通常指陷阱、指吃亏。屎山不是坑，因为坑是局部的、可以绕开的、掉进去能爬出来。山有三个特性：</p>
+<p><strong>它有体积。</strong> 山不是几个文件的集合，是几十万行、上百个模块、几代人的决策叠加起来的实体。你不能"顺手清理一下"，因为不存在"顺手"这个选项。任何一次伸手都会牵动承重结构。</p>
+<p><strong>它有高度。</strong> 你必须爬。爬上山的成本体现在新人身上：一个新人从入职到能独立提交一个中等复杂度的需求，在健康系统里通常是两到四周，在屎山上通常是三到六个月，而且这六个月里他会持续怀疑自己是不是太笨。这个成本很少被计入任何一张报表，但它是真实发生的，而且是复利的——因为爬得慢的人更容易走，走了以后下一个人又要重新爬。</p>
+<p><strong>它会继续长。</strong> 山是活的。只要业务还在变、人还在换，它每年都会新增几层沉积。你今天不做任何决定，山也会变高，因为"不做决定"本身就是一种决定——它把复杂度留给了下一个修改者。</p>
+<h2>五、三个常见的误解</h2>
+<p>在进入成因分析之前，先拆掉三个最常见的误解，否则后面的讨论会一直被它们干扰。</p>
+<p><strong>误解一：屎山等于老代码。</strong> 不是。年龄只是让它有机会变坏，不是原因。我见过上线三个月就成山的系统：三个团队并行开发，共用一张表，谁都不敢定契约，三个月后它已经无法独立部署。我也见过跑了十五年的系统，代码风格还停留在上个时代，但因为模块边界清晰、测试覆盖关键路径，它依然能被安全地修改。<strong>老不是病，失控才是。</strong></p>
+<p><strong>误解二：屎山是烂程序员写的。</strong> 这是最有害的一个误解，因为它让人把系统性问题当成个人问题，于是解决方案变成了"换人"，而换人通常只会让新来的人在山脚下重新开始挖。真实情况恰恰相反：多数屎山是能力不错的人在糟糕的约束下做出的合理选择的总和。第九章会详细论证这一点——那些最难看的代码，往往是在"今晚必须上线，否则客户罚款"的压力下写出的最优解。</p>
+<p><strong>误解三：屎山是纯技术问题。</strong> 如果它是纯技术问题，那么技术能力足够强的团队就不会有屎山。但现实是，我见过技术能力极强的团队堆出极难维护的系统，也见过技术平平的团队维护着相当健康的系统。差别不在技术水平，在于<strong>这个组织有没有能力让"正确的事"发生</strong>：有没有人有权说"这个需求要拆成三期"，有没有机制让测试时间不被压缩，有没有文化让"我不知道这块代码"可以安全地说出口。这些都不是技术问题。</p>
+<h2>六、本书的一个基本立场</h2>
+<p>写到这里，需要把立场说清楚，免得后面被误读。</p>
+<p>我不认为屎山可以被消灭。软件系统的复杂度会随着它解决的问题的复杂度增长，而人的认知能力不增长。任何足够大的系统，在足够长的时间里，都会在局部呈现出山的形态，这不是能力问题，是热力学问题。第十五章会引用莱曼（Meir Lehman）的软件演化定律来说明这一点：系统必须持续变化，而变化必然带来复杂度上升，除非有等量的工作用于简化。</p>
+<p>但我同样不认为应该放弃抵抗。因为山的形态有很大的差别：有的山是可以通行的，有的山是会活埋人的；有的山每年长高一米，有的山正在被一点点削平。工程的全部意义就在这个差别里——不是追求没有山，而是让山保持可通行，让增长慢于消化。</p>
+<p>这也是为什么我坚持用"山"这个比喻而不是"债"。"债"暗示着可以一次性还清，可以有一个清爽的、余额为零的终点。山没有终点。你能做的只是修路、护坡、定期巡查、在必要的地方炸开一个隧道。这是一份长期的、没有竣工日的、不太浪漫的工作。</p>
+<p>而它值得做。因为每天在这座山上走来走去的，是活人。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第二章</div><h1>技术债：一个被用坏的隐喻</h1><div class="ch-rule"></div></div><blockquote><p>我第一次用"债"这个说法，是为了向不理解为什么我们要花时间重整代码的管理层解释。我说，这就像借钱，先拿到钱把事办了，但你要付利息。</p><span class="src">—— 沃德·坎宁安，1992 年 OOPSLA 经验报告的作者，敏捷宣言签署人之一</span></blockquote>
+<p>1992 年，沃德·坎宁安（Ward Cunningham）在 OOPSLA 会议上提交了一份关于 WyCash 债券组合管理系统的经验报告。在那份报告里，他第一次把"为了加快交付而做出的不完善设计"比作金融债务：你先借到时间，把功能做出来，但此后每次修改都要为这笔借款付利息。</p>
+<p>这个隐喻后来成了软件工程史上最成功的比喻之一。它成功地让不做技术的人理解了技术工作的一个核心困境：<strong>你今天省下的时间不是免费的，它会在未来分期扣款。</strong> 它出现在无数份技术规划、架构评审和晋升答辩里，几乎成了一个不需要解释的公共词汇。</p>
+<p>它也被彻底用坏了。</p>
+<h2>一、债务隐喻里被忽略的两个前提</h2>
+<p>坎宁安的原意里有两条关键前提，几乎在所有后续引用中都被删掉了。</p>
+<p><strong>第一，借款是有明确用途的，而且借款人对利息有估算。</strong> 你借钱买房，是因为房子会升值或者你需要一个住处，你知道利率是多少，你知道每个月要还多少。而现实中绝大多数的"技术债"是：我不知道借了多少，不知道利率是多少，也不知道什么时候还。</p>
+<p><strong>第二，利息要按时支付，否则会复利。</strong> 借债本身不可怕，可怕的是不付息。一套设计得不完美的代码，如果每次修改时都顺手把它整理得更清楚一点，这笔债就被控制住了，它甚至可能慢慢变成资产。而如果每次修改都在它上面再叠一层补丁，债务就进入复利状态。</p>
+<p>坎宁安在多年后的多次访谈里都表达过一个意思：这个隐喻被用成了"写烂代码的许可证"，而他原本想说的是"要负责任地借，并且记得还"。一个比喻一旦变成了挡箭牌，它就开始产生反作用——在今天的很多团队里，"这是技术债"这句话的功能不是描述问题，而是结束讨论。</p>
+<p>所以这一章要做两件事：把债务的真实结构拆开，然后讨论为什么这个隐喻在组织层面几乎必然失效。</p>
+<h2>二、利息有四种，多数人只看到一种</h2>
+<p>当我们说"技术债的利息"时，通常只想到一种：修改这段代码要多花时间。这只是四种利息里最便宜的一种。</p>
+<p><strong>第一种：认知利息。</strong> 每读一次这段代码，就要重新理解一次。这是最普遍、也最容易被忽略的成本，因为它分散在每一天、每一个人身上，从来不会出现在任何一张报表里。一个人每天花四十分钟理解自己本该熟悉的东西，一年就是一百六十个小时，相当于一个月的全职工作量，而这一个月的产出，在任何管理系统里都是不可见的。</p>
+<p><strong>第二种：变更利息。</strong> 想改 A 必须先改 B，改了 B 发现 C 会挂，于是要加一个开关，开关又要配置，配置又要文档。这是最容易被感知的一种，因为它直接表现为"这个需求为什么要做五天"。</p>
+<p><strong>第三种：协作利息。</strong> 系统的复杂度会外溢成沟通成本。一个模块如果只有一个人懂，那么所有涉及这个模块的需求评审都必须等他，所有相关的事故都必须找他，所有的排期都要考虑他的假期。这种成本表现为会议变多、决策变慢、关键人物变成瓶颈，它是组织问题，但根源在代码。</p>
+<p><strong>第四种：组织利息。</strong> 这一种最贵。它表现为：招人招不到（候选人一看代码库就跑了）、留人留不住（有能力的人不愿意长期在泥里挣扎）、新人上手极慢（三到六个月才能独立提交）、以及最致命的一条——<strong>没有人敢做大的技术决策</strong>，因为任何改动都可能引发不可预知的连锁反应。</p>
+<p>这四种利息不是并列关系，是递进关系。认知利息累积到一定程度就变成变更利息，变更利息累积到一定程度就外溢成协作利息，协作利息最终变成组织利息。而组织利息有一个可怕的性质：<strong>它不能通过加班偿还，只能通过换人偿还，而换人会让认知利息重新从零开始计息。</strong></p>
+<h2>三、四种债，只有一种值得借</h2>
+<p>马丁·福勒（Martin Fowler）在 2009 年画过一个二维矩阵，把技术债按两个维度分成四类：<strong>是故意的还是无意的</strong> × <strong>是鲁莽的还是谨慎的</strong>。这个分类到今天依然好用。</p>
+<p><strong>故意且谨慎的债</strong>："我们知道这个方案不是最优的，但在当前的时间窗口里它是最合理的，我们已经记录了它的问题、影响范围和后续处理计划。"这是唯一一种健康的债。它的关键不在于"借"，而在于那句"已经记录、有处理计划"。</p>
+<p><strong>故意且鲁莽的债</strong>："先这样吧，能跑就行。"这一类占了现实中的绝大多数。它和上一类的区别不在于代码质量，而在于<strong>有没有人对代价做过估算</strong>。很多人以为区别是"有没有写注释"，不是。区别是脑子里有没有那笔账。</p>
+<p><strong>无意且谨慎的债</strong>："我们当时以为这是最佳实践。"这一类最冤枉，也最常见。典型例子是十年前所有人都在做的三层架构、五年前所有人都在拆的微服务、现在所有人都在上的某种框架。团队是认真的，判断是当时的主流，只是世界变了。这类债需要的是学习能力，不是道德审判。</p>
+<p><strong>无意且鲁莽的债</strong>："什么债？"这一类不是债，是没意识到自己在借钱。它通常发生在团队完全没有工程规范、也没有代码评审的时候，表现是系统的复杂度在无人察觉的情况下越过临界点。</p>
+<p>用这个矩阵审视一下你手上的系统：把每个已知的问题点标在四个格子里。如果"故意且谨慎"的格子几乎是空的，那说明你的团队从来没有真正管理过债务，只是在被动地积累；如果"无意且鲁莽"的格子很大，那说明问题不在技术，在于没人对整体质量负责。</p>
+<h2>四、为什么这个隐喻在组织里必然失效</h2>
+<p>现在到了本章的核心问题：为什么一个这么好的比喻，在实践中几乎总是失灵？</p>
+<p>答案在债务这个词的金融属性里。真实的债务有三个特征：<strong>有债权人、有到期日、有违约后果。</strong> 技术债一个都没有。</p>
+<p><strong>没有债权人。</strong> 你欠银行的钱，银行会打电话催你。你欠系统的债，没有主体来主张权利。那个未来要维护这段代码的人，现在可能还没入职；那个要为事故负责的团队，现在可能还没成立。<strong>债权的缺席意味着没有任何力量会主动要求你还钱。</strong> 于是债务只会被"发现"，不会被"催收"，而发现总是发生在事故之后。</p>
+<p><strong>没有到期日。</strong> 金融债务有明确的还款期限，技术债没有。它不会在某一天突然要求清偿，它只会让每一天都稍微难一点。而人对"每天难一点"是极度不敏感的——我们对缓慢变化的刺激会适应，这是生理特性，不是道德缺陷。</p>
+<p><strong>没有违约后果。</strong> 这是最关键的。不还房贷，你会失去房子；不还技术债，你什么都不会失去，至少不会立刻失去。你会失去一些很难归因的东西：团队的士气、招聘的吸引力、未来的选择权。这些东西的共同点是<strong>不可计量</strong>，而组织中只有可计量的东西才会被管理。</p>
+<p>把这三条放在一起，结论就很清楚了：<strong>技术债的隐喻描述的是一笔永远不会被催收的贷款，而任何理性的行为主体，在面对永远不会被催收的贷款时，都会选择不还。</strong></p>
+<p>这不是道德问题，是激励结构问题。第九章会用一整章来讨论这个结构，这里只需要记住一个推论：<strong>如果一个人的考核周期是六个月，而他写下的一行烂代码的代价要到三年后才由另一个人承担，那么写烂代码对他而言是完全理性的。</strong> 你无法通过培训、通过宣讲代码规范、通过张贴"整洁代码"的海报来改变这一点，因为你在对抗的不是无知，是激励。</p>
+<h2>五、三种债务曲线</h2>
+<p>理解债务的增长形态，比争论债务的定义更有价值。现实中的债务曲线大致有三种。</p>
+<p><strong>线性曲线：</strong> 每借一笔，未来的成本就增加一个固定量。这种系统的问题是"慢"，但不是"危险"。你可以预测它什么时候会出问题，也可以做计划性的偿还。多数中等规模、团队稳定的系统属于这一类。</p>
+<p><strong>指数曲线：</strong> 每借一笔，未来的成本不是加一个量，而是乘一个系数，因为新代码依赖旧的混乱，旧的混乱又被新代码放大。这种系统的特征是：前三年一切正常，第四年开始每次改动都要两周，第五年每次改动都要一个月，第六年没人敢动核心模块。<strong>指数曲线的可怕之处在于，它的前期和线性曲线几乎没有区别</strong>，所以所有的警告在前期都显得像杞人忧天。</p>
+<p><strong>悬崖曲线：</strong> 这是最真实也最少被讨论的一种。系统在很长时间里表现良好，债务被各种临时手段（加班、加人、加缓存、加机器）掩盖着，然后在某一天，某个不起眼的改动触发了一次事故，事故的修复又触发另一次事故，团队进入"救火—打补丁—再救火"的循环，两个月内系统的可维护性断崖式下跌。悬崖曲线的本质是：<strong>债务不会匀速地摧毁系统，它会等到某个阈值，然后一次性结算。</strong></p>
+<p>第十一章会展示几个悬崖曲线的真实样本。这里先给出一个判断方法：如果你的团队最近半年的事故数量是过去三年的总和，那你可能正站在悬崖边上，而你自己还以为只是在爬坡。</p>
+<h2>六、能不能测量</h2>
+<p>技术债最让人沮丧的一点是"说不清"。你说欠了一千万，别人问怎么算出来的，你答不上来。这让技术负责人在预算会议上完全丧失话语权。</p>
+<p>好消息是，精确计量虽然不可能，但<strong>趋势</strong>是可以测的。以下五个指标，任何一个认真的团队都能在一周内拿到，而且不需要引入任何昂贵的工具：</p>
+<p><strong>变更前置时间。</strong> 从一个需求确认到它上线，平均需要多少天。这个数字如果在两年内翻了一倍，而团队规模没变，那多出来的时间就是利息。</p>
+<p><strong>热点文件。</strong> 把版本历史里的改动次数和文件的复杂度叠加，改动最频繁且最复杂的那些文件就是热点。亚当·托恩希尔（Adam Tornhill）在《代码之道》里系统化了这个方法——用代码的变更历史当犯罪现场来分析。热点文件通常只占代码量的百分之几，却承载了大部分的事故。</p>
+<p><strong>新人上手时间。</strong> 记录每个新人从入职到独立完成第一个中等需求的时间。这是协作利息最直接的度量，而且它比任何代码指标都更接近真实体验。</p>
+<p><strong>缺陷逃逸率与回归率。</strong> 上线后发现的问题占比，以及"修好一个又坏一个"的比例。回归率高说明系统内部耦合严重，改动的爆炸半径不可控。</p>
+<p><strong>构建与测试时长。</strong> 这不是直接指标，但极其灵敏。一个需要四十分钟才能跑完测试的系统，实际上等于没有测试，因为没人会跑。</p>
+<p>这五个数字不需要精确，只需要连续。你只要每个季度记录一次，一年后就会有一条曲线，而曲线能说服人，绝对值不能。</p>
+<h2>七、放弃"还清"的幻想</h2>
+<p>最后要说一个让人不太舒服的结论。</p>
+<p>债务隐喻最大的误导，是它暗示存在一个"还清"的状态。还清了，就轻松了，就没有利息了。这个画面非常吸引人，它支撑了无数个"重构项目"的立项，也是无数场灾难的开端——因为团队会以为，只要花六个月做一次大重构，就能一劳永逸。</p>
+<p>但软件不是这样的。软件是一个持续演化的系统，它的复杂度会随着它解决的问题的复杂度持续增长。你今天把债还清了，明天业务提出一个新需求，你又开始借。<strong>技术债不是一笔可以被清偿的贷款，它是一个持续存在的现金流。</strong></p>
+<p>更准确的说法不是"还债"，而是"<strong>维持偿付能力</strong>"。你的目标不是零负债，而是让利息支出保持在你能够承受的范围内，并且在业务需要的时候，仍然有能力借到新的钱（也就是仍然有能力快速交付）。</p>
+<p>这个视角的转变很重要，因为它把"重构"从一次性项目变成了日常习惯，把"技术负责人"从"偶尔发起大扫除的人"变成了"持续管理利率的人"。第十七章会详细讲这套日常习惯具体长什么样。</p>
+<p>现在，让我们进入成因部分。第一座山是怎么开始堆的？答案通常不是"有人写了烂代码"，而是"有人在某个下午改了一个需求"。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第三章</div><h1>需求：唯一不变的是变化</h1><div class="ch-rule"></div></div><blockquote><p>有两种构造软件的方式：一种简单到明显没有缺陷，另一种复杂到看不出缺陷。第一种更难。</p><span class="src">—— C. A. R. 霍尔，图灵奖得主，1980 年图灵奖演讲</span></blockquote>
+<p>如果要给屎山选一个最常见的起点，不是程序员的懒惰，不是管理的无知，而是这句话：</p>
+<p>"这个需求很简单，就加一个判断。"</p>
+<p>在项目管理的语境里，"加一个判断"意味着半天工作量。在软件的语境里，"加一个判断"意味着一件完全不同的事：<strong>系统的行为空间里多了一个维度。</strong> 如果原来的系统在每一种输入下只有一种行为，现在它有两种；如果这个判断又与另外三个已有判断相互作用，那么组合的数量不是加一，是乘二。</p>
+<p>一个系统不需要很多这样的判断就会失控。十个互相独立的布尔开关，理论上有 1024 种组合，其中大部分组合从来没有被测试过，也没有人知道它们应该表现成什么样。这就是为什么很多"简单需求"上线后会出现"某些用户在某些情况下"的诡异问题——那不是 bug，那是无人探索过的行为空间。</p>
+<p>本章讨论的不是"需求会变"这个常识，而是<strong>需求以什么方式变，以及哪些变化方式会把系统推向不可逆</strong>。</p>
+<h2>一、变更的三个层级</h2>
+<p>把所有需求变更摊开看，它们落在三个截然不同的层级上。认清这一点，是判断"这次改动危不危险"的第一把尺子。</p>
+<p><strong>参数级变更：加一个字段、改一个阈值、多一个枚举值。</strong> 这类变更可以在现有结构里被消化，前提是结构本身有位置放它。危险系数低，但如果系统连"加字段"都要改七个文件，说明参数级变更已经溢出了它的容器，这是第一级警报。</p>
+<p><strong>规则级变更：判断逻辑变了。</strong> 原来是"满 100 减 20"，现在是"满 100 减 20，但生鲜类目除外，会员日翻倍，且不与其他券叠加"。这类变更会改变分支结构，如果原有的分支是硬编码在业务流程里的，每加一条规则就要在流程里插一段，插到第五段的时候，已经没人能说清这些规则的优先级。</p>
+<p><strong>概念级变更：系统的世界观变了。</strong> 这是最危险的一层，也是最容易被误判为规则级的一层。举一个典型的例子：一个电商系统原本的世界观是"一个订单对应一个收货地址"，某天业务说"我们要支持一个订单发多个地址"。这不是加字段，这是把"订单—地址"的一对一关系改成一对多，它会波及库存分配、运费计算、发票开具、售后判定、物流跟踪、结算分账。你可以在两天内让它"跑起来"，但你会在未来两年里不断发现"还有一处也假设了一个订单一个地址"。</p>
+<p>判断层级的方法很简单，问一个问题：<strong>这个变更会不会让某条已有代码里的"显然成立"变成"不再成立"？</strong> 如果会，它就是概念级，无论业务方把它描述得多简单。</p>
+<h2>二、一条规则的膨胀史</h2>
+<p>抽象的讨论容易飘，我们来看一个具体的演化过程。以下是一个典型的优惠券模块的"地层记录"，它由许多真实系统的共同形态抽象而成，你在任何一个运营驱动的电商系统里都能找到它的近亲。</p>
+<p><strong>第一版。</strong> 需求：满 100 减 20。代码是三十行，一个 <code>if</code>，一个减法。干净，正确，有测试。</p>
+<p><strong>第二版。</strong> 需求：不同类目不同门槛。代码里多了一个 <code>category</code> 分支，多了一张配置表。仍然干净。</p>
+<p><strong>第三版。</strong> 需求：新用户专享券，不能与老用户券同享。系统里出现了"用户身份"这个概念，于是优惠券模块开始依赖用户模块。这是第一次跨边界依赖。</p>
+<p><strong>第四版。</strong> 需求：券可以叠加，但最多叠两张，且总额不超过订单金额的 50%。出现了"叠加"这个概念，计算从"一次判断"变成"一组规则的组合运算"，出现了优先级和上限。</p>
+<p><strong>第五版。</strong> 需求：运营要能自己配，不要每次都找开发。于是规则被搬进配置，出现了 DSL、表达式引擎、可视化配置界面。到这里，系统的复杂度已经不再由代码承载，而由配置承载。</p>
+<p><strong>第六版。</strong> 需求：配置错了要能回滚，要能预演，要能审计。系统里出现了版本、草稿、模拟器。</p>
+<p><strong>第七版。</strong> 需求：为什么上周的券算错了？有人去查配置，发现三个月前的一次配置变更把某个条件写反了，而当时没有人 review 配置，因为配置不是代码。</p>
+<p>到第七版的时候，这个模块有八千行代码、四百条线上配置、三个只有原作者懂的表达式。它依然每天在正确地为几百万笔订单计算优惠，也依然每个月产生两三次"金额不对"的工单。它是一座标准的屎山，而它的每一层都是合理的：每一次变更都有明确的业务理由，每一次实现都是当时最省事的方案。</p>
+<p><strong>没有人在这个过程中犯错。</strong> 这是最重要的一句话。屎山不是由错误堆成的，是由一连串各自合理的决定堆成的。</p>
+<p>那么问题出在哪里？出在<strong>每一次变更都选择了"最小改动"而不是"最小长期成本"</strong>，而出这两个选项的分岔点，出现在第二版到第三版之间——那时候系统还小，改结构的成本还低，但没有人知道后面还有五版。</p>
+<p>这就是第三章要给出的第一个机制：<strong>变更本身无害，有害的是在结构还能改的时候，选择了不改。</strong></p>
+<h2>三、"最后一个需求"的幻觉</h2>
+<p>为什么聪明人会一次次选择不改结构？因为每一个需求在提出的时候，都带着"这是最后一个"的气味。</p>
+<p>产品经理说："这次是客户的硬性要求，做完这版我们就稳定了。"项目经理说："先上线，后面有专门的重构期。"工程师说："这里先这样，等 Q3 有空了再整理。"</p>
+<p>这些话在说出口的时候通常是真诚的，甚至有一半会实现——但"稳定期"从来不会到来，因为业务不会停。而每一次"先这样"，都在系统里留下一个未被消化的复杂度。</p>
+<p>这里有一个非常现实的数学问题。假设每次变更，团队有 80% 的概率选择"最小改动"（因为那通常是对的：大部分变更确实是局部的、临时的），有 20% 的概率选择"调整结构"。听起来 20% 已经不错了。但是：真正的概念级变更只占全部变更的 5% 到 10%。如果每次概念级变更都被当成规则级处理，那么系统会积累多少"未被重构的世界观"？</p>
+<p>答案是：每来一次，就多一层永久性的错误抽象。而错误抽象比没有抽象更糟，因为它会诱导后来的人沿着错误的方向继续建。</p>
+<h2>四、配置化的陷阱</h2>
+<p>上一节提到第五版把规则搬进了配置。这里要专门讨论这件事，因为"配置化"是过去十五年里最被滥用的一个词，也是很多现代屎山的主要建材。</p>
+<p>配置化的初衷是好的：把变化频繁的部分从代码里抽出来，让非技术人员也能改。它确实解决了一类问题——运营活动的频率远高于发版频率，如果每次都要走开发流程，业务会被拖死。</p>
+<p>但它引入了一个更隐蔽的问题：<strong>复杂度没有消失，它只是搬到了一个更缺乏保护的地方。</strong></p>
+<p>代码有类型检查、有单元测试、有代码评审、有版本控制、有静态扫描。配置通常什么都没有。配置是一段被解释执行的程序，只是它长得不像程序，所以没有人把它当程序对待。于是你会看到：</p>
+<ul><li>一份三千行的 YAML，里面嵌套了条件判断和循环引用；</li><li>一个表达式引擎，被用来实现本应由代码实现的业务逻辑；</li><li>一套"低代码平台"，最终所有复杂逻辑都用"脚本节点"实现，而脚本节点里的代码没有任何测试。</li></ul>
+<p>更麻烦的是责任归属。当配置出了问题，是运营配错了，还是引擎解释错了，还是代码的默认值有问题？三方各执一词，工单在三方之间流转，最后往往以"先改回来"结束——而"改回来"意味着没有人真正理解那次故障。</p>
+<p>我不反对配置化，我反对的是<strong>把配置当成不需要工程纪律的东西</strong>。一个健康的配置系统至少要有：结构化的 schema 与校验、变更的评审与审计、预演与回滚、以及最重要的——配置与代码的边界规则，也就是什么事必须写代码，什么事可以配置。</p>
+<p>没有这条边界，配置系统就会变成第二套代码库，而且是没人负责的那一套。</p>
+<h2>五、真正的问题：架构的吸收能力</h2>
+<p>前面讲的都是"变更如何侵蚀系统"。现在换一个角度看：为什么有些系统能在二十年的变更里保持可维护，有些三年就崩？</p>
+<p>帕纳斯（David Parnas）1972 年的那篇论文《论将系统分解为模块的准则》给出了一个至今没有被超越的答案。他反对按"处理步骤"来划分模块（先读入、再解析、再计算、再输出），主张按"<strong>可能变化的东西</strong>"来划分：把每一个可能在未来被替换的决策，藏在一个模块的内部，对外只暴露稳定的接口。</p>
+<p>这个思想的现代表述叫"信息隐藏"和"接缝"（seam）。它的实际含义是：</p>
+<p><strong>你无法预测未来的需求，但你可以预测哪一类东西会变。</strong> 税率会变，所以税率不该硬编码在业务流程里；通知渠道会变，所以"发通知"应该是一个抽象，而不是在业务代码里直接调短信 API；身份认证方式会变，所以认证应该是一个可替换的组件。</p>
+<p>请注意，这不是"为了将来可能的扩展做过度设计"。帕纳斯的准则恰恰反对过度设计——他只要求你把<strong>已经知道会变</strong>的东西隔离出去，而不是为想象中的变化建抽象层。这个区别极其重要，因为很多团队在读到"设计要对扩展开放"之后，建了一堆只有一个实现的接口、一套只用一个策略的策略模式，结果是复杂度上去了，灵活性没上来。</p>
+<p>判断一个系统的吸收能力，有一个非常朴素的测试：<strong>给它加一个中等复杂度的新需求，数一数需要改动多少个文件。</strong> 如果答案是三到五个，系统健康；如果是十到二十个，系统在生病；如果是"我得先问问谁写过这块"，系统已经在山上。</p>
+<h2>六、临界点在哪里</h2>
+<p>本章的机制可以总结成一句话：<strong>需求的变更率是外部给定的，架构的吸收能力是自己选的。当变更率长期高于吸收能力，山开始长。</strong></p>
+<p>那么临界点在哪？</p>
+<p>我认为临界点的标志不是代码行数，也不是复杂度指标，而是一个组织行为的变化：<strong>当团队开始用"这块不能动"来描述一个业务模块时。</strong></p>
+<p>"这块不能动"是一句投降。它意味着这个模块已经脱离了工程管理，进入了民俗信仰领域。团队对它的一切修改都变成了仪式：先备份、再问老人、改完烧香、出事先回滚。这时候，模块的生产力已经归零，它只是在维持。</p>
+<p>一个系统里"不能动"的模块数量，是比任何代码度量都更准确的山高指示器。三个以内，是正常的（任何系统都有核心的、需要谨慎对待的部分）；超过五个，说明结构已经失效；如果核心业务链路本身就是"不能动"的，那么这座山已经高到需要改路线，而不是修路了。</p>
+<p>下一章讨论另一个几乎同等重要的成因：时间。因为需求之所以会以最糟糕的方式落地，往往不是因为工程师不懂设计，而是因为时钟不允许他懂。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第四章</div><h1>工期：时间压力下的工程物理学</h1><div class="ch-rule"></div></div><blockquote><p>向一个已经延期的软件项目增加人力，只会让它更延期。</p><span class="src">—— 小弗雷德里克·布鲁克斯《人月神话》，1975</span></blockquote>
+<p>在所有的成因里，工期是最容易被原谅的一个。因为它看起来不像一个选择，而像一个事实：客户就要求这个日期，竞品就发布在那个季度，预算就结算在这个财年。你没法跟事实讲道理。</p>
+<p>但工期真正的作用方式，和大多数人以为的不一样。</p>
+<p>通常的想象是：时间不够，所以做得少一点。少做几个功能，少写几行代码，砍掉一些边角。这是"范围换时间"，是一种正当的交易。</p>
+<p>现实中发生的事情是：时间不够，所以<strong>做错一点</strong>。功能一个不少，但每一个都用了更脆的方式实现。跳过测试，跳过边界处理，跳过抽象，直接复制已有代码，把常量写死在三个地方。范围没有缩，质量缩了。</p>
+<p>这就是工期压力的真实机制：<strong>它不减少工作量，它把工作量转移到了未来，并且加上了利息。</strong> 而做出这个转移的人，通常并不认为自己在做交易，他只觉得"先把它做完"。</p>
+<h2>一、布鲁克斯定律与它的现代版本</h2>
+<p>1975 年，小弗雷德里克·布鲁克斯（Frederick P. Brooks Jr.）在《人月神话》里写下了一条至今没有被推翻的定律：向一个已经延期的项目增加人力，只会让它更延期。</p>
+<p>理由是沟通成本。n 个人之间的沟通路径是 n(n-1)/2，人一多，路径以平方增长，而路径上的每一次沟通都要消耗时间。更重要的是，新加入的人需要被培训，而培训他们的人正是项目里最忙、最不可替代的那几个——于是本该用来推进项目的人，被抽去做了教学。</p>
+<p>五十年过去了，这条定律不但没有过时，还被现代工程实践加强了。今天的系统比 1975 年复杂得多，一个新人从入职到能安全地改动核心模块，往往需要几个月。在这几个月里，他不但没有产出，还在消耗团队的注意力。</p>
+<p>但组织对这条定律的免疫力极低。因为当项目延期时，管理者的选项只有三个：砍范围、延期、加人。砍范围要跟业务方谈判，延期要跟老板认错，加人是唯一"看起来在解决问题"的动作。于是几乎每一次延期，都会触发一轮加人，而加人又带来新一轮延期，形成正反馈。</p>
+<p><strong>这是屎山形成中最典型的组织行为模式：用增加资源的方式应对时间问题，而时间问题的本质是复杂度问题。</strong></p>
+<h2>二、承诺的传导链</h2>
+<p>要理解工期为什么总是紧到不合理，需要看一条链。</p>
+<p>销售对客户承诺："这个功能我们下个季度一定上线。" 老板对销售承诺："人我来想办法。" 项目经理对老板承诺："按这个排期可以交付。" 工程师被通知："这个需求 X 月 X 日上线。"</p>
+<p>这条链上的每一环都在削减不确定性。销售面对客户时必须给出确定日期（否则拿不到单），老板面对销售时必须给出确定资源（否则销售不敢承诺），项目经理面对老板时必须给出确定排期（否则显得不专业）。每一环的人都在做自己位置上正确的事，但这些"正确"叠加起来，产生了一个物理上不可能的结果：<strong>一个没有任何不确定性的日期，落到了一件本质上充满不确定性的工作上。</strong></p>
+<p>而工程师面对这个日期，只有两种反应：说"做不到"，或者接受。说"做不到"需要他能够量化不确定性，而软件估算的不确定性恰恰是最难量化的东西；接受则只需要一句话。于是绝大多数人选择接受，然后用"做错一点"的方式兑现承诺。</p>
+<p>这里有一个残酷的对称：<strong>在承诺链的每一环，说"可以"的人获得了当下的信任，说"不行"的人承担了当下的冲突。而代价由最后一环承担，且延迟三年才显现。</strong> 这就是为什么工期问题在任何组织里都如此难以纠正——它不是认识问题，它是权力结构问题。</p>
+<h2>三、乐观是系统性的，不是个人缺陷</h2>
+<p>工程师的估算为什么总是偏乐观？这不是职业毛病，是被反复验证过的认知偏差。</p>
+<p>丹尼尔·卡尼曼（Daniel Kahneman）和阿莫斯·特沃斯基（Amos Tversky）在1970年代提出的"规划谬误"（planning fallacy）指出：人们在做计划时，倾向于依据"这次的情况"来推演，而忽略"过去同类事情的平均结果"。你问一个工程师这个功能要多久，他在脑中模拟一遍理想的实现路径，然后报出那个路径所需的时间。他不会自动把"需求会变、环境会坏、依赖方会拖、自己会生病"这些历史平均因素算进去。</p>
+<p>更麻烦的是，组织会奖励乐观。一个报三周的工程师和一个报六周的工程师，前者拿到项目，后者被认为"能力不足"或者"不够拼"。几次之后，所有人都会学会报三周，然后在第四周解释为什么延期。<strong>乐观估算不是失误，是在特定激励下的理性策略。</strong></p>
+<p>本特·弗莱夫比约格（Bent Flyvbjerg）在对全球大型工程项目的研究中提出了一个说法："大型项目的铁律是——超支、超期、收益不足。"他的研究覆盖了数千个项目，跨越几十年，结论惊人地一致。软件项目并不特殊，它只是这条铁律的一个子集。</p>
+<p>所以，任何试图通过"提高估算准确性"来解决工期问题的努力，都只能解决一小部分问题。真正的问题是：<strong>组织在多大程度上愿意接受"不确定性"这个事实，并据此设计流程。</strong></p>
+<p>愿意接受的组织会做三件事：把日期和范围分开谈（日期固定，范围浮动，或者反过来）；给估算留出显式的缓冲，并且不允许缓冲被挪作他用；把"发现风险并提前说"当成贡献而不是麻烦。不愿意接受的组织会做一件事：把所有的不确定性压到最后一环，然后责怪最后一环不够专业。</p>
+<h2>四、紧急通道的制度化</h2>
+<p>工期压力留下最深的疤，不是某段写得难看的代码，而是<strong>流程的例外被制度化</strong>。</p>
+<p>任何组织都有正常流程：需求评审、设计评审、代码评审、测试、灰度、发布。也都有例外流程：紧急修复、hotfix、特批上线。例外流程的存在是必要的，因为生产事故不等人。</p>
+<p>问题在于例外的使用频率。</p>
+<p>一个健康的组织，例外通道的使用率大概在 5% 以下，且每一次使用都会留下记录、事后复盘、并追问"为什么这个改动不能走正常流程"。一个生病的组织，例外通道会慢慢变成主通道：因为正常流程"太慢"，而业务"等不起"，于是所有重要的事情都走例外，正常流程只用来处理不重要的事情。</p>
+<p>一旦例外成为常态，会发生三件事：</p>
+<p><strong>第一，质量守门人失效。</strong> 代码评审是质量的第一道闸门，例外通道通常允许"事后补评审"，而事后补的评审等于没有评审。</p>
+<p><strong>第二，测试被系统性跳过。</strong> 不是某一次跳过，是每一次都跳过，因为"这次特殊"。跳过三次之后，测试就变成了"有空再补"的传说。</p>
+<p><strong>第三，责任被稀释。</strong> 走例外通道的改动，出问题时很难追责，因为"这是特批的"。于是没有人对例外改动的质量负责，而例外改动往往又正好是最危险的那些（因为它们改的是核心链路）。</p>
+<p>我在很多系统里见过这种痕迹：那些最诡异的代码，那些 <code>if (xxx &amp;&amp; !yyy)</code> 的多重否定，那些藏在深处的 <code>TODO: remove after launch</code>，几乎全部来自某次例外上线。它们是紧急状态的化石。</p>
+<h2>五、"先上线，后补"为什么从未兑现</h2>
+<p>几乎每一个压缩工期的决定，都伴随一句承诺："先上线，后面补。"</p>
+<p>这句话在说出口的时候是真诚的。它也确实有一半会兑现——简单的那一半。真正需要补的部分（补测试、还技术债、整理结构）几乎从来不会发生。原因不是人变懒了，而是<strong>补的时间不在任何人的考核里，而新需求在。</strong></p>
+<p>这是一个纯粹的激励结构问题。一个工程师的绩效由他交付的功能决定，不由他还的债决定。一个团队的排期由业务需求填满，不由"技术改进"填满。所以在任何一个时间点上，"先做新功能"永远是比"先还债"更理性的选择——对个人如此，对团队如此，对管理者更是如此。</p>
+<p>于是"后面补"变成了一个永远不会到来的时间。它在日历上不存在，因为日历上的每一格都已经被更紧急的事情预订了。</p>
+<p>要打破这个循环，唯一可行的做法是<strong>把还债变成有主的时间</strong>：不是"有空就做"，而是在每个迭代里固定切出一块时间（比如 15% 到 20%），专门用于修复、清理、补测试，并且这块时间和其他需求一样有排期、有验收、有负责人。这块时间如果可以被随意挪用，它就等于不存在。</p>
+<p>这个做法听起来很简单，执行起来极难，因为它要求组织在最紧张的时候依然保留这块时间。而最紧张的时候，恰恰是最想挪用的时候。</p>
+<h2>六、加班的真实曲线</h2>
+<p>关于加班，行业里有两套完全相反的说法。一套说"加班是奋斗"，一套说"加班是管理失败"。两套说法都不够准确。</p>
+<p>更接近事实的描述是：<strong>加班对产出的影响不是线性的，而是一条先缓升、后陡降的曲线。</strong></p>
+<p>在短期内（几天到一两周），适度延长工作时间确实能提高产出，因为很多工作的瓶颈是"没有连续的时间块"，加班提供了这个时间块。这是加班唯一的正当理由：不是增加总工时，而是保护连续性。</p>
+<p>超过某个阈值之后，加班开始产生负产出，机制有三条：</p>
+<p><strong>错误率上升。</strong> 疲劳会优先损害判断力，而写代码的核心工作就是判断——这个边界要不要处理，这个抽象对不对，这个依赖会不会有问题。判断力下降的直接后果是缺陷率上升，而缺陷的修复成本是预防成本的数倍。</p>
+<p><strong>返工率上升。</strong> 疲劳时写出的代码，第二天自己都看不懂。于是本来一次成型的工作变成两次，净产出为零甚至为负。</p>
+<p><strong>团队损耗。</strong> 持续加班会优先赶走最有能力的人，因为他们有选择。而留下来的人里，"能扛"的人的比重会上升，"能想"的人的比重会下降。这个结构变化对系统的长期质量是致命的——因为屎山最需要的恰恰是"能想"的人。</p>
+<p>第十五章会从心理学角度继续讨论这件事。这里只需要记住一个工程判断：<strong>如果一个团队连续三个月处于加班状态，那么它交付的代码质量一定在下降，无论它看起来交付了多少功能。</strong></p>
+<h2>七、临界点：当临时方案成为唯一方案</h2>
+<p>本章的临界点很清晰：<strong>当团队里已经没有人记得"正常做法"是什么样的时候。</strong></p>
+<p>一个健康的团队，虽然有临时方案，但心里知道临时方案是临时的，会在压力缓解时把它换掉。一个越过临界点的团队，临时方案已经变成了唯一的做法，因为没有人见过别的做法：测试是"有空再写"的，评审是"看一眼没问题就过"的，文档是"代码就是文档"，重构是"等有大项目的时候再说"。</p>
+<p>这种状态下，团队不会觉得自己在堕落，因为所有人都这样干，而且系统确实还在跑。他们会觉得"这就是工程"，会觉得那些讲究测试、讲究设计的人是"学院派"。</p>
+<p>这是最难纠正的状态，因为它已经完成了自我合理化。而要打破它，通常需要一次足够痛的事故，或者一次人员的彻底更换。</p>
+<p>下一章讨论人。因为即使需求稳定、工期宽裕，只要人流动起来，山还是会自己长——而人是必然会流动的。</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第五章</div><h1>人：流动、交接与知识的蒸发</h1><div class="ch-rule"></div></div><blockquote><p>六个月后，这段代码的作者离开了公司。代码还在，理由不在了。</p><span class="src">—— 一条在无数交接文档里重复出现的注脚</span></blockquote>
+<p>软件是人写的，但软件里最要紧的东西不是人写的代码，是人在写代码时脑子里的那个东西：为什么这么做。</p>
+<p>这个东西有三种存在形式，命运完全不同。</p>
+<p><strong>第一种在代码里。</strong> 它回答"是什么"：这个函数接收什么、返回什么、做了什么。这种知识可以被阅读，虽然读起来累，但它在。</p>
+<p><strong>第二种在历史里。</strong> 它回答"为什么"：为什么这里要乘 1.05，为什么这个接口超时是七秒，为什么这个字段叫 <code>status_v2</code>。这种知识藏在提交记录、issue、邮件、聊天记录里，如果没人整理，它会随着工具迁移和数据清理慢慢散失。</p>
+<p><strong>第三种在人的脑子里。</strong> 它回答"如果……会怎样"：如果我把这个判断去掉会怎样，如果并发上来十倍会怎样，如果这个客户不用了会怎样。这种知识几乎无法被文档化，因为它是一张由经验织成的网，而不是一条可以被写下来的规则。</p>
+<p>人员流动摧毁的主要是第二种和第三种。第一种还在，所以系统还能跑；第二、三种消失，系统就变成了"能跑但不敢动"，也就是我们说的山。</p>
+<h2>一、交接的幻觉</h2>
+<p>几乎每个离职流程里都有"交接"这一项。它的实际形态通常是：两小时的会议，一份文档，一个"有问题随时找我"的口头承诺。</p>
+<p>这三样东西的有效性，比所有人想象的都低。</p>
+<p><strong>两小时的会议</strong>能传递的是"地图"，不是"地形"。原作者会告诉你这个模块有哪几个部分、数据怎么流、哪里容易出问题。但他不会告诉你，他曾经花了三天排查一个只在周二凌晨出现的死锁，最后发现是某个定时任务和缓存过期时间撞上了。这个知识太细，细到他自己都不觉得值得讲，但它恰恰是下次有人改这块代码时最需要的东西。</p>
+<p><strong>文档</strong>的问题是它天然滞后。写文档的时刻是系统的一个快照，而系统在写完之后继续变。三个月后，文档描述的是一段已经不存在的代码。更麻烦的是，读文档的人不知道哪部分还准确，于是他会更相信代码，而代码里没有"为什么"。</p>
+<p><strong>"有问题随时找我"</strong> 是最温柔的谎言。它在离职后的第一个月有效，第二个月开始打折，半年后基本失效——不是因为那个人不愿意帮，而是因为他已经记不清了。人的记忆对代码细节的保质期，比大多数人以为的短得多。</p>
+<p>所以真实的交接，传递的是<strong>索引</strong>而不是<strong>知识</strong>：你会知道该去哪看，但你不知道看了以后该怎么判断。而判断力，只能靠自己在一堆事故里重新长出来。</p>
+<h2>二、巴士因子</h2>
+<p>工程团队里有一个不太礼貌但非常有用的指标，叫巴士因子（bus factor）：团队里有多少人突然被巴士撞了，项目就会停摆。</p>
+<p>这个指标的有趣之处在于，它衡量的是<strong>知识的分布</strong>，而不是人的能力。一个十人团队，如果所有核心模块都由一个人维护，它的巴士因子是 1。这个团队看起来人手充足，实际上是一个人和九个旁观者。</p>
+<p>巴士因子为 1 的系统有几个典型症状：</p>
+<ul><li>所有涉及核心模块的排期，都要先看那个人的日历；</li><li>那个人休假时，相关需求会自动延期，且没有人觉得奇怪；</li><li>代码评审里，那个人的"我觉得可以"具有否决权级别的影响力；</li><li>系统出故障时，所有人第一反应是"快找他"，而不是"先看日志"。</li></ul>
+<p>这些症状看起来很"正常"，很多团队甚至以此为荣——"他是我们的定海神针"。但它是极其脆弱的。那个人一旦离职、生病、或者只是被调去做别的项目，系统就进入事实上的冻结。而冻结期间，业务需求不会停，于是会出现一批"绕过核心模块"的临时方案——这就是下一节要讲的东西。</p>
+<p>顺带说一句，巴士因子为 1 在开源世界里是常态。2014 年 Heartbleed 爆发时，人们才发现支撑半个互联网的 OpenSSL，长期只有极少数几个核心维护者在业余时间工作。2024 年的 xz 后门事件，攻击者花了两年时间做社工，最终获得提交权限，也是因为项目长期缺乏足够的维护者。这些案例会在第十二章详细展开。它们说明：<strong>知识集中不只是公司的问题，它是整个软件工业的结构性问题。</strong></p>
+<h2>三、只加不减：屎山真正的生长机制</h2>
+<p>这一节是本章的核心，也是我认为整本书里最被低估的一个机制。</p>
+<p>假设你是一个新接手的工程师。现在有一个需求：修改订单取消的逻辑，加上"已发货订单需要审核后才能取消"。</p>
+<p>你有两个选择：</p>
+<p><strong>A. 修改现有的取消逻辑。</strong> 它在一个八百行的函数里，包含十几个分支，没有测试，你不知道某个分支为什么存在，也不知道谁在依赖它。</p>
+<p><strong>B. 在现有逻辑前面加一个新的判断。</strong> 如果订单已发货且未审核，走新流程；否则走老流程。这样老逻辑一行都不用动，风险最低。</p>
+<p>在任何理性评估下，B 都是正确答案。它上线快、风险低、不影响存量业务。A 需要你先读懂八百行、补测试、找到所有调用方、评估影响面——这可能要五天，而且可能改出事故，事故的责任在你。</p>
+<p>于是你选 B。三个月后，另一个人遇到类似的问题，他在你和老逻辑之间又加了一层。两年后，这个函数有一千六百行，其中包含五层"新流程"，每一层都在某些条件下短路掉下面的层，而没有任何人知道全部组合的行为。</p>
+<p><strong>这就是屎山的真正生长机制：不是有人写烂代码，而是所有人都理性地选择了"不修改旧代码"。</strong></p>
+<p>请注意这个机制的可怕之处：它不需要任何坏人，不需要任何失误，只需要"修改旧代码的成本高于新增代码的成本"这一个条件成立。而随着系统变老，这个条件会自动成立——因为旧代码越来越难懂，测试越来越少，依赖越来越多。</p>
+<p>于是就形成了一个正反馈：越不敢改，越只加不减；越只加不减，越不敢改。</p>
+<p><strong>一个系统的健康程度，可以用一个很简单的比率来衡量：删除的代码行数除以新增的代码行数。</strong> 健康的系统，这个比率在 0.3 到 0.6 之间，也就是说每写十行新代码，会删掉三到六行旧代码（重构、合并、清理）。生病系统的这个比率会降到 0.1 以下，而垂死系统的比率接近 0——代码只增不减，仓库像一棵只长枯枝的树。</p>
+<p>这个观察不是我一个人的。2024 年 GitClear 发布过一份基于数亿行代码变更的分析报告，指出在 AI 编程助手普及之后，代码的"搬动率"（把代码移到更合适的位置）显著下降，而复制粘贴的比例上升。这个结论需要谨慎看待（样本和口径都有争议），但它指出的方向是对的：<strong>当生成代码变得极其便宜时，"新增"相对于"整理"的成本优势会进一步扩大，于是只加不减的倾向会被强化。</strong> 这是 AI 时代屎山生产的新变量，第十九章会专门讨论。</p>
+<h2>四、知识的诅咒</h2>
+<p>还有一个容易被忽略的机制：作者本人无法判断自己的代码有多难懂。</p>
+<p>这在认知心理学里叫"知识的诅咒"（curse of knowledge）：一旦你知道某件事，你就很难想象不知道它的状态。原作者看自己的代码，看到的是"这里显然是在处理退款"，而新人看到的是"这里为什么判断了三次 status 却只有两个分支"。</p>
+<p>这个偏差导致两个后果：</p>
+<p><strong>第一，文档写不出来。</strong> 因为作者觉得"这不用写"，而他觉得不用写的东西，恰恰是新人最需要的东西。</p>
+<p><strong>第二，作者会对新人产生误判。</strong> "这么简单的东西他都看不懂，基础太差。" 于是新人不敢再问，只能自己猜，猜错了就绕过去——又回到"只加不减"。</p>
+<p>破解知识诅咒的唯一有效办法，是让作者<strong>看着别人读自己的代码</strong>。结对编程、代码走查、让新人复述他理解的行为，这些做法的价值不在于"教新人"，而在于"暴露作者自己没意识到的不明显之处"。这也是为什么很多团队在引入结对之后，最先改善的不是新人的上手速度，而是老代码的可读性——因为作者终于看见了别人卡在哪里。</p>
+<h2>五、流动的三种形态</h2>
+<p>人员流动对系统的影响，取决于流动的形态。</p>
+<p><strong>慢性失血（每年 10% 到 20% 的正常流动）。</strong> 这是健康的，甚至是必要的——新血液带来新视角。它的代价是持续的知识流失，但如果团队有文档习惯、有测试、有轮岗，流失可以被补上。慢性失血不会直接造山，它只是让山长得快一点。</p>
+<p><strong>核心离职（断崖）。</strong> 一个人带走了系统最关键的那部分"为什么"。这种离职的破坏力，通常在公司意识到之前就已经发生了——因为接手的人会在三个月内做出一系列"看起来合理"的决定，而这些决定正在悄悄地把系统推向不可逆。断崖式损失的典型表现是：离职后半年内，相关模块的事故率明显上升，且故障原因都指向"对原有逻辑的误解"。</p>
+<p><strong>团队整体替换（归零）。</strong> 外包换供应商、公司被收购、部门重组、把一个系统从 A 团队划给 B 团队。这种替换最危险，因为它看起来是"组织调整"，实际上是"知识清零"。新团队面对的是一个没有历史、没有语境、没有老人的系统，他们唯一能做的就是照着现有行为重建理解——而这个理解一定是不完整的。</p>
+<p>在中国的很多企业里，第三种情况还有一个特殊形态：<strong>外包团队的轮换</strong>。同一批需求由不同供应商轮流承接，每家进场都要重新摸一遍系统，每家离场都带走一批只有他们知道的东西。几年下来，系统里会有三套风格完全不同的代码，以及大量"只有上一家供应商知道为什么"的模块。这不是任何一个人的错，这是采购模式的必然结果。</p>
+<h2>六、能不能对抗</h2>
+<p>知识流失是不可逆的物理过程，但它的速度可以被改变。以下这些做法，都是被反复验证过有效的：</p>
+<p><strong>把"为什么"写进提交信息。</strong> 这是投入产出比最高的一个习惯。一行代码为什么这么写，写在提交信息里，成本几秒钟，收益是三年后有人能看懂。可惜大多数团队的提交信息是"fix bug"和"update"。</p>
+<p><strong>架构决策记录（ADR）。</strong> 把每一个重要决定的背景、选项、取舍、后果写成一页纸，放进仓库。它不解决所有问题，但它让后来的人知道"这里曾经有过选择"，而不是以为"这里本来就是这样"。</p>
+<p><strong>轮岗与结对。</strong> 让至少两个人对每个核心模块有实际修改经验。这不是为了备份，是为了让知识在传递中被质疑、被更新——一个人维护的模块会僵化，两个人维护的模块会被讨论。</p>
+<p><strong>把 on-call 交给写代码的人。</strong> 让开发者自己值夜班，是让"代码质量"和"个人痛苦"建立直接联系的最有效方式。很多质量改进不是被说服的，是被凌晨三点的告警教育出来的。</p>
+<p><strong>交接要有验收。</strong> 交接的完成标志不是"讲完了"，而是"接手的人独立改了一个中等需求且没出事"。前者是动作，后者是结果。</p>
+<p>这些做法没有一个能"解决"知识流失，它们只能把流失的速度从"每两年清零"降到"每五年需要一次大修"。在一个人员流动率 20% 的行业里，这已经是很大的成就。</p>
+<h2>七、临界点：三个"只有他知道"</h2>
+<p>本章的临界点可以量化：<strong>当你的系统里出现三个以上"只有某个人知道"的核心模块时。</strong></p>
+<p>一个是可以接受的，任何系统都有最熟悉的人。两个需要警惕，说明知识分布开始失衡。三个以上，系统已经进入了"人员风险"状态，此时任何一个关键人员的离职都会触发一次危机。</p>
+<p>而比数量更重要的是性质：这三个模块是不是都在主链路上？如果它们分布在边缘功能上，问题不大；如果订单、支付、账务这三块各由一个"只有他知道"的人守着，那么这家公司实际上是在用三个人的健康状况承载整个业务的连续性。</p>
+<p>这已经不是技术问题了。它是风险管理问题，而风险管理问题的解决方案，通常不在技术团队手里。</p>
+</section>
+<section class="chapter" id="ch6" data-ch="6"><div class="ch-open"><div class="ch-no">第六章</div><h1>测试：没有安全网的高空行走</h1><div class="ch-rule"></div></div><blockquote><p>遗留代码就是没有测试的代码。</p><span class="src">—— 迈克尔·费瑟斯《修改代码的艺术》，2004</span></blockquote>
+<p>迈克尔·费瑟斯那句定义之所以刻薄，是因为它把"遗留"这个词从时间维度挪到了能力维度。一段代码是不是遗留代码，不看它写于哪一年，看的是<strong>你敢不敢改它</strong>。而敢不敢，取决于有没有一张网。</p>
+<p>测试的本质功能，很少被准确表述。它不是"证明代码是对的"——它证明不了，测试只能证明在被测的那些情况下，代码的行为符合预期。它真正的功能是：<strong>把"修改"这件事从赌博变成工程。</strong></p>
+<p>有了测试，你改一行代码，三十秒后就知道有没有破坏别的东西；没有测试，你改一行代码，三天后从客服工单里知道。</p>
+<p>这个差别听起来只是效率问题，其实它是结构问题。因为一个没有安全网的系统，会系统性地改变所有人的行为。</p>
+<h2>一、没有测试时，人们用流程替代它</h2>
+<p>假设你要在一个没有测试的支付系统里改一行金额计算的代码。你会怎么做？</p>
+<p>你会要求更多时间，因为你要手工验证各种边界。你会要求更资深的同事评审，因为他记得更多历史。你会要求灰度发布，先放 1% 的流量。你会要求准备回滚方案，甚至提前写好回滚脚本。你会选择在流量低谷的凌晨发布，然后盯着监控看两小时。</p>
+<p>这一整套动作，行业里叫"严谨"，实际上它是<strong>用流程成本替代测试成本</strong>。</p>
+<p>而流程成本比测试成本贵得多。一次凌晨发布消耗的是五个人各三小时，加上第二天的疲惫；一次灰度需要一整套基础设施；一次回滚演练需要专门的排期。这些成本加起来，远远超过给这段逻辑补十个单元测试的成本。</p>
+<p>但组织依然会选择流程，因为<strong>流程的成本是可见的、可排期的、可以被批准预算的，而测试的成本是"工程师说要花时间"，收益是"没出事"，不可见。</strong></p>
+<p>这是一个典型的会计错觉：看得见的支出比看不见的节省更容易被批准，即使后者更划算。</p>
+<h2>二、测试的三层，屎山通常一层都没有</h2>
+<p>一个健康的系统有三层测试，它们保护的东西完全不同。</p>
+<p><strong>单元测试保护逻辑。</strong> 它验证"满 100 减 20"这个函数在各种输入下的输出。它跑得极快，几秒钟能跑几千个，所以它能在你每次保存文件时运行。</p>
+<p><strong>集成测试保护契约。</strong> 它验证订单服务调用库存服务时，字段名、类型、超时、错误码都对得上。它跑得慢一些，但它能抓住"改了一个接口，另一个团队崩了"这类问题。</p>
+<p><strong>端到端测试保护用户路径。</strong> 它模拟一个真实用户从下单到支付到收货的完整流程。它最慢、最脆，但它能抓住"每一层都对，连起来不对"的问题。</p>
+<p>屎山的典型状态是：三层都没有，只有<strong>手工回归</strong>。</p>
+<p>手工回归的意思是：每次发版前，测试人员按照一份 Excel 里的用例清单，一条一条点。这份清单在系统有五十个功能的时候还能跑完，到两百个功能的时候就只能抽查，到五百个功能的时候就变成了"这次改了哪儿就测哪儿"。</p>
+<p>而"改了哪儿就测哪儿"意味着：<strong>回归测试实际上已经停止，系统进入"每次发布都是赌博"的状态。</strong> 这是屎山最典型的运营特征，也是很多团队明明没有大改却频繁出事故的根本原因——他们不是在引入新 bug，他们是在不断踩到旧 bug。</p>
+<h2>三、测试本身也会变成屎山</h2>
+<p>这里要说一个反直觉的现象：<strong>测试写得不好，会加速屎山的形成。</strong></p>
+<p>有三种典型的"测试屎山"。</p>
+<p><strong>第一种：为覆盖率而写的测试。</strong> 团队设定了 80% 覆盖率的目标，于是有人写出了大量"调用一下，断言不为空"的测试。这些测试覆盖率很高，保护力为零。更糟的是，它们让团队产生"我们有测试"的安全感，从而放松了真正的质量控制。</p>
+<p><strong>第二种：过度耦合的测试。</strong> 测试里断言了实现的细节——比如断言某个私有方法被调用了三次，或者断言某个内部数据结构的具体形状。这种测试在重构时会全部挂掉，于是团队学到了一个教训：<strong>不要重构，因为重构会让测试挂。</strong> 测试从"保护重构"变成了"阻碍重构"，这是最讽刺的一种反转。</p>
+<p><strong>第三种：不稳定的测试（flaky tests）。</strong> 这些测试时好时坏，原因可能是时间依赖、并发竞争、外部服务、随机数据。团队最初的应对是"重跑一下"，然后是"这个测试先跳过"，最后是"测试挂了先看看是不是那个老问题"。</p>
+<p>第三种最致命，因为它摧毁的是<strong>信任</strong>。测试的价值完全建立在"红灯就是有问题"这个共识上。一旦团队习惯了红灯，测试套件就变成了背景噪音，而背景噪音不会阻止任何人上线。信任崩塌是不可逆的：即使后来把所有 flaky 测试修好，团队也会在很长时间里保持"先怀疑测试"的肌肉记忆。</p>
+<p>所以一个健康的团队对 flaky 测试的态度应该是零容忍：<strong>发现即修复，修不好就删除，绝不允许"重跑看看"。</strong> 这条纪律听起来很硬，但它是测试能否起作用的分水岭。</p>
+<h2>四、测试是唯一不会撒谎的规格</h2>
+<p>在屎山里，"这个功能应该是什么行为"这个问题通常没有答案。需求文档是五年前的，产品经理换了三任，老员工记不清，新员工只能看代码——而代码只告诉你"现在是什么"，不告诉你"应该是什么"。</p>
+<p>这时候，测试是唯一的规格。</p>
+<p>一段写于 2018 年的测试，如果今天还在跑并且通过，它就在陈述一个事实：2018 年的某个时刻，有人明确认为这个行为是正确的，并且把它固化了下来。这句话很有价值，因为它是一个<strong>历史契约</strong>。你可以质疑它是否还成立，但你不能假装它不存在。</p>
+<p>这也是为什么"给老代码补测试"是接手遗留系统最有效的第一步。它的作用不只是建立安全网，更是<strong>把隐性知识显性化</strong>：你在写测试的过程中，被迫回答"这个分支到底应该怎样"，而回答这个问题的过程，就是理解系统的过程。</p>
+<p>费瑟斯提出的"遗留代码修改算法"大概就是这条路：找到改动点、找到测试点、打破依赖、写测试、改代码、重构。它慢，但它是唯一一条不会把系统越改越坏的路。</p>
+<h2>五、生产环境作为测试环境</h2>
+<p>过去十年，行业里有一个明显趋势：测试的重心从"上线前"往"上线后"移动。灰度发布、金丝雀、特性开关、可观测性、混沌工程，这些实践的共同思路是：<strong>与其在测试环境里穷尽所有情况，不如在真实流量里小步验证。</strong></p>
+<p>这个思路是对的，因为测试环境永远无法复现生产的复杂度。但它有一个危险的前提：<strong>你必须能在出问题时快速发现并回滚。</strong></p>
+<p>如果没有这个前提，"生产作为测试环境"就变成了"让用户替你测试"。而用户不会给你写缺陷报告，他们会直接走。</p>
+<p>我见过很多团队引用"我们在快速迭代"来为跳过测试辩护，但他们的发布流程里既没有自动回滚，也没有有效的监控告警，出问题靠客服反馈。这不是快速迭代，这是没有安全网的高空行走，只是走得比较快。</p>
+<p>真正健康的做法是：<strong>用测试保护"不该变的东西"，用灰度探索"可能会变的东西"。</strong> 前者是逻辑正确性，后者是产品行为。两者不能互相替代。</p>
+<h2>六、为什么测试总是在预算谈判中输</h2>
+<p>这是一个经济学问题，值得单独说。</p>
+<p>测试的投入是<strong>确定的、当期的、可见的</strong>：这个迭代要花三天写测试。 测试的收益是<strong>概率性的、未来的、不可见的</strong>：如果没有这些测试，未来某个时刻可能会有一个事故，损失可能是 X。</p>
+<p>任何一个人在面对这种结构时，都会倾向于削减测试。因为削减的收益立刻体现在"这个迭代多交付了一个功能"上，而代价在三年后由另一批人承担。</p>
+<p>这和第二章的技术债是同一个结构，只是更具体。它也解释了为什么"测试驱动开发"（TDD）在很多团队里推行不下去：TDD 要求先写测试再写代码，这意味着<strong>在没有任何可见产出的时候先投入</strong>，而这个过程在任何一个看板上都表现为"任务没有进展"。</p>
+<p>能在这种结构下坚持测试的团队，通常有两个特征：一是他们亲身经历过一次因缺少测试而导致的重大事故（痛苦教育），二是他们的管理者理解"不可见的收益"这个概念（认知教育）。两者缺一不可——只有前者会变成运动式的突击，只有后者会变成一句口号。</p>
+<h2>七、在旧系统上补测试：一条现实的路</h2>
+<p>理论讲完，给一条可以照着走的路。它假设你没有时间做全面覆盖，只有零散的半天。</p>
+<p><strong>第一步：从你最怕改的那段代码开始。</strong> 不要从"覆盖率最低"的地方开始，从"改动它最危险"的地方开始。判断标准很朴素：如果明天必须改它，你会不会失眠。</p>
+<p><strong>第二步：写一个"调用它"的测试，什么断言都不加。</strong> 目的只是让它能跑起来。这一步会暴露依赖问题：它要连数据库、要读配置文件、要调外部接口。这些问题必须先解决，而解决它们的过程就是"制造接缝"。</p>
+<p><strong>第三步：把依赖替换成假的。</strong> 数据库换成一个内存实现，时间换成一个可注入的时钟，外部调用换成一个返回固定值的桩。这一步通常是最花时间的，但它是一次性投入，之后所有测试都能用。</p>
+<p><strong>第四步：记录行为，不做判断。</strong> 用几组有代表性的输入跑一遍，把输出打印出来，然后把打印结果变成断言。如果输出里有你觉得"这明显是错的"东西，不要改，原样记录。你要的是快照，不是修正。</p>
+<p><strong>第五步：把快照提交。</strong> 从此以后，任何改动让快照变化，都会有人看见。</p>
+<p><strong>第六步：只在你真的要改那块代码时，才扩充测试。</strong> 不要为了覆盖率而补，为了"下次改它时更安全"而补。这样测试的增长是跟着风险走的，而不是跟着指标走的。</p>
+<p>这条路的产出很慢：一个月可能只覆盖了两三个函数。但它的方向是对的，而且它的每一步都在降低"下一次修改"的风险，而不是在完成一个指标。</p>
+<p>有一个反直觉的经验：<strong>在遗留系统里，最好的测试往往只有几行，而且看起来很蠢。</strong> 它们不验证业务逻辑的正确性，只验证"这个函数对这几个输入返回这几个值"。它们的存在不是为了证明什么，是为了在有人动刀时发出声音。</p>
+<h2>八、临界点：当红灯不再意味着停车</h2>
+<p>本章的临界点是一句话：<strong>当团队里有人说"这个测试一直挂，没事的"，而这个说法没有人反对。</strong></p>
+<p>这句话出现的时刻，测试就已经死了。剩下的测试文件只是装饰，它们会继续运行、继续报错、继续被忽略，直到有一天有人提议"我们把测试全删了吧，反正没人看"，然后团队发现删掉之后发布速度没有任何变化。</p>
+<p>在那之前，还有机会。机会的窗口通常是：团队还没有习惯性忽略红灯，还有人在意红灯，还有人愿意为一个挂掉的测试花半天时间。</p>
+<p>这个窗口比想象中窄。从"偶尔忽略"到"习惯性忽略"，通常只需要三个月。</p>
+</section>
+<section class="chapter" id="ch7" data-ch="7"><div class="ch-open"><div class="ch-no">第七章</div><h1>架构：大泥球是怎样滚起来的</h1><div class="ch-rule"></div></div><blockquote><p>所有的抽象都或多或少是泄漏的。</p><span class="src">—— 乔尔·斯波尔斯基，2002</span></blockquote>
+<p>关于架构，有一个普遍的误解：架构是设计出来的。</p>
+<p>在真实的项目里，架构更多是<strong>被遗留下来的</strong>。它不由那张画在白板上的框图决定，而由过去三年里每一次"情况紧急，先直连一下"决定。白板上的框图描述的是意图，代码里的依赖关系描述的是事实，两者之间的差距，就是架构腐化的程度。</p>
+<p>本章讨论腐化的机制。不是"架构设计有哪些原则"（那类内容到处都是），而是<strong>一个本来还算健康的架构，是怎么在没人故意破坏的情况下，一步步变成泥球的</strong>。</p>
+<h2>一、架构是什么：难以改变的决定</h2>
+<p>先给一个务实的定义。架构不是"系统的结构"，结构只是它的表现。架构是<strong>那些改变成本极高的决定</strong>。</p>
+<p>数据库选型是架构，因为换数据库要重写数据访问层；服务的边界是架构，因为挪动边界要改调用方；同步还是异步是架构，因为它决定了失败模式；多租户的数据隔离方式（分库、分 schema、还是加一个 tenant_id）是架构，因为它决定了一切查询的形状。</p>
+<p>反过来，函数怎么命名、日志用什么格式、某个模块内部用不用设计模式，这些不是架构，因为它们的改变成本低。</p>
+<p>这个定义的实用价值在于：它把架构讨论从"应该怎样"拉回到"哪些决定值得花时间"。一个团队不应该在每个决定上都纠结，只应该在那些<strong>难以反悔</strong>的决定上纠结。</p>
+<p>亚马逊的贝索斯有一个说法，把决定分成"单向门"和"双向门"：单向门的决定做了就回不去了，要慢、要慎重、要收集足够信息；双向门的决定做了可以撤回，要快、要授权给一线、要容错。这个区分极其有用，但它在实践中经常被错用——因为<strong>很多决定在当下的视角里像是双向门，三年后才被发现是单向门。</strong></p>
+<p>"我们先直连数据库读一下，不行再改成接口"——听起来是双向门。但它实际上是单向门：一旦直连了，这个读路径就固化在业务代码里，随着功能增加，会有越来越多的逻辑依赖这个直连，等你想改的时候，它已经变成三十处调用了。</p>
+<p>这就是架构腐化的第一个机制：<strong>误判门的类型。</strong></p>
+<h2>二、共享数据库：最强的耦合</h2>
+<p>在所有架构腐化的形态里，共享数据库是最常见、最隐蔽、也最难解除的一种。</p>
+<p>设想两个团队，一个管订单，一个管库存。最初它们共享一张 <code>inventory</code> 表，因为这样最方便——库存团队更新数量，订单团队在下单时读一下。这看起来完全合理，甚至是最优解：没有网络调用，没有一致性问题，性能最好。</p>
+<p>但共享表意味着两件事：</p>
+<p><strong>第一，表结构变成了公共契约，且没有版本。</strong> 库存团队想给表加一个字段、改一个类型、加一个索引，都要考虑订单团队的读操作会不会受影响。他们不能自由演进自己的数据模型，因为那不是"他们的"数据模型。</p>
+<p><strong>第二，业务规则会从代码里泄漏到 SQL 里。</strong> 订单团队为了性能，会在自己的 SQL 里写 <code>WHERE quantity &gt; reserved AND status = 'ACTIVE'</code>。这个 <code>status = 'ACTIVE'</code> 到底是什么意思、还有哪些状态、状态之间怎么流转——这些知识的权威在库存团队，但副本在订单团队的 SQL 里。当库存团队新增一个状态（比如 <code>PENDING_AUDIT</code>），订单团队的 SQL 不会自动知道，于是它开始漏掉一些本该算作可用的库存。</p>
+<p>这类问题的特征是：<strong>它不会立刻出错，它会在某个状态被引入半年后，以一个"偶发的超卖"的形式出现。</strong> 而排查的方向通常是"订单服务有并发 bug"，很少有人第一时间想到"库存的语义变了，而订单没跟上"。</p>
+<p>共享数据库的解药是明确的：把数据的访问权收归所有者，其他团队通过接口读。但执行起来极难，因为它会带来性能下降、调用链变长、需要新建服务——所有这些都是可见成本，而收益（未来的可演进性）是不可见的。</p>
+<p>于是绝大多数团队选择继续共享，直到某一天发现改不动了。</p>
+<h2>三、绕过分层：每次只绕一点点</h2>
+<p>分层架构的本意是控制依赖方向：上层依赖下层，下层不知道上层。控制器调服务，服务调仓储，仓储调数据库。这个结构的好处是，每一层都可以被单独替换和测试。</p>
+<p>它被破坏的方式非常温和：某一天，一个紧急需求要在列表页多显示一个字段，走正常路径要改三个层，而控制器里直接写一句 SQL 只要五分钟。有人这么做了，评审通过了，因为"就一行"。</p>
+<p>第二次，另一个人看到了这个先例，也在控制器里写了一行。第三次，有人开始在控制器里做业务计算。半年后，控制器里有两千行代码，服务层的一半逻辑被复制到了控制器里，而两份逻辑已经开始不一致。</p>
+<p>这就是腐化的第二个机制：<strong>先例效应。</strong> 架构规范不是被违反一次就崩塌的，它是被违反一次之后变得可以违反，然后被违反一百次。</p>
+<p>这条规律有一个推论，对管理者非常重要：<strong>架构约束的价值，取决于它对第一次违反的反应。</strong> 如果第一次绕过被放过（因为"就一行"、"这次特殊"、"下次注意"），那么这条约束实际上已经不存在了。反过来，如果第一次绕过就被明确要求改回来（哪怕花了额外的一天），那么后面的九十九次就不会发生。</p>
+<p>这不是要求严苛，而是要求<strong>一致性</strong>。工程师不怕严格的规则，怕的是"有时候严格有时候不严格"，因为那意味着规则取决于谁在场。</p>
+<h2>四、泄漏的抽象与错误的抽象</h2>
+<p>斯波尔斯基的"抽象泄漏定律"说的是：所有非平凡的抽象，在某种程度上都是有泄漏的。也就是说，抽象不能完全隐藏底层，在某些情况下，底层的细节会渗出来，你必须知道它。</p>
+<p>比如 ORM 试图隐藏 SQL，但当你需要优化一个 N+1 查询时，你必须知道 SQL；比如 RPC 框架试图隐藏网络，但当事务跨服务时，你必须知道网络会失败、会超时、会重复。</p>
+<p>这条定律的正确用法不是"不要抽象"，而是"<strong>在选择抽象时，要评估它泄漏的代价</strong>"。一个抽象如果泄漏得很频繁，它可能不值得。</p>
+<p>但比泄漏更糟的是<strong>错误的抽象</strong>。错误的抽象是指：它把不该放在一起的东西放在了一起，或者把该分开的东西强行统一。</p>
+<p>典型的错误抽象：一个"通用"的 <code>process()</code> 方法，接收一个 <code>type</code> 参数，内部用 <code>switch</code> 分发到二十种完全不同的业务。它看起来是"统一入口"，实际上是二十个业务被强行绑在一个函数里，任何一个业务的修改都要动这个函数，任何一个业务的测试都要构造整个上下文。</p>
+<p>错误抽象的另一个典型：为了"复用"而提取的基类。三个页面有相似的逻辑，于是被提取成一个 <code>BasePage</code>，带八个可选参数和五个钩子方法。第四个页面来了，它和前三个只有 60% 相似，于是它继承 <code>BasePage</code> 并重写了一半方法，同时留下一堆用不到的参数。第五个页面干脆复制了 <code>BasePage</code> 改一改，因为继承太痛苦了。</p>
+<p><strong>错误抽象的破坏力大于没有抽象。</strong> 因为没有抽象时，重复是明显的，可以被清理；有了错误抽象，重复被藏起来了，而且它还会持续吸引新的代码依附上去，把错误扩散到更多地方。</p>
+<p>判断一个抽象是否错误，有一个粗糙但有效的标准：<strong>如果它的大多数使用者都在传不同的参数组合、重写不同的方法、或者在调用前后加特殊处理，那它就不是一个抽象，而是一个把戏。</strong></p>
+<h2>五、分布式的复杂度税</h2>
+<p>过去十年，微服务是架构讨论的中心。它的初衷是好的：用服务边界替代模块边界，让团队可以独立部署，让系统的一部分可以独立扩展。</p>
+<p>但它有一个前提，这个前提在很多讨论里被忽略了：<strong>微服务解决的是组织问题，不是技术问题。</strong> 它让多个团队可以并行工作而不互相阻塞，代价是把"函数调用"变成了"网络调用"，把"编译期检查"变成了"运行时契约"，把"一次事务"变成了"分布式一致性"。</p>
+<p>如果组织没有相应的能力（自动化部署、可观测性、服务治理、故障隔离），那么拆分会带来净损失。你会得到四十个服务、十几跳的调用链、八个日志系统、以及一个比原来的单体更复杂、更难排查的系统。</p>
+<p>2023 年，亚马逊 Prime Video 团队公开分享过一次反向的经验：他们把音视频监控服务从分布式架构改回单体，成本下降了 90%。这个案例会在第十四章详细讲，这里先引用它的核心结论——<strong>当系统的瓶颈是"数据在服务之间搬运"而不是"计算能力不足"时，拆分是有害的。</strong></p>
+<p>分布式系统还有一套经典的认知陷阱，彼得·多伊奇（Peter Deutsch）在 1994 年总结为"分布式计算的八大谬误"：网络是可靠的、延迟是零、带宽是无限的、网络是安全的、拓扑不会变、只有一个管理员、传输成本是零、网络是同质的。每一条都是错的，而每一条都在新系统的设计里被默认成立。</p>
+<p>所以第五节要给出的判断是：<strong>架构选型的第一问题不是"哪个更先进"，而是"我的组织能承担哪种复杂度"。</strong> 单体把复杂度放在代码里，微服务把复杂度放在运维和协作里。前者痛苦在开发，后者痛苦在半夜被告警叫醒。两者都不轻松，只是痛苦的位置不同。</p>
+<h2>六、谁在决定架构</h2>
+<p>这是本章最不舒服的一节。</p>
+<p>在一个健康的组织里，架构由架构师或者技术负责人决定，有评审，有记录，有演进计划。</p>
+<p>在一个生病的组织里，架构由<strong>最忙的那个人在最急的那个晚上</strong>决定。</p>
+<p>因为架构决策从来不是在一个平静的会议室里做出的，它发生在每一次"现在必须选一个方案"的时刻。而当时间紧迫时，做决定的人往往是最接近问题的人，而不是最有全局视角的人。他做的决定在他掌握的信息范围内是合理的，但他不知道另外三个团队下周要做什么。</p>
+<p>这就是为什么很多系统长成了"每个人都在局部做了正确决定"的样子。<strong>架构不是被某个人毁掉的，它是被"没人有权做全局决定，而每个人都在做局部决定"这个状态毁掉的。</strong></p>
+<p>要改变这一点，需要的不是更多的架构师，而是三样东西：</p>
+<p><strong>第一，明确谁对跨模块的决定负责。</strong> 一个名字，不是一委员会。</p>
+<p><strong>第二，让这个决定被记录。</strong> 不是为了追责，是为了让三年后的人知道这里有过选择。ADR（架构决策记录）的价值就在于此。</p>
+<p><strong>第三，给这个决定留出执行预算。</strong> 一个没有被排期的架构决定，等于没有做。这一点会在第十六章展开——很多架构失败不是因为设计错了，而是因为设计对了但没人有时间实施，于是所有人都绕过它。</p>
+<h2>七、临界点：循环依赖</h2>
+<p>本章的临界点是一个技术现象，但它极其准确地指示了山的形成：<strong>当你的模块依赖图里出现循环，而且你无法在不改业务的情况下打破它。</strong></p>
+<p>循环依赖的意思是：A 依赖 B，B 又依赖 A。它在代码里表现为互相 import，在服务间表现为互相调用，在数据上表现为互相写对方的表。</p>
+<p>循环依赖为什么是临界点？因为它是<strong>可分解性的丧失</strong>。一个没有循环依赖的系统，一定可以被切成若干块，每一块可以单独理解、单独测试、单独替换。存在循环依赖的系统，最小的可理解单元可能就是整个系统。</p>
+<p>而一旦最小的可理解单元是整个系统，那么"理解系统"的成本就变成了 O(整个系统)，而这在任何规模下都是不可接受的。新人无法上手，老人无法离开，重构无法开始，因为任何重构的第一步都是"找到一块可以独立出来的部分"，而循环依赖的定义就是"没有这样的部分"。</p>
+<p>打破循环依赖通常需要引入一个中间层（把共同依赖抽出来），或者反转一个依赖方向（用事件代替调用）。这两件事都不难，难的是它们需要同时改动多个模块，而多个模块属于不同的团队，而不同团队有不同的排期。</p>
+<p>这是屎山的一个共同特征：<strong>技术上清晰的路径，组织上不可执行。</strong></p>
+</section>
+<section class="chapter" id="ch8" data-ch="8"><div class="ch-open"><div class="ch-no">第八章</div><h1>组织：康威定律与 KPI 的引力场</h1><div class="ch-rule"></div></div><blockquote><p>设计系统的组织，受制于这样一个约束：它产出的设计，是自身沟通结构的复制品。</p><span class="src">—— 梅尔文·康威，1968</span></blockquote>
+<p>1968 年，梅尔文·康威（Melvin Conway）在一篇不起眼的文章里写下一句话，后来被称为康威定律。这句话的意思是：<strong>软件的结构会不可避免地长得像写出它的那个组织的结构。</strong></p>
+<p>这不是一句比喻。它有非常具体的机制：如果 A 团队和 B 团队之间沟通困难，那么 A 模块和 B 模块之间的接口就会又厚又别扭，因为每一次接口变更都要开会；如果两个功能由同一个团队负责，它们大概率会被塞进同一个服务，哪怕从领域上看它们毫不相干；如果组织里有一个"数据组"，那么系统里一定会有一个"数据中心"，所有服务都往那儿送数据，不管它们是否需要。</p>
+<p>反过来也成立，而且更残酷：<strong>如果系统结构已经确定，它会反过来固化组织结构。</strong> 因为维护某个模块需要的人，必须被组织成能维护它的形状，于是你看到"订单组""库存组""结算组"这样的划分，它们的存在不是因为领域天然如此，而是因为十年前的系统是这么切的。</p>
+<p>这就是为什么很多"组织架构调整"最后不了了之——改组织很容易（发一封邮件），改系统结构很难（要动代码），而只要系统结构不变，新的组织会在半年内退化回旧的形状。</p>
+<h2>一、接口的厚度等于沟通的成本</h2>
+<p>康威定律最有用的推论是这条：<strong>两个模块之间接口的复杂度，约等于维护它们的两个团队之间的沟通成本。</strong></p>
+<p>举一个具体的例子。一个电商系统里，订单服务需要向优惠券服务查询"这个用户有哪些可用券"。正常的接口是 <code>GET /coupons?user_id=X&amp;order_amount=Y</code>，返回一个列表。</p>
+<p>但如果这两个团队关系紧张，或者排期总是对不上，你会看到接口变成这样：优惠券服务提供一个"批量导出全量券数据"的接口，订单服务每天同步一次到本地表，然后在本地做计算。为什么？因为"每次都要找他们改接口太麻烦了，不如我们自己存一份"。</p>
+<p>这个设计在技术上是不合理的（数据会不一致），但在组织上是完全合理的（它消除了跨团队依赖）。<strong>技术上的每一次"不合理"，背后通常都有一个组织上的"太麻烦"。</strong></p>
+<p>所以当你在代码里看到奇怪的边界、冗余的数据副本、绕过服务直接读库的实现，先别急着骂设计。问一句：这个边界为什么在这里？答案大概率是"因为当年这两个团队不在一起"。</p>
+<p>反过来说，这也给了我们一个改善架构的有力手段，行业里叫"逆康威 maneuver"：<strong>先改组织结构，让系统结构跟着变。</strong> 想让订单和库存合并成一个领域服务？先把两个团队合并，让他们坐在一起、共享一个排期、共背一个指标。半年后，服务的合并会自然发生，因为人会自动消除自己内部的冗余。</p>
+<p>这个手段有效，但它有一个前提：组织调整必须是真实的，不能只是"名义上合并，实际上还是两套考核"。名义合并的组织，产出的系统也是名义合并的——两套代码放在一个仓库里，各写各的，只是多了一层没用的门面。</p>
+<h2>二、KPI 的引力场</h2>
+<p>如果说康威定律解释的是"结构如何映射"，那么 KPI 解释的是"行为如何被扭曲"。</p>
+<p>经济学家查尔斯·古德哈特（Charles Goodhart）在 1975 年提出一个观察，后来被总结成一句话：<strong>当一个指标变成目标，它就不再是一个好指标。</strong></p>
+<p>软件组织里被这个定律击中的例子太多了：</p>
+<p><strong>用"代码行数"考核产出</strong>，结果是代码变得冗长，能一行写完的分三行，能删的不删。这个错误太古老，现在很少有人直接这么干，但它的变体还在：用"提交数"、"需求吞吐量"、"故事点"考核，效果类似——工程师会把一件事拆成五件事，把一次重构拆成十次提交。</p>
+<p><strong>用"故障数"考核稳定性</strong>，结果是故障被瞒报。小故障自己偷偷修掉不上报，因为上报会影响团队评分。于是组织失去了对系统真实健康度的感知，而这比故障本身更危险。</p>
+<p><strong>用"资源利用率"考核基础设施</strong>，结果是所有服务都被压到 80% 以上，没有任何缓冲，一次流量峰值就会雪崩。这个错误在云时代之前极其普遍，现在换了个形式：用"成本优化"考核，结果是所有人都在砍冗余，砍到系统没有余量。</p>
+<p><strong>用"上线数量"考核团队</strong>，结果是没人愿意做那些"没有新功能"的工作——重构、清理、补测试、写文档。这些工作的共同点是：它们让系统更健康，但不产生任何可以被记入 KPI 的产出。</p>
+<p>最后这一条是关键。<strong>屎山不是被"写坏代码"堆出来的，是被"没人有时间做不产生 KPI 的工作"堆出来的。</strong></p>
+<p>一个团队如果 100% 的产能都被功能需求占满，它的系统每年会增加 100% 的复杂度，而消化复杂度的工作量为 0。三年后，这个团队一定会有一座山，无论里面的人多优秀。</p>
+<p>要打破这个结构，只有一条路：<strong>给"不产生功能"的工作分配固定的、不可挪用的产能。</strong> 不是"有空就做"，而是"这个迭代 20% 的容量属于它，和需求一样进入排期，一样有验收标准"。这个做法在很多团队里叫"技术债冲刺"或者"工程质量时间"，名字不重要，重要的是它是否真的不可挪用。</p>
+<p>我的经验是：<strong>能被挪用的时间，等于不存在。</strong> 每一个"这周先做需求，下周补技术债"的承诺，在三个月后都会变成"我们一直没有合适的时间"。因为需求永远比技术债更紧急，而紧急永远打败重要。</p>
+<h2>三、三种责任失效</h2>
+<p>组织对系统的影响，最直接地体现在"谁负责"这件事上。有三种典型的失效形态，它们各自对应一种屎山。</p>
+<p><strong>责任真空。</strong> 跨团队的事情没有人负责。典型的对话是："这个接口是你们提供的，你们要保证它稳定。""我们只负责提供数据，怎么用是你们的事。"于是接口没有任何一方为它的端到端质量负责，超时没人管，错误码没人统一，重试策略没人设计。系统的"接缝处"是屎山最先长出来的地方，因为接缝正好落在两个团队的责任边界上。</p>
+<p><strong>责任重叠。</strong> 两个团队都觉得自己拥有某个模块。结果是谁都可以改，谁都不通知对方。半年后，同一个功能有两套实现，一套在 A 团队的代码里，一套在 B 团队的代码里，线上跑的是哪一套取决于哪个先发布。这是最荒诞也最常见的一种，尤其在组织调整期间。</p>
+<p><strong>责任漂移。</strong> 模块的所有权随着人的流动慢慢消失。最初是"张三负责"，张三转岗后变成"张三那个组负责"，组重组后变成"以前有人负责"，最后变成"不知道，但你别动它"。责任漂移是屎山的最终形态：模块还在跑，代码还在被调用，但已经没有任何人对它的未来负责。</p>
+<p>这三种失效有一个共同点：<strong>它们都不是技术决策造成的，但它们都会变成技术后果。</strong> 而技术团队通常没有权力修复它们——因为修复需要改组织，而组织不在工程师的权限范围内。</p>
+<p>这就是为什么我坚持认为，本书讨论的大部分问题，最终的解决方案都在技术之外。</p>
+<h2>四、两个公开的失败样本</h2>
+<p>抽象地讲组织失效容易显得空泛，我们看两个有公开调查记录的案例。它们的细节会在第十一章展开，这里只取"组织"这个切面。</p>
+<p><strong>第一个是英国 TSB 银行 2018 年的核心系统迁移。</strong> 这家银行从劳埃德银行集团分离出来时，IT 系统被拆成了几块，分别由不同的主体负责——一部分由母公司萨瓦德尔集团的团队维护，一部分外包给 IBM。据事后由律师事务所 Slaughter and May 主导的独立调查报告，这次迁移在规划、测试、供应商协调等多个环节存在严重问题，最终导致数百万客户无法登录账户，损失以亿英镑计。</p>
+<p>值得注意的是，这个案例里几乎没有一个"技术天才写错了代码"的瞬间。它是一连串组织决策的叠加：分工的边界、测试的范围、上线的时机、以及当问题出现时"谁有权叫停"。当这些决定分散在多个主体手里，而没有任何一个主体对"整体是否会崩"负责时，崩盘就成了一个概率事件，只是时间问题。</p>
+<p><strong>第二个是美国 Healthcare.gov 在 2013 年的上线失败。</strong> 这个联邦医保网站上线首日即瘫痪，最终不得不大幅重构。美国国会和 GAO 的多次听证与报告指出，项目的承包商数量众多、集成责任不清、需求在开发过程中不断变更、以及联邦采购流程与敏捷开发的节奏不匹配，都是重要原因。</p>
+<p>这个案例的经典之处在于：它不是"某个团队做得差"，它是"多团队协作的结构本身无法产出可用的系统"。每个承包商都完成了自己合同里写的东西，但没有人的合同里写着"整个网站要能用"。</p>
+<h2>五、平台团队为什么会变成收费站</h2>
+<p>有一个组织现象值得单独说，因为它在最近十年极其普遍：<strong>内部平台团队。</strong></p>
+<p>平台团队的初衷是复用：与其让十个业务团队各自造轮子，不如建一个统一的平台，提供数据库、消息、构建、发布、监控等服务。这在逻辑上非常正确，规模效应明显。</p>
+<p>但平台团队有一个结构性的激励问题：<strong>它没有竞争对手，也没有用户增长压力。</strong></p>
+<p>业务团队不能选择不用内部平台（否则会被认为不合规），所以平台团队不需要为体验负责；平台团队的 KPI 通常是"稳定性"和"成本"，而不是"业务团队的交付速度"，所以它倾向于收紧权限、增加审批、拒绝变更——因为每一次变更都是风险，而拒绝变更没有任何惩罚。</p>
+<p>于是平台慢慢从"赋能"变成"收费站"：想申请一个数据库要填三张表等两周，想改一个配置要发工单，想加一个监控指标要走需求流程。业务团队为了绕开这些摩擦，开始自己在平台外面搭东西——自建数据库、自建发布脚本、自己搞一套监控。结果是：<strong>组织本来想消除重复，结果制造了更大的重复，而且是无人管理的重复。</strong></p>
+<p>这个现象的解药不是"让平台团队更努力"，而是给平台团队一个真实的约束：<strong>把业务团队的交付速度作为平台的核心指标之一，并让业务团队有反馈权。</strong> 没有这条，任何平台都会在三年内变成官僚机构，因为它优化的指标和它服务的对象不是同一个。</p>
+<h2>六、临界点：跨团队的事没有排期权</h2>
+<p>本章的临界点可以这样表述：<strong>当一件明显重要的事，找不到任何一个团队有权力为它排期时。</strong></p>
+<p>这句话描述的状态，在很多组织里天天发生。所有人都同意"这个接口应该重写"，所有人都同意"这个数据一致性问题是隐患"，所有人都在会议上点头，然后这件事永远停在"同意"阶段。因为它不属于任何一个团队的 KPI，而每个团队的产能都已经被自己的 KPI 占满。</p>
+<p>在这种状态下，组织其实已经失去了对系统的技术控制权。它还能做局部优化，还能修 bug，还能加功能，但它无法做任何需要跨越边界的改变——而屎山的所有关键问题，恰恰都跨越边界。</p>
+<p>判断一个组织是否还有技术控制权，有一个非常简单的问题：<strong>过去一年，你们有没有成功完成过一次跨三个以上团队的结构性改造？</strong> 如果有，说明组织还有协调能力；如果没有，说明它已经在靠惯性运行，而惯性总有耗尽的一天。</p>
+</section>
+<section class="chapter" id="ch9" data-ch="9"><div class="ch-open"><div class="ch-no">第九章</div><h1>语言与依赖：地基里的沙子</h1><div class="ch-rule"></div></div><blockquote><p>每一个依赖，都是你向一个你从未见过的人，预支了未来的维护责任。</p><span class="src">—— 本书作者</span></blockquote>
+<p>前面几章讲的是人和组织，这一章讲材料。</p>
+<p>软件是被"堆"在一个技术栈上的：语言、运行时、框架、库、数据库、中间件。这套东西的寿命和软件的寿命之间，存在一个结构性的错配，而所有的地基问题都从这个错配里长出来。</p>
+<h2>一、四种时间尺度</h2>
+<p>一个严肃的业务系统，设计寿命通常在十年以上（银行的账务系统是二十年，政府的税务系统是三十年）。而它依赖的东西，寿命完全不同：</p>
+<ul><li><strong>编程语言</strong>：十到四十年。COBOL 生于 1959 年，今天仍在处理大量的银行交易和政府的社保计算；Java 生于 1995 年，仍然是企业系统的主力。</li><li><strong>主流框架</strong>：三到八年。一个前端框架从流行到被替代，通常不超过五年。</li><li><strong>第三方库</strong>：十八个月到三年。很多库的作者在两年后就停止维护了。</li><li><strong>你自己写的代码</strong>：理论上和系统同寿，但实际上每隔三五年会被重写一次。</li></ul>
+<p>把这个表竖起来看，你会看到一个非常荒谬的结构：<strong>你要用一堆寿命三年到八年的材料，去盖一栋寿命二十年的房子。</strong> 而且你不能在二十年后把材料换掉，因为换材料意味着重盖。</p>
+<p>这不是任何一个决定造成的，它是技术演进速度的必然结果。但它解释了一件事：为什么"技术债"在软件行业里比在建筑行业里严重得多。建筑也会老化，但砖的寿命比房子长；软件的"砖"比房子短。</p>
+<p>理解这一点，能让你在很多争论中保持清醒。当有人说"你们为什么不用最新的框架"，正确的回答不是"我们保守"，而是"我们这栋房子要住二十年，你的框架只能撑五年"。</p>
+<h2>二、依赖是把责任外包给陌生人</h2>
+<p>现代软件几乎不可能是零依赖的。一个中等规模的后端服务，直接依赖几十个库，加上传递依赖，可能是几百个。这些代码你从来没有读过，但它们在你的进程里运行，拥有你的权限，处理你的数据。</p>
+<p>这就是依赖的本质：<strong>你把一部分系统的正确性、安全性和可维护性，委托给了一个你可能永远不会见到的人。</strong></p>
+<p>正常情况下这是好事，是社会分工。但委托有三个隐含风险，而多数团队在引入依赖时完全没有评估过。</p>
+<p><strong>风险一：维护者的可持续性。</strong> 那个库可能是某个人在业余时间维护的。他会累、会换工作、会失去兴趣。当他离开，库就停止更新，而你已经在生产环境里用了三年。</p>
+<p><strong>风险二：供应链攻击。</strong> 依赖是可以被接管的。攻击者可以通过社工、通过伪造身份、通过在无关的小项目里积累信誉，最终获得某个被广泛使用的库的提交权限。2024 年的 xz 后门事件就是这样发生的，它会在地十二章详细讲。</p>
+<p><strong>风险三：抽象的错配。</strong> 库的作者解决的问题，可能和你的问题只相似了 80%。剩下 20% 的差异，你要用一层层包装去弥补，而包装本身会变成新的屎山。</p>
+<p>评估一个依赖，其实有几个很朴素的指标：最近一次提交是什么时候、issue 有多少没人回、有多少个维护者、有没有安全策略、许可证是否兼容、传递依赖有多少。这六个问题，花十分钟能查完，但绝大多数团队在 <code>install</code> 的时候一个都不问。</p>
+<h2>三、语义化版本的承诺与失效</h2>
+<p>语义化版本（semver）的约定是：主版本号变更表示不兼容的改动，次版本号表示新增功能且向后兼容，修订号表示修 bug。</p>
+<p>这个约定非常优雅，它让"自动升级"在理论上成为可能。但它在实践中失效了，原因是：<strong>semver 是一份承诺，而承诺是由人来兑现的。</strong></p>
+<p>一个维护者在深夜修了一个 bug，顺手改了一个内部行为，他认为是"修 bug"（修订号），但某个下游恰好依赖了那个行为。于是一次"安全"的补丁升级引发了下游的故障。这类事情发生几次之后，团队就会做出一个理性的选择：<strong>锁定版本，不升级。</strong></p>
+<p>锁定版本带来了安全，也带来了冻结。冻结一年之后，你想升级会发现跳了七个主版本，改动量堪比重写，于是继续不升。三年之后，你的依赖里有一堆已知漏洞，而你不敢升，因为升级的风险大于漏洞的风险。</p>
+<p>这就是依赖冻结的死循环，它是现代屎山最常见的一种形态：<strong>代码是你自己写的，但你已经无法控制它的行为了，因为一半的行为定义在别人的库里。</strong></p>
+<h2>四、一个真实的代价：Equifax</h2>
+<p>2017 年 9 月，美国征信巨头 Equifax 披露了一起大规模数据泄露，约 1.47 亿美国消费者的个人信息被获取。这个数字后来在官方口径中有所调整，但量级没有争议。</p>
+<p>事情的起因是一个已知漏洞：Apache Struts 2 的一个远程代码执行漏洞（CVE-2017-5638），在 2017 年 3 月就被公开并发布了补丁。</p>
+<p>问题不在于"他们不知道有漏洞"，而在于补丁没有在所有服务器上生效。据该公司前 CEO 在美国国会听证会上的证词，公司确实有漏洞扫描机制，但其中一台负责扫描的服务器上的安全证书过期了，导致对某个网段的扫描持续失效，而那台运行着存在漏洞的 Struts 版本的服务器，正好在被漏掉的那部分里。</p>
+<p>这个故事值得反复引用，因为它打破了一个常见的想象：<strong>人们以为安全事故源于"无知"，实际上更多源于"知道但做不到"。</strong></p>
+<p>他们知道要打补丁，他们有流程，他们有工具，但他们的工具链里有一个单点故障（扫描器的证书），而这个单点故障没有任何监控。于是"我们每天都在扫描"这句话是真的，而"我们实际上有一块区域从未被扫描"这句话也是真的。</p>
+<p>这就是依赖管理的真实难度：它不是"选一个好的库"，而是"建立一套能持续确认你的库是安全的机制"。前者是五分钟的决定，后者是常年的运营。</p>
+<h2>五、多语言栈的复杂度税</h2>
+<p>关于技术选型，有一个争论长期存在：应该统一技术栈，还是允许团队自由选择最合适的工具？</p>
+<p>统一派的理由是维护成本、招聘、知识共享；自由派的理由是因地制宜、团队自主、创新。</p>
+<p>从屎山的角度看，这场争论有一个被忽视的答案：<strong>复杂度税的大小，主要不取决于你用了几个语言，而取决于你有没有为每个语言配备完整的基础设施。</strong></p>
+<p>一个只用 Java 的公司，如果它的构建、测试、部署、监控、日志、追踪都是围绕 Java 建立的，那它增加一个 Python 服务，成本不是"多学一门语言"，而是"这套 Python 服务能不能接入现有的全部基础设施"。如果不能，它就会变成一个孤岛：没有统一的日志，没有统一的监控，出故障时没人会查，只有写它的人会查——而那个人会走。</p>
+<p>所以真正的判断标准是：<strong>你能不能为这个新技术提供完整的"公民待遇"？</strong> 如果不能，它带来的不是灵活性，是一个未来的责任真空。</p>
+<p>这也是"简历驱动开发"（为了用新技术而用新技术）为什么危险：它引入的往往不是一个工具，而是一个没有配套的孤岛。</p>
+<h2>六、图灵完备的配置</h2>
+<p>有一个趋势值得单独警告：<strong>把业务逻辑往配置、脚本、低代码平台里搬。</strong></p>
+<p>YAML 里加条件，SQL 里写业务规则，Excel 里跑流程，低代码平台的"脚本节点"里塞几百行 JavaScript。这些做法的共同点是：它们让非工程师也能改逻辑，从而提高了业务响应速度；代价是这些逻辑脱离了工程保护。</p>
+<p>一段代码有类型检查、有单元测试、有评审、有静态扫描、有代码搜索。一段配置什么都没有。它没有类型（字符串 "1" 和数字 1 在某些引擎里等价，在某些里不等价），没有测试（你怎么测一段 YAML？），没有评审（配置变更通常不需要 review），没有搜索（散落在五个系统的五个地方）。</p>
+<p>于是配置错误成了现代系统最常见的故障源之一，而排查配置错误比排查代码错误难得多，因为你没有调用栈。</p>
+<p>我的立场不是"禁止配置"，而是要求一条明确的边界：</p>
+<p><strong>凡是会影响钱、影响权限、影响数据一致性的逻辑，必须写在代码里，必须被测试覆盖。</strong> 凡是纯粹的表达形式（文案、阈值、开关、排序），可以放在配置里。</p>
+<p>这条线不完美，但它比"能配就配"要安全得多。</p>
+<h2>七、一个框架会不会死：六个观察点</h2>
+<p>技术选型时最重要的问题不是"它好不好"，而是"五年后它还在不在"。这个问题无法被预测，但可以被观察。以下六个信号，按可信度排序。</p>
+<p><strong>信号一：它背后有没有一个"必须让它活着"的主体。</strong> 一个由公司战略支撑的项目（Java、Go、Kubernetes、React），和一个由个人热情支撑的项目，寿命预期完全不同。这不是说公司项目一定长寿，而是说它有更强的"续命能力"——即使原始团队离开，公司会派人接手。</p>
+<p><strong>信号二：它的维护者是不是在变多。</strong> 一个健康的项目，committer 数量会缓慢增长或保持稳定；一个衰退的项目，committer 会逐年减少，最后只剩一个人。</p>
+<p><strong>信号三：它的破坏性变更节奏。</strong> 频繁的大版本破坏性升级，说明项目还在剧烈演化，适合早期采用者，不适合长期系统；长期没有大版本，可能是稳定，也可能是停滞。判断方法是看 issue 的关闭速度和路线图的更新频率。</p>
+<p><strong>信号四：它的生态是否在扩大。</strong> 插件、周边工具、教程、招聘需求。招聘需求是一个特别诚实的信号——如果市场上招不到会这个技术的人，那么无论它多好，你都不该选它。</p>
+<p><strong>信号五：它解决了什么问题，那个问题会不会消失。</strong> 有些技术的流行是因为某个特定的环境（特定的硬件、特定的部署方式、特定的行业规范），环境一变，它就失去了存在的基础。</p>
+<p><strong>信号六：它的复杂度是否与其价值匹配。</strong> 一个需要你写大量样板代码、安装大量插件、理解大量概念的框架，如果它带来的价值只是"少写几个循环"，那么它的复杂度是不合理的。而复杂度不合理的框架，最终会被更简单的东西替代。</p>
+<p>这六个信号里，我最看重第三个和第六个。因为技术的死亡很少是"突然被宣布"，更多是"逐渐变得不划算"——维护成本上升，收益下降，然后有一天，团队发现升级它比替换它还贵。</p>
+<h2>八、临界点：不敢升级</h2>
+<p>本章的临界点很具体：<strong>当团队不敢升级任何一个依赖的时候。</strong></p>
+<p>这个状态有几个清晰的前兆：lock 文件三年没动过；有人提"我们升级一下 Spring 版本"会被一致否决，理由是"风险太大"；构建脚本里有一堆 <code>--force</code> 和版本覆盖；某个库已经被作者归档，但你们还在用。</p>
+<p>进入这个状态之后，系统会进入"技术冻结"。它还能运行，还能加功能（在现有框架内），但它已经无法获得外部的改进和安全修复。它变成了一座必须被供养、但无法被更新的建筑。</p>
+<p>而冻结的时间越长，解冻的成本越高。这是一个纯粹的指数曲线：跳一个版本是几天，跳三个版本是几周，跳七个版本是"重写"。而绝大多数团队会在"几周"这个阶段犹豫，然后拖到"重写"。</p>
+<p>所以这一章的建议非常具体：<strong>每年至少做一次依赖升级，哪怕什么都不改。</strong> 这个动作的唯一目的不是获得新功能，而是保持"能够升级"这个能力本身。</p>
+<p>保持可升级性，比升级到最新版本重要得多。</p>
+</section>
+<section class="chapter" id="ch10" data-ch="10"><div class="ch-open"><div class="ch-no">第十章</div><h1>重写的神话：Netscape、Vista 与 Chandler</h1><div class="ch-rule"></div></div><blockquote><p>他们决定从头重写。这是商业史上最糟糕的战略错误之一，而它已经发生过很多次了。</p><span class="src">—— 乔尔·斯波尔斯基《你永远不该做的那些事》，2000 年 4 月</span></blockquote>
+<p>当一个团队终于意识到自己在一座屎山上时，脑子里冒出的第一个念头几乎总是同一个：</p>
+<p>"要不我们重写吧。"</p>
+<p>这个念头有巨大的吸引力。它意味着一切从头开始，没有历史包袱，没有奇怪的兼容分支，没有"只有老王知道"的模块。它让人想起刚入职时的理想状态：干净的目录结构，清晰的抽象，完整的测试。它是一场技术上的重生。</p>
+<p>它在绝大多数情况下会失败。而且失败的方式高度一致，一致到可以被预测。</p>
+<p>这一章讲三个著名的重写案例。它们分别代表了三种失败形态：错过窗口、重置到更差的位置、以及永远做不完。</p>
+<h2>一、Netscape：在高速公路上换发动机</h2>
+<p>1990 年代中期，Netscape Navigator 是浏览器的代名词。到 1997 年，它的代码已经经历了数年的高速迭代，版本从 1.0 打到 4.x，功能不断堆叠，结构越来越乱。</p>
+<p>1998 年 1 月，Netscape 宣布了一个决定：下一代浏览器将从头重写，并且开源。这个项目后来成为 Mozilla。</p>
+<p>做出这个决定的理由非常合理：旧代码已经难以维护，而且它是在完全没有考虑跨平台、没有考虑标准化的情况下长出来的。重写可以让代码更干净、更可移植、更开放。</p>
+<p>但接下来发生的事情是：重写所花的时间远远超过了预期。Netscape 6 直到 2000 年 11 月才发布，距离决定重写已经过去了将近三年。在这三年里，微软的 Internet Explorer 通过随 Windows 捆绑、免费提供，把市场份额从落后一路推到了压倒性优势。等到 Netscape 6 面世，它被普遍批评为缓慢、笨重、不稳定——一个花了三年做出来的、却不如对手的产品。</p>
+<p>2000 年 4 月，乔尔·斯波尔斯基写下了那篇著名的文章《你永远不该做的那些事》（Things You Should Never Do, Part I）。他的核心论点不是"重写很累"，而是一个更深刻的观察：</p>
+<p><strong>那些看起来丑陋的代码里，藏着无数个已经被修复的 bug。</strong> 每一处奇怪的判断、每一个看似多余的检查，都对应着某个真实发生过的、被客户投诉过的、被工程师熬夜修好的问题。重写意味着把这些知识全部丢掉，然后在一个新的代码库里，重新踩一遍同样的坑。而这一次，你没有那些客户投诉来告诉你坑在哪里。</p>
+<p>这篇文章被引用了几万次，也经常被简化为一句口号："永远不要重写。"</p>
+<p>但这个简化是不准确的，而且它掩盖了更重要的东西。</p>
+<p><strong>第一，Netscape 的衰落不能全归因于重写。</strong> IE 的胜利很大程度上来自操作系统捆绑这个分发优势，这不是代码质量能对抗的。很多商业史研究者指出，Netscape 在 1998 年时已经处于结构性劣势。</p>
+<p><strong>第二，Netscape 的旧代码确实已经到了无法维护的程度。</strong> 这不是借口，这是当时工程师的共识。如果继续维护，Netscape 可能死得更快。</p>
+<p><strong>第三，重写并非完全没有产出。</strong> Gecko 渲染引擎后来成为 Firefox 的基础，Firefox 在 2004 年重新夺回了一部分市场。从十年的尺度看，那次重写创造了一个长期资产。</p>
+<p>所以 Netscape 案例的正确读法不是"重写必败"，而是：<strong>重写在一个你正在被对手追赶的时间窗口里进行，等于在高速公路上换发动机。</strong> 技术上的正确选择，在错误的时机执行，会变成战略上的自杀。</p>
+<p>这个案例给出的第一个教训是：<strong>重写的成本不只是"写新代码"，还包括"在这段时间里，你在竞争中的失速"。</strong> 而后者几乎从来不被写进立项报告。</p>
+<h2>二、Longhorn 与 Vista：当重置是唯一的选择</h2>
+<p>第二个案例来自微软。</p>
+<p>2001 年 Windows XP 发布之后，微软启动了一个雄心勃勃的下一代系统项目，代号 Longhorn。它的目标非常大：全新的文件系统 WinFS（把数据库能力嵌入文件系统）、全新的呈现层 Avalon、全新的通信层 Indigo，以及一个基于 .NET 的、彻底重构的系统架构。</p>
+<p>这个项目的规模远超当时的技术能力。几年之后，Longhorn 陷入了一种经典的状态：功能不断加入，进度不断推后，代码越来越难以构建，团队之间互相等待。到 2003 至 2004 年，项目已经无法给出可信的交付日期。</p>
+<p>2004 年，微软做出了一个痛苦的决定：重置。放弃 Longhorn 的既有代码基础，回到 Windows Server 2003 的代码库上重新构建，砍掉 WinFS，把 Avalon 和 Indigo 降级为可以在旧系统上运行的组件（它们后来成为 WPF 和 WCF）。这个重置后的项目最终在 2007 年 1 月以 Windows Vista 的名字发布。</p>
+<p>Vista 的口碑并不好：它对硬件要求高、兼容性问题多、用户体验争议大。但从工程史的角度看，这次重置是<strong>必要的</strong>。前微软高管史蒂文·西诺夫斯基（Steven Sinofsky）后来在回忆录式的系列文章里详细描述过那段历史：Longhorn 的问题不是某个模块写得差，而是整个系统的构建、测试、集成流程已经崩溃，团队无法在一个可预测的时间范围内产出可用的版本。</p>
+<p>这个案例之所以重要，是因为它打破了"重写总是错误"的简单结论。<strong>有时候重置是唯一的选择，但那意味着更早的时候已经犯了一个更严重的错误。</strong></p>
+<p>真正的教训不在于"该不该重置"，而在于：<strong>一个系统是怎么走到"只能重置"这一步的？</strong> 答案是：长期的功能堆叠 + 缺乏集成纪律 + 组织规模扩大后的协调失效。当每个团队都在自己的分支上开发、几个月才合并一次、合并时冲突无法解决，系统就已经失去了"可集成性"。而失去了可集成性的系统，在工程上等于已经死了。</p>
+<p>Vista 案例给出的教训是：<strong>重写的真正替代方案不是"永远不重写"，而是"持续保持可集成、可构建、可测试"。</strong> 这三件事做到了，重写就永远不是必需的；这三件事做不到，重写只是把死亡延后三年。</p>
+<h2>三、Chandler：一个永远做不完的项目</h2>
+<p>第三个案例规模小得多，但它的记录最完整，因此最有教育意义。</p>
+<p>2001 年，莲花公司的创始人米奇·卡普尔（Mitch Kapor）发起了一个开源项目，叫 Chandler，目标是做一款"个人信息管理器"，把邮件、日历、待办、笔记整合在一起，并且支持点对点的协作——在那个云计算还没有普及的年代，这是一个极具前瞻性的构想。</p>
+<p>项目在 2002 年正式启动，聚集了一批非常优秀的工程师（包括后来在学术界和工业界都很有影响力的人）。它得到了基金会的资助，有充足的时间，没有商业压力，没有投资人催促，团队可以按照"正确的方式"开发。</p>
+<p>它最终没有做出来。</p>
+<p>2007 年，记者斯科特·罗森伯格（Scott Rosenberg）出版了《梦断代码》（Dreaming in Code）一书，详细记录了这五年的过程。书里有一些非常残酷的细节：项目在三年后才发布第一个可用版本（0.1），而且这个版本的功能远少于最初的设想；架构被反复重新设计；"再给我们六个月"这句话说了不止一次。</p>
+<p>罗森伯格的分析指向几个原因：<strong>目标的模糊性</strong>（"个人信息管理"到底要解决什么问题，团队内部一直没有共识）、<strong>架构的过度设计</strong>（为了让系统足够灵活，设计了一个极其复杂的对象模型和仓储层）、以及<strong>没有外部约束</strong>（没有截止日期，没有付费用户，于是永远可以"再想想"）。</p>
+<p>Chandler 是重写神话的第三种形态：<strong>不是被对手打败，不是被技术债务压垮，而是被无限的自由拖死。</strong></p>
+<p>这个案例的教训与前两个不同。它说明：<strong>重写的失败不一定需要外部原因。</strong> 一个没有明确边界、没有真实用户反馈、没有交付压力的重写项目，会自然地膨胀，因为"做得更好"是一个没有终点的目标。</p>
+<h2>四、重写为什么会失败：六个机制</h2>
+<p>把三个案例放在一起，可以看到六个反复出现的机制。它们不是独立的原因，是一个系统的六个面。</p>
+<p><strong>第一，双轨期的资源摊薄。</strong> 重写期间，旧系统还在跑，还要修 bug、还要加紧急需求、还要应付监管变更。这些工作会优先占用最有经验的人，因为只有他们懂旧系统。于是新系统由一群不熟悉业务的人写，旧系统由一群没时间的人维护，两边都做不好。</p>
+<p><strong>第二，移动的靶子。</strong> 重写期间，业务需求继续变化。新系统要同时满足"旧系统的全部行为"和"这一年新增的需求"，而旧系统的行为还在变。你追的不是一个静止的目标，是两个。</p>
+<p><strong>第三，隐性知识的丢失。</strong> 旧代码里那些"看起来多余"的判断，绝大多数是有原因的。重写时，如果没有人为每一条这样的逻辑找到原因，它们就会被当作垃圾删掉，然后在半年后以事故的形式回来。</p>
+<p><strong>第四，90% 综合征。</strong> 重写项目通常在 80% 到 90% 的进度上停留很久。因为前 80% 是"把已知的功能实现一遍"，后 20% 是"处理所有那些让旧系统变得丑陋的例外"。而后者才是真正的工作量，也是最初让人想重写的那部分。</p>
+<p><strong>第五，人才的政治。</strong> 重写是一个有魅力的项目，它吸引最优秀的工程师，因为它干净、有挑战、能体现水平。而被留下来维护旧系统的人，会感到被抛弃。这种情绪不是小事，它会直接影响旧系统的稳定性——而旧系统的稳定性，恰恰是新系统能从容开发的前提。</p>
+<p><strong>第六，切换的成本。</strong> 新系统上线时，数据要迁移、用户要适应、周边系统要改接口、运维要重新学习。这些成本加起来，往往超过开发成本，而它们在立项时几乎总是被低估。</p>
+<p>这六个机制有一个共同的根源：<strong>重写试图同时维护两个世界，而组织的能力只够维护一个。</strong></p>
+<h2>五、什么时候重写是对的</h2>
+<p>说了这么多失败，必须给出反面的边界，否则这本书就变成了"永远不要做任何事"的劝退指南。</p>
+<p>以下四种情况，重写或大规模替换是合理的，甚至是必要的：</p>
+<p><strong>第一，技术栈已经无法获得支持。</strong> 语言没有维护者、运行时不再有安全更新、依赖的库全部停止维护。这种情况下，"继续维护"不是一个选项，因为它意味着你在运行一个不会被修复的系统。COBOL 系统面临的正是这个问题：不是代码不能改，是能改的人越来越少。</p>
+<p><strong>第二，安全模型从根上不成立。</strong> 比如一个系统在设计时假定"内网是可信的"，而现在它必须暴露在公网上；或者它的权限模型是"全有或全无"，而业务需要细粒度授权。这类问题是结构性的，打补丁只会制造更多漏洞。</p>
+<p><strong>第三，业务模型已经彻底变了。</strong> 不是"加一个功能"，而是"这家公司现在做的是另一件事"。这种情况下，旧系统的领域模型是错的，而错误的领域模型无法通过重构修正——因为重构的前提是"目标形状是对的"。</p>
+<p><strong>第四，系统足够小。</strong> 一个三万行的服务，重写的成本可能是六周，而把它重构到同等质量可能需要六个月。这种情况下，重写是经济的选择。这条经常被忽略：<strong>重写的合理性随规模急剧下降</strong>。小系统重写是对的，大系统重写几乎总是错的，而人们往往在系统变大的时候才想重写。</p>
+<p>除了这四条，还有一个更重要的判断：<strong>如果你的系统还能支撑业务，那么你几乎总有一个比重写更好的选项。</strong> 那个选项叫"绞杀"（strangler fig），下一节讲。</p>
+<h2>六、绞杀：唯一被反复验证的路径</h2>
+<p>马丁·福勒在 2004 年提出了"绞杀者无花果"模式，灵感来自一种植物：它在宿主树的枝干上发芽，慢慢长出根系，最终把宿主包裹、取代，而宿主在这个过程中一直活着。</p>
+<p>对应到软件：不要一次性替换整个系统，而是<strong>在旧系统外面建一层门面，把流量逐步引到新实现上，一块一块地替换，直到旧系统没有任何流量，然后关掉它。</strong></p>
+<p>这个模式的关键特征有三个：</p>
+<p><strong>第一，永远有一个可用的系统。</strong> 任何时刻，系统都是完整的，只是某些部分是新实现，某些是旧实现。</p>
+<p><strong>第二，替换的粒度可以很小。</strong> 一个接口、一个页面、一张表，都可以是替换单元。粒度小意味着风险小、可回滚、可暂停。</p>
+<p><strong>第三，旧系统在被替换的过程中仍然被维护。</strong> 因为它还在承载流量，它必须保持健康。这避免了"重写期间旧系统腐烂"的问题。</p>
+<p>著名的成功案例是 Firefox 在 2017 年的"量子"（Quantum）项目。它没有重写整个浏览器，而是把渲染引擎中最影响性能的部分——样式计算、布局、图形合成——逐步替换成用 Rust 写的新组件。整个过程跨越多个版本，每次替换都带来可测量的性能提升，用户始终有一个可用的浏览器。Firefox 57 发布时，性能有了代际提升，而这次"重写"从来没有一个"全部完成"的时刻。</p>
+<p>这个路径的代价是：<strong>它慢，而且它需要长期的纪律。</strong> 它要求团队在两年、三年里持续做"看起来没有进展"的工作：建门面、迁移流量、对比新旧行为、处理差异。它没有"上线日"这种激动人心的里程碑，只有一条缓慢上升的曲线。</p>
+<p>而人的心理是需要里程碑的。这就是为什么绞杀策略虽然在技术上明显更优，却总是输给"我们重写吧"——因为后者有一个所有人都能理解的开始，和一个所有人都能想象的终点。</p>
+<h2>七、一个更根本的问题</h2>
+<p>写到这里，需要指出一个被"重写之争"掩盖的问题。</p>
+<p><strong>当一个团队想重写的时候，他们真正想摆脱的往往不是代码，而是组织的惯性。</strong></p>
+<p>那些让他们痛苦的东西——没人敢改的核心模块、说不清的需求、永远在变的优先级、出事时的互相推诿——这些东西不会因为换了代码库而消失。它们会原封不动地搬到新系统里，因为它们是组织属性，不是代码属性。</p>
+<p>这就是为什么很多重写项目上线后，新系统在三年内又变成了屎山，而且形状和旧的惊人相似：同样的巨型服务、同样的共享表、同样的"这块不能动"。</p>
+<p>所以，在决定重写之前，有一个问题必须被诚实地回答：<strong>我们是在换代码，还是在换一种工作方式？</strong></p>
+<p>如果只是换代码，那么重写最多能买到三年的喘息，然后一切重来。 如果是要换工作方式，那么其实不必重写——你可以从今天开始，在你现有的系统上，一块一块地按新的方式做。</p>
+<p>后者慢，但它不会失败。前者快，但它几乎总是失败。</p>
+<p>第十九章会把这条判断做成一个可以打分的决策清单。现在，让我们先去事故现场。</p>
+</section>
+<section class="chapter" id="ch11" data-ch="11"><div class="ch-open"><div class="ch-no">第十一章</div><h1>崩溃现场：一行代码如何杀死一家公司</h1><div class="ch-rule"></div></div><blockquote><p>系统不是在某一天突然坏掉的。它是在很多天里，被很多人各自做对了一点点，然后一起坏掉的。</p><span class="src">—— 本书作者对多起事故复盘的综合印象</span></blockquote>
+<p>前面十章讲的是慢性的、逐渐累积的腐化。这一章讲急性的。</p>
+<p>事故和腐化的关系，像心梗和动脉硬化：心梗是一次事件，但它发生的条件是被很多年的生活方式准备好的。本章选取六起有公开记录的严重事故，每一起来自不同的领域——金融交易、航天、医疗设备、汽车、银行、航空——它们的共同点是：<strong>事后调查都指向"遗留系统"和"组织过程"，而不是"某个人写错了一行代码"。</strong></p>
+<h2>一、Knight Capital：被遗忘的代码在四十五分钟里花掉四亿四千万</h2>
+<p>2012 年 8 月 1 日，美国做市商骑士资本（Knight Capital）上线了一段新的交易代码。这段代码的作用是让交易系统适配纽约证券交易所新推出的一项零售流动性计划。</p>
+<p>部署是在八台服务器上进行的。技术人员把新代码依次部署到各台机器上，但其中一台没有被更新——它仍然跑着旧版本的代码。</p>
+<p>问题出在旧版本里。在那段旧代码中，有一个叫 Power Peg 的功能，是公司多年前用过的一个旧交易算法，早已废弃。它的代码没有被删除，只是被一个新的功能开关"关掉"了。而这次上线的代码，恰好复用了同一个开关变量名，赋予它新的含义。</p>
+<p>于是，在那台没更新的服务器上，当运维按照上线流程打开这个开关时，它打开的不是新功能，而是那个被废弃多年的 Power Peg 算法。这个算法开始以极高的频率向市场发送订单，而且由于它被设计用于一个早就不存在的场景，它没有任何"停止"的条件。</p>
+<p>四十五分钟后，骑士资本损失了约 4.4 亿美元，公司当年几乎破产，最终被收购。美国证券交易委员会在 2013 年的处罚文件中详细记录了这起事件的经过。</p>
+<p>这起事故里，最值得注意的不是"某台机器没更新"这个操作失误——任何部署流程都有可能出现人为疏漏。真正致命的是三件事同时成立：</p>
+<p><strong>第一，废弃代码没有被删除。</strong> Power Peg 早已不用，但它还在代码库里，还能被一个开关激活。<strong>死代码不是无害的，它是一个带引信的地雷，只是引信的长度未知。</strong></p>
+<p><strong>第二，开关被复用。</strong> 一个本来控制 A 的开关，被新代码用来控制 B。这种"变量复用"在代码里极其常见，因为"反正这个开关已经不用了"。它把一个已经死亡的路径和新功能绑在了一起。</p>
+<p><strong>第三，部署没有一致性校验。</strong> 没有任何机制在部署完成后验证"八台机器上的代码版本是否一致"。这个校验其实很容易做——比对文件哈希就行——但它不在流程里，因为它"从来没出过问题"。</p>
+<p>这起事故是整本书里最纯粹的一个"屎山杀人"案例：没有算法错误，没有需求误解，只有一堆被留下来的、看起来无害的旧东西，在一个特定的时刻，被一个正确的操作激活了。</p>
+<h2>二、Ariane 5：在一个新世界里运行旧的正确答案</h2>
+<p>1996 年 6 月 4 日，欧洲空间局的阿丽亚娜 5 号火箭首飞。发射后约 37 秒，火箭在空气中解体，四颗 Cluster 科学卫星全部损失，直接经济损失以亿美元计，其中载荷价值约 3.7 亿美元。</p>
+<p>事故调查委员会的报告给出了一份极其清晰的技术解释。</p>
+<p>火箭的惯性参考系统里，有一段软件是从阿丽亚娜 4 号继承来的。这段软件负责把火箭的水平偏差（一个浮点数）转换成一个 16 位的有符号整数。在阿丽亚娜 4 号的飞行轨迹上，这个值不会超出 16 位整数的范围，所以这段代码是安全的。</p>
+<p>但阿丽亚娜 5 号的加速更快、轨迹不同，水平偏差的值在飞行的早期就超出了 16 位整数的表示范围，触发了溢出异常。异常处理程序按照设计执行了它该做的事：关闭这个计算单元。而备份单元因为运行同样的软件、面对同样的数据，也在几十毫秒后以同样的方式关闭。</p>
+<p>两个惯性参考单元都停止工作，控制系统失去了姿态数据，火箭开始解体，自毁系统启动。</p>
+<p>调查报告里有一句话后来被反复引用：这段软件在阿丽亚娜 4 号上是完全正确的。问题在于，<strong>它在阿丽亚娜 5 号上做的那件事，已经不再需要了。</strong></p>
+<p>这段计算只在发射前的对准阶段有意义，起飞后并不需要继续运行。但在阿丽亚娜 5 号上，它没有被及时停止——因为"停止"这个动作是为阿丽亚娜 4 号的时序设计的，而新火箭的时序变了。</p>
+<p>这起事故的教训有两个层次：</p>
+<p><strong>表层：代码复用时，必须重新验证它依赖的假设。</strong> 那段代码的正确性建立在"水平偏差不会超过 16 位整数范围"这个假设上，而这个假设在新环境下失效了。而在实际工程中，这类假设通常不写在注释里，因为它太显然了。</p>
+<p><strong>深层：不执行的代码，也应该被明确地终止。</strong> 一个在后台继续运行、但结果不再被使用的计算，不仅浪费资源，还会在你最不需要它的时候制造异常。安全关键系统里有一条纪律：<strong>每一个还在运行的进程，都必须有人为它的输出负责。</strong> 没有人负责的运行，就是风险。</p>
+<h2>三、Therac-25：当硬件保险丝被换成一行代码</h2>
+<p>1985 年到 1987 年，一台用于放射治疗的医疗设备 Therac-25 在美国和加拿大发生了六起严重事故，有多名患者受到过量辐射，至少三人死亡。</p>
+<p>南希·莱维森（Nancy Leveson）和克拉克·特纳（Clark Turner）在 1993 年发表于《IEEE Computer》的调查报告，是软件工程史上最重要的文献之一。</p>
+<p>这台设备的上一代产品 Therac-20 有硬件联锁装置：当操作员选择了某种模式，硬件会物理性地阻止错误的配置。Therac-25 的设计者认为软件可以承担这个职责，于是去掉了大部分硬件联锁，把安全性交给了代码。</p>
+<p>而代码里有一个竞态条件。当操作员以较快的手速输入并修改参数时，软件的状态机可能进入一个不一致的状态：界面显示的是安全的低能量模式，而机器实际配置成了高能量模式。由于硬件联锁已被移除，没有任何东西阻止这次错误照射。</p>
+<p>更让人不安的是事故之后发生的事。最初几次事故后，厂商把原因归为"操作员失误"或者"设备偶尔的故障"，没有深入排查软件。有几家医院在使用同一型号设备，彼此不知道对方出了事故。信息的隔离让同一个缺陷又运行了两年。</p>
+<p>这个案例给出的教训，比"要写正确的并发代码"要深得多：</p>
+<p><strong>第一，安全不能只存在于一个层面。</strong> 用软件替代硬件联锁是可以的，但前提是软件要达到与硬件同等的可信度（形式化验证、独立性、故障树分析）。而 Therac-25 的软件是按普通商业软件的标准开发的。</p>
+<p><strong>第二，测试不能由作者独自完成。</strong> 这台设备的测试由开发它的团队执行，而团队对自己的代码有盲区。事故调查发现，那些触发竞态的操作序列，从来没有被测试过——因为测试者习惯用"正常"的操作节奏。</p>
+<p><strong>第三，事故信息的隔离会延长缺陷的寿命。</strong> 这在今天的软件行业里依然普遍：一家公司出了事故，复盘文档锁在内网，其他公司不知道，于是同样的错误被重复犯。这也是我写这本书的原因之一。</p>
+<h2>四、丰田：无法被证明正确的系统</h2>
+<p>2009 年到 2011 年，丰田汽车因"意外加速"问题在全球召回了数百万辆汽车。这个问题在美国引发了大量诉讼，其中一起案件（Bookout v. Toyota）在 2013 年进入了庭审。</p>
+<p>案件中的关键证据，是软件安全专家迈克尔·巴尔（Michael Barr）提交的专家报告。他对丰田的发动机控制软件做了分析，其结论在庭审中被广泛引用。报告描述的软件有几个特征：</p>
+<ul><li>代码规模庞大，结构复杂，函数之间耦合严重，被形容为"意大利面条式"；</li><li>使用了大量的全局变量，数量以万计；</li><li>缺少单元测试和设计文档；</li><li>存在栈溢出、内存损坏等风险，且没有有效的防护机制；</li><li>任务调度和共享数据的访问缺少足够的保护。</li></ul>
+<p>需要说明的是，这份报告的结论在业界有争议，丰田方面并不认可"软件缺陷是意外加速的唯一原因"这一结论，美国国家公路交通安全管理局（NHTSA）的多次调查也在不同阶段给出过不同侧重。这本书不打算为这场技术争议下判决。</p>
+<p>它值得引用的地方在于另一个层面：<strong>一个系统可以复杂到没有人能证明它是正确的。</strong></p>
+<p>这不是"有 bug"，而是"我们不知道有没有 bug，并且我们没有能力知道"。当系统的状态空间大到无法穷举、代码结构复杂到无法推演、测试只覆盖了正常运行条件时，任何关于"它是安全的"的结论都只是一种信念，而不是一个证明。</p>
+<p>而当一个这样的系统控制的是两吨重的、以每小时一百公里移动的金属物体时，"信念"这个词就显得非常轻。</p>
+<h2>五、TSB：一次大爆炸式的迁移</h2>
+<p>2018 年 4 月，英国 TSB 银行把五百多万客户的账户从一个系统迁移到另一个系统。迁移在周末进行，周一开盘时，问题出现了：客户无法登录、无法转账、余额显示错误、有的人能看到别人的账户信息。</p>
+<p>故障持续了数周，部分问题拖了几个月。银行行长引咎辞职，直接成本以亿英镑计，还要面对监管调查和客户赔偿。</p>
+<p>由律师事务所 Slaughter and May 主导的独立调查报告在 2019 年发布，指出的问题包括：迁移计划的测试不充分，尤其是端到端测试和对异常场景的覆盖；项目治理存在缺陷，风险没有被有效地升级到董事会层面；以及在母公司系统与承接方之间的责任划分不清。</p>
+<p>这个案例在第七章和第八章被提到过两次，因为它是"组织失效"与"技术失效"完全纠缠在一起的那种案例。</p>
+<p>从迁移的角度看，它给出了一个关于"大爆炸式切换"的典型样本。所谓大爆炸，是指在某一个时间点，把所有用户、所有数据、所有功能，一次性从旧系统切到新系统。它的对立面是渐进式迁移：一部分用户先切，或者一部分功能先切。</p>
+<p>大爆炸的吸引力在于它"干净"：切完了就结束了，不用维护双系统，不用做数据双向同步。它的风险在于：<strong>所有的问题都在同一个时刻爆发，而且你没有对照组。</strong></p>
+<p>当一百万用户同时遇到问题时，你的排查能力是零，因为你无法区分"这个失败是迁移引入的"还是"这个失败一直都在"。而渐进式迁移的最大价值，恰恰是提供对照组：新系统上 1% 的用户出问题，旧系统上 99% 的用户正常，你可以对比。</p>
+<h2>六、西南航空：在极限状态下暴露的调度系统</h2>
+<p>2022 年 12 月，一场冬季风暴席卷美国。绝大多数航空公司在几天内恢复了运行，西南航空（Southwest Airlines）用了超过一周，取消了约一万六千个航班。</p>
+<p>公开的复盘和监管文件指向的核心问题之一，是机组排班系统。当大量航班取消时，机组人员的位置、工时、休息合规状态需要被重新计算和分配，这个组合问题的规模在风暴期间爆炸式增长。西南的排班工具无法处理这种规模，而人工介入的手段又极其有限——因为系统与流程已经高度绑定，一旦系统给不出结果，人也不知道该从哪里接手。</p>
+<p>美国交通部在 2023 年对西南航空开出了 1.4 亿美元的民事罚款，这是该部门历史上金额最高的一笔。</p>
+<p>这个案例的技术含义在于：<strong>遗留系统的容量瓶颈，往往不在"平均负载"，而在"极端负载"。</strong></p>
+<p>日常运行时，这套系统处理几千个航班的调度毫无压力，所以没有人觉得它有问题。它的设计假设是"绝大多数航班按计划执行，只有少数需要调整"。而当一场风暴让 70% 的航班需要调整时，系统的输入规模不是增加了 70%，而是进入了组合爆炸——因为每一个航班的调整都会影响其他航班的机组可用性。</p>
+<p>这类问题在所有行业都存在：平时的容量规划按平均值做，而事故永远发生在尾部。对屎山来说，这尤其致命，因为它的架构通常无法通过"加机器"来扩容——瓶颈往往是一个单体的、有状态的、无法水平扩展的核心组件。</p>
+<h2>七、六起事故的共同结构</h2>
+<p>把这六个案例放在一起，会看到五个反复出现的特征。</p>
+<p><strong>第一，没有人在"写错代码"。</strong> 每一行代码在写下的时候都是正确的。Power Peg 在它被使用的年代是正确的，阿丽亚娜 4 号的软件在阿丽亚娜 4 号上是正确的，Therac-25 的状态机在正常操作序列下是正确的。事故发生在"正确的东西被放到了错误的环境里"。</p>
+<p><strong>第二，失效点几乎总在假设上。</strong> 假设这个值不会溢出，假设操作员不会那么快，假设八台机器版本一致，假设系统只需要处理少数异常，假设测试覆盖了真实场景。这些假设没有一个被写下来，所以也没有一个被验证。</p>
+<p><strong>第三，验证能力落后于系统复杂度。</strong> 六个案例里，有五个的根因在事后都清晰得可笑，而事前没人发现。这不是智力问题，是工具问题：<strong>当系统的复杂度超过团队的验证能力时，事故只是时间问题，而不是概率问题。</strong></p>
+<p><strong>第四，组织因素决定了事故的规模。</strong> 同样的技术缺陷，如果有一个能快速叫停的机制，损失会小得多。骑士资本的四十五分钟里，没有人能按下停止键；TSB 的问题在周末就出现了，但升级到决策层花了太久；Therac-25 的事故被归因为操作失误，导致同一个缺陷又运行了两年。<strong>技术缺陷决定事故是否发生，组织能力决定事故有多大。</strong></p>
+<p><strong>第五，时间是放大器。</strong> 这些系统都不是新的。它们运行了五年、十年、二十年，每一年都在积累"看起来无害"的东西：废弃的代码、复用的开关、失效的假设、没人记得的补丁。事故是这些积累的一次性兑现。</p>
+<p>所以，事故不是屎山的反面，事故是屎山的到期日。</p>
+<p>下一章换一个视角：不在公司内部，而在整个行业的地基上。因为有些屎山不属于任何一家公司，它们属于所有人。</p>
+</section>
+<section class="chapter" id="ch12" data-ch="12"><div class="ch-open"><div class="ch-no">第十二章</div><h1>开源的地基：Heartbleed、Log4Shell 与 xz</h1><div class="ch-rule"></div></div><blockquote><p>支撑全球加密通信的一个核心库，当时由两三位维护者在业余时间打理，年度捐款大约是几千美元。</p><span class="src">—— 2014 年 Heartbleed 事件后媒体的普遍报道</span></blockquote>
+<p>前面十一章讲的屎山，都有主人。有公司、有团队、有预算、有人可以被问责。</p>
+<p>这一章讲没有主人的屎山。</p>
+<p>现代软件的绝大部分代码不是你写的。一个典型的后端服务，自研代码可能只占 5% 到 20%，剩下的是框架、库、运行时、操作系统。这些东西绝大多数来自开源，而开源项目的维护结构，和我们习惯的组织结构完全不同：它没有 KPI，没有排期，没有值班表，很多时候没有工资。</p>
+<p>这不是一个道德问题，是一个结构问题。而结构问题会在某些时刻，以一种极其昂贵的方式暴露出来。</p>
+<h2>一、Heartbleed：一个缺失的边界检查</h2>
+<p>2014 年 4 月，安全研究人员公开了一个影响 OpenSSL 库的严重漏洞，编号 CVE-2014-0160，被命名为 Heartbleed。</p>
+<p>OpenSSL 是当时互联网上使用最广泛的加密库之一，大量网站用它来实现 HTTPS。这个漏洞出在 TLS 的"心跳"（heartbeat）扩展里：客户端发一个消息，说"我发了 N 字节的数据"，服务器需要回显这 N 字节。而代码在读取时，没有检查这个 N 是否真的等于实际收到的数据长度。</p>
+<p>于是攻击者可以声称"我发了 64KB"，而实际只发 1 字节，服务器就会从内存里读 64KB 返回给他。这 64KB 里可能有别人的密码、会话密钥、私钥片段。</p>
+<p>这个漏洞由独立研究人员和谷歌的安全团队几乎同时发现。它之所以影响巨大，是因为<strong>它不需要任何认证，攻击不留痕迹，而且可以被反复利用</strong>。修复方式很简单——加一个边界检查，两行代码。</p>
+<p>但真正引发行业反思的，不是漏洞本身，而是事后的一个发现：OpenSSL 这个支撑了半个互联网的库，当时的核心维护者只有少数几个人，他们的工作大多是业余时间完成的，项目的年度捐款额只有几千美元量级。</p>
+<p>这个对比太刺眼了：<strong>全世界最有价值的加密基础设施之一，由几个人用业余时间维护，靠几千美元的捐款运转。</strong></p>
+<p>后续的影响是深远的。Linux 基金会发起了"核心基础设施计划"（Core Infrastructure Initiative），为关键开源项目提供资金；更多的公司开始设立开源办公室，向上游项目派驻工程师。这些变化是真实的进步。</p>
+<p>但它没有解决根本问题，因为根本问题是结构性的。</p>
+<h2>二、Log4Shell：一个日志功能的远程执行</h2>
+<p>2021 年 12 月 9 日，一个影响 Apache Log4j 2 的漏洞被公开，编号 CVE-2021-44228，后来被称为 Log4Shell。</p>
+<p>Log4j 2 是 Java 世界里最常用的日志框架之一，几乎所有的 Java 应用都直接或间接地依赖它。这个漏洞的成因是：它在记录日志时，会解析日志内容里的 <code>${jndi:...}</code> 这样的表达式，并从远程加载类。也就是说，如果有一段用户输入被写进了日志（比如用户的昵称、User-Agent、搜索关键词），攻击者就可以构造一个特殊的字符串，让服务器去加载并执行他指定的代码。</p>
+<p>这意味着：<strong>任何记录用户输入的地方，都是远程代码执行的入口。</strong> 而这个入口不需要任何认证。</p>
+<p>接下来的几周是 Java 世界的一场大地震。安全团队在全世界范围内排查"我们的哪些系统用了 Log4j"，而答案往往是"不知道，因为它是传递依赖"——你没有直接引用它，但你用的框架引用了它。</p>
+<p>Log4Shell 暴露的是依赖的<strong>不可见性</strong>：你可以列出你直接依赖的东西，但你很难列出你的依赖所依赖的东西，以及那些东西所依赖的东西。而漏洞就藏在第五层。</p>
+<h2>三、xz：一个持续两年的社会工程</h2>
+<p>2024 年 3 月，微软的工程师安德烈斯·弗罗因德（Andres Freund）在排查自己机器上 sshd 的性能问题时，发现了一个异常：ssh 登录时的 CPU 占用比正常情况高，而且高得可疑。</p>
+<p>他继续追查，最终发现 xz-utils——一个几乎所有 Linux 发行版都用的压缩工具——的发布包里，藏着一个后门。这个后门被精心设计成在构建时注入到 liblzma 中，最终会劫持 sshd 的认证流程，允许攻击者用特定的密钥登录。</p>
+<p>如果这个后门进入主流发行版的稳定版本，它将成为软件史上最严重的安全事件之一。它被发现的时机近乎侥幸：后门当时只进入了部分发行版的预发布版本，还没有大规模落地。</p>
+<p>后续的调查揭示了一个更令人不安的事实：这不是一次技术攻击，而是一次<strong>长达两年的社会工程</strong>。</p>
+<p>一个使用化名 Jia Tan（账号 JiaT75）的人，从 2021 年底开始向 xz 项目提交看似无害的补丁，逐渐获得信任，成为共同维护者。与此同时，在邮件列表和 issue 里，出现了多个"热心用户"账号，持续施压原维护者 Lasse Collin，抱怨项目更新太慢、维护者不负责任，同时吹捧 Jia Tan 的贡献。这些账号后来被怀疑是同一组人控制的。</p>
+<p>而原维护者当时的处境，据他后来公开的说明，是长期的疲惫：这个项目是他业余维护的，用户数量巨大，反馈里充满抱怨，他多次表达过倦怠。</p>
+<p><strong>攻击者利用的不是代码漏洞，是维护者的倦怠。</strong></p>
+<p>这个案例之所以被反复讨论，是因为它揭示了一个此前被低估的风险：<strong>开源项目的"治理结构"本身就是一个攻击面。</strong> 当一个项目由一两个疲惫的志愿者维护，而它对全世界都重要时，接管它就只是时间和耐心的问题。</p>
+<h2>四、left-pad：十一行代码引发的全球故障</h2>
+<p>2016 年 3 月，一个叫 Azer Koçulu 的开发者从 npm（JavaScript 的包管理仓库）上撤下了他自己发布的 273 个包。其中有一个叫 left-pad 的包，功能是在字符串左边补字符，一共十一行代码。</p>
+<p>结果：全球范围内大量 JavaScript 项目的构建失败了。因为它们的依赖链深处，有人用了 left-pad。</p>
+<p>起因是一场命名纠纷：他发布了一个叫 kik 的包，而一家同名公司要求他改名，npm 站在了公司一边。他一怒之下撤下了自己所有的包。</p>
+<p>npm 随后恢复了 left-pad（因为它被太多项目依赖），并修改了撤包政策。事件本身很快平息，但它成为了一个文化符号：<strong>现代软件的地基，是由无数这样微小的、无主的、随时可能消失的碎片拼成的。</strong></p>
+<p>十一行代码，一个情绪化的决定，全球构建失败。这个链条的荒谬性，正好说明了"依赖"这件事的本质：你以为你在组合模块，实际上你在依赖一个陌生人的耐心。</p>
+<h2>五、公地悲剧的技术版本</h2>
+<p>把上面四个案例放在一起，会看到一个统一的模型：<strong>开源基础设施是一个公地，它的维护成本是私人的，收益是公共的。</strong></p>
+<p>一个库被一万家公司使用，每家公司每年节省了几百小时的开发时间。但维护这个库的只有一个人，他收到的是：issue 里的抱怨、不礼貌的需求、要求"尽快修复"的催促、以及偶尔的捐款（如果他有收款渠道的话）。</p>
+<p>经济学上，这叫"搭便车"（free riding）。它本身不是罪，开源的许可证就是允许搭便车的。但它有一个后果：<strong>投入维护的动力，和依赖它的规模，是不成比例的。</strong></p>
+<p>规模越大，维护者的负担越重，而他能获得的回报（无论是金钱还是声望）增长得远慢于负担。于是最关键的库往往由最疲惫的人维护，而他们一旦退出，项目就进入无人维护状态——但不会立刻消失，因为它还在被几百万个项目引用。</p>
+<p>这就是"僵尸依赖"：代码还活着，维护者已经走了。</p>
+<h2>六、维护者面对的新压力</h2>
+<p>2020 年代之后，这个结构又多了一层压力：<strong>AI 生成的垃圾报告。</strong></p>
+<p>现在任何人（或者任何脚本）都可以在几分钟内生成看起来像模像样的漏洞报告、issue、补丁，然后批量提交给开源项目。维护者需要花时间去验证每一条，而验证的成本由维护者承担，提交的成本接近于零。</p>
+<p>curl 的维护者丹尼尔·斯滕伯格（Daniel Stenberg）在 2025 年初公开说明，由于大量由 AI 生成的低质量、甚至是完全虚构的漏洞报告涌入，他决定终止项目的漏洞赏金计划。这件事在开源社区引发了广泛讨论，因为它标志着一个转折：<strong>验证成本的不对称，正在成为开源维护者的主要负担。</strong></p>
+<p>这不是一个技术问题，是一个"注意力经济学"问题。当伪造的成本低于验证的成本时，系统的瓶颈就从"生产能力"转移到"甄别能力"，而甄别能力无法被规模化。</p>
+<h2>七、作为使用者，我们能做什么</h2>
+<p>抱怨开源不安全是没有意义的，因为替代方案（全部自研）更不安全。有意义的问题是：<strong>作为一个依赖方，我们能做什么来降低这个结构性风险？</strong></p>
+<p>以下六件事，按投入产出比排序：</p>
+<p><strong>第一，知道自己依赖什么。</strong> 生成一份软件物料清单（SBOM），把直接依赖和传递依赖都列出来。这件事听起来很基础，但大多数公司做不到，因为他们从来没有把"依赖清单"当成一个需要维护的资产。</p>
+<p><strong>第二，收敛依赖。</strong> 一个组织里如果有二十个团队各自选了五个不同的 HTTP 客户端库，那么你就有了二十份需要跟踪的安全公告。收敛到两三个，维护成本会下降一个数量级。这也是"平台团队"最有价值的职能之一。</p>
+<p><strong>第三，评估关键依赖的健康度。</strong> 对那些"一旦出问题就全公司瘫痪"的依赖，定期检查它的维护者数量、最近提交、issue 响应速度。这件事花不了多少时间，但它能让你提前半年知道某个东西要死了。</p>
+<p><strong>第四，参与上游。</strong> 如果你重度依赖某个开源项目，最有效的风险管理方式不是"换一个"，而是派人去贡献。哪怕只是修文档、回 issue、做代码评审，也能显著降低项目猝死的概率。这是唯一一种"既降低自己的风险，又改善公共品"的投资。</p>
+<p><strong>第五，保持可替换性。</strong> 在架构上，不要让任何一个第三方库的能力直接渗透到业务代码里。包一层薄薄的适配，成本很低，但它在你需要换库的时候，能把"重写"变成"改一个文件"。</p>
+<p><strong>第六，建立应急响应能力。</strong> Log4Shell 那天，真正决定损失大小的不是"你有没有用 Log4j"，而是"你能不能在二十四小时内查清哪些系统用了它"。这个能力需要在平时就建好：资产清单、依赖扫描、快速发布通道。</p>
+<h2>八、临界点：当你无法回答"我们用了什么"</h2>
+<p>本章的临界点是一个问题：<strong>如果有人现在告诉你某个广泛使用的库有严重漏洞，你能在多长时间内列出所有受影响的系统？</strong></p>
+<p>如果答案是"几小时"，你的组织有基本的供应链能力。 如果答案是"几天"，你在赌运气。 如果答案是"我们需要问各个团队"，那么你事实上没有任何控制力，你的系统由一堆你看不见的东西构成，而你对它们的了解程度，和外部攻击者差不多。</p>
+<p>这不是危言耸听。Log4Shell 之后，很多公司的第一反应不是"我们受影响吗"，而是"Log4j 是什么"。这个反应本身，就是一座看不见的屎山。</p>
+</section>
+<section class="chapter" id="ch13" data-ch="13"><div class="ch-open"><div class="ch-no">第十三章</div><h1>迁移的长征：Python 2、Perl 6 与 COBOL</h1><div class="ch-rule"></div></div><blockquote><p>我们把一个不可协商的截止日期，变成了一个社会事件。</p><span class="src">—— 关于 Python 2 退役的一种常见总结</span></blockquote>
+<p>前十章讨论的是"一座系统如何变坏"，这一章讨论另一个方向：<strong>一座已经变坏的系统，如何被搬到别处。</strong></p>
+<p>迁移是所有技术决策里最不受欢迎的一类。它没有新功能，没有用户感知，只有风险和工作量。它的工期以年计，它的收益以"避免了未来的问题"计，而"避免的问题"永远不会出现在庆功会上。</p>
+<p>本章看三个跨度极长的迁移，它们的时长分别是十二年、十九年和永远。</p>
+<h2>一、Python 2 到 3：十二年，一次必要的断裂</h2>
+<p>2008 年 12 月，Python 3.0 发布。</p>
+<p>它要解决的问题是真实的：Python 2 在处理文本和字节时是混乱的，<code>str</code> 类型既表示文本又表示字节，编码问题在全世界制造了无数 bug。Python 3 的核心改动之一，就是把文本和字节彻底分开，让 <code>str</code> 只表示 Unicode 文本，<code>bytes</code> 表示字节序列。</p>
+<p>这个改动是对的，而且是必须的。但它带来了一个后果：<strong>大量的现有代码不能直接在 Python 3 上运行。</strong></p>
+<p><code>print</code> 从语句变成了函数，整数除法改变了行为，字符串默认是 Unicode，标准库的模块被重新组织，大量的第三方库需要重写。对于一个有几万行 Python 2 代码的公司，这是一次全面的、无法局部完成的改造。</p>
+<p>于是开始了一场持续十二年的拉锯。</p>
+<p><strong>第一阶段（2008—2012）是理想主义的。</strong> 官方提供了 <code>2to3</code> 工具，可以把 Python 2 代码自动转换成 Python 3 代码。态度是：转换是机械的，跑一下工具就行。现实是：<code>2to3</code> 能处理语法，处理不了语义。那些依赖字符串字节行为的代码，那些用了 C 扩展的库，那些拼装二进制协议的逻辑，全都要人工处理。</p>
+<p><strong>第二阶段（2012—2016）是对峙的。</strong> 大量公司选择"两个版本都支持"，方法是用 <code>six</code> 这样的兼容层，写一份代码同时跑在 2 和 3 上。这在短期内是理性的，长期是灾难性的：它让代码里充满了兼容分支，让新人看不懂，也让团队永远无法真正享受到 Python 3 的好处。兼容层不是桥，它是把两个世界粘在一起的胶带。</p>
+<p><strong>第三阶段（2016—2020）是强制收尾的。</strong> 2019 年，Python 社区做出了一个关键决定：明确宣布 Python 2 的终止日期为 2020 年 1 月 1 日，并且<strong>不再延长</strong>。这个"不再延长"极其重要，因为在此之前，每一次接近截止日期，社区都会因为压力而延期，而每一次延期都让还没迁移的人多了一个"再等等"的理由。</p>
+<p>2020 年 1 月 1 日，Python 2 正式停止维护。迁移完成了——但不是所有人。直到今天，仍然有系统跑在 Python 2 上，它们通常被封在容器里，不再升级，形成一个独立的小生态。</p>
+<p><strong>这场十二年的迁移，最后是靠什么完成的？</strong></p>
+<p>不是靠技术，技术方案在 2010 年就清楚了。是靠三件事：<strong>一个不可协商的日期、一套成熟的工具链（<code>six</code> 之后的 <code>python-future</code>、后来的 <code>2to3</code> 改进版）、以及生态的整体迁移（当所有主流库都只支持 3 时，留在 2 就没有意义了）。</strong></p>
+<p>这个案例给出的最重要的教训是：<strong>废弃（deprecation）不是一个事件，是一个产品。</strong> 它需要被设计、被运营、被沟通、被给工具、被给时间，最后被强制执行。只发一个公告就指望别人迁移，等于没有做。</p>
+<h2>二、Perl 6：一个设计得太好的语言</h2>
+<p>2000 年，拉里·沃尔（Larry Wall）宣布启动 Perl 6 的设计工作。他的设想是：保留 Perl 的精神（"TMTOWTDI"，条条大路通罗马），但重新设计语言的每一个部分，让它更强大、更一致、更能适应未来。</p>
+<p>接下来的事情，成了软件史上一个漫长的寓言。</p>
+<p>设计过程先是以一系列文档的形式展开——"启示录"（Apocalypse）和"注解"（Exegesis），每一篇都在讨论语言设计的某个方面，写得极其精彩。然后是实现的尝试，先是 Parrot 虚拟机，后来转向基于 NQP 和 MoarVM 的 Rakudo。</p>
+<p>一年，两年，五年，十年。Perl 6 一直没有发布"正式版"。2015 年，Rakudo 发布了第一个"圣诞版"，2019 年 10 月，Perl 6 正式改名为 Raku，并且明确它<strong>不是 Perl 5 的替代品，而是一门新的语言</strong>。</p>
+<p>十九年。这个项目没有失败，它产生了真正的成果：Raku 是一门设计精良的语言，有许多后来被其他语言借鉴的特性（可扩展的语法、渐进类型、并发原语）。但它也没有成功，因为它错过了自己的历史窗口：在它开发的十九年里，Python、Ruby、JavaScript、Go 分别占领了它原本可能占领的生态位。</p>
+<p>Perl 6 的问题是"完美主义"的教科书案例：<strong>当一个项目的目标是"重新设计一切"，它就没有任何可以交付的中间状态。</strong> 每一个部分都在等另一个部分完成，每一个设计决定都在等更好的设计。</p>
+<p>这个案例对屎山话题的意义在于：<strong>它展示了"逃离屎山"的另一个极端。</strong> 第一种极端是"什么都不改"（第九章的依赖冻结），第二种极端是"全部推倒，重新设计一个完美的"（Perl 6）。两者都失败了，只是失败的方式不同：前者死于腐化，后者死于完美。</p>
+<p>中间那条路，是本书反复推荐的路：<strong>渐进、可交付、每一步都有可验证的收益。</strong></p>
+<h2>三、COBOL：当迁移的成本超过一切</h2>
+<p>COBOL 生于 1959 年，是世界上最成功的商业编程语言之一。它的设计目标非常明确：让业务人员能读懂程序，处理大量的数据记录，稳定、可预测、易于维护。它在这三件事上做得极好。</p>
+<p>六十年后，它仍然在跑。行业里常被引用的估计是：全球大量的金融交易、保险理赔、政府福利发放，仍然依赖 COBOL 系统。这些数字的具体来源和口径各有不同（有的来自咨询公司，有的来自厂商，缺乏统一的统计），但"COBOL 仍然承担着巨量的核心账务处理"这个结论，在业内没有争议。</p>
+<p>COBOL 系统的困境，不是语言本身的困境。COBOL 能做的事，今天依然能做；它的编译器依然存在，它的性能依然优秀。真正的困境是<strong>人</strong>。</p>
+<p>写 COBOL 的人正在退休。大学不教 COBOL，年轻人不愿意学，因为这门语言在职业市场上"看起来没有前途"——尽管维护这些系统的人往往薪水很高。于是出现了一个奇特的局面：系统的代码还在，运行环境还在，但能读懂它、敢改它的人越来越少。</p>
+<p>2020 年 4 月，美国新泽西州因为失业申请系统崩溃，州长在新闻发布会上公开呼吁"会 COBOL 的工程师来帮忙"。这个画面被广泛传播，成为一个符号：<strong>世界上最发达的国家之一，其社会保障系统的关键部分，依赖一门六十年前的语言和一批七十岁的工程师。</strong></p>
+<p>为什么这些系统不迁移？</p>
+<p>不是因为不想，是因为<strong>迁移的成本结构极其糟糕</strong>：</p>
+<ul><li>这些系统的行为定义在几百万行代码里，没有任何完整的规格文档。你不知道某一段逻辑是业务规则还是历史遗留的补丁，所以你不敢丢。</li><li>这些系统承载的是账务。一笔算错，可能要面对监管处罚和客户诉讼。</li><li>迁移的收益是"未来的人才风险降低"，成本是"现在的一大笔钱和一次可能的重大事故"。而决定预算的人，任期通常只有三年。</li></ul>
+<p>于是每个决策者都做出了对自己任期最优的选择：<strong>不动。</strong> 这不是短视，这是在特定激励下的理性。</p>
+<p>这就是"冻结型屎山"的最终形态：它不是不能改，是改的期望收益为负。系统进入一种类似"临床死亡"的状态——它还在精确地运行，每天处理亿万笔交易，但它已经无法演化，只能等待某一天被整体替换，而那一天的成本会高到没有人愿意提起。</p>
+<h2>四、迁移的三种失败模式</h2>
+<p>把三个案例抽象一下，迁移失败有三种典型模式。</p>
+<p><strong>第一种：完美主义重设计（Perl 6）。</strong> 目标是造一个更好的世界，结果是永远造不完。特征是：没有可交付的中间版本，每个模块都在等别的模块，设计文档比代码多。</p>
+<p><strong>第二种：破坏性变更 + 缺乏工具（Python 3 早期）。</strong> 变更本身是对的，但没有给迁移者提供足够的支持：没有自动转换工具、没有兼容层、没有清晰的迁移指南。于是每个使用者都要自己摸索一遍，而摸索的成本高到很多人选择不迁。</p>
+<p><strong>第三种：冻结（COBOL）。</strong> 迁移的成本被评估为高于收益，于是所有人都选择不动，直到系统因为人的原因被动地进入危机。</p>
+<p>这三种模式的共同点是：<strong>它们都不是技术问题，而是"迁移的经济学"问题。</strong></p>
+<ul><li>完美主义失败，是因为它把"技术上的完美"当成了目标，忽略了"必须有人在某个时间点用上它"。</li><li>破坏性变更失败，是因为它把成本转移给了使用者，而没有提供足够的补偿。</li><li>冻结失败，是因为它把成本转移给了未来，而未来没有人有投票权。</li></ul>
+<h2>五、成功的迁移有什么共同点</h2>
+<p>反过来看那些成功的迁移，有几个反复出现的要素。</p>
+<p><strong>第一，有一个不可协商的截止日期，并且真的不延期。</strong> Python 2 的 2020 年 1 月 1 日，AngularJS 的 2021 年 12 月 31 日，Windows XP 的 2014 年 4 月。这些日期之所以有效，是因为它们没有被推迟。任何一次延期，都会让所有还没开始的人学会"这个日期不算数"。</p>
+<p><strong>第二，有自动化的迁移路径。</strong> 哪怕是部分的。<code>2to3</code> 不能解决所有问题，但它能解决 70%，这就把"不可想象"变成了"麻烦但可行"。自动化的价值不在于省时间，在于<strong>降低启动的心理门槛</strong>。</p>
+<p><strong>第三，双轨期有明确的结束条件。</strong> 兼容层是必要的，但兼容层必须有拆除计划。没有拆除计划的兼容层会永远存在，而它会持续产生新的复杂度。</p>
+<p><strong>第四，迁移的收益对使用者是可见的。</strong> Python 3 的收益（更好的 Unicode 处理、更好的性能、新语法）是使用者能直接感知的；而"降低未来的人才风险"这种收益，使用者感知不到，所以它无法驱动行为。</p>
+<p><strong>第五，有人为整体进度负责。</strong> 迁移最怕的状态是"每个团队自己安排"，因为每个团队都有更紧急的事情。必须有人盯着全局的百分比，并且有权在某个团队拖后腿时升级问题。</p>
+<h2>六、临界点：当"不迁移"变成默认</h2>
+<p>本章的临界点是一句话：<strong>当组织里已经没有人记得"我们为什么还在用这个版本"的时候。</strong></p>
+<p>到这个状态，迁移已经不再是技术决策，而是变成了一个禁忌话题。提起它的人会被视为"不懂业务"、"喜欢折腾"、"不考虑风险"。而真正的风险——人在流失、补丁不再发布、招聘越来越难——因为不可见，所以不被讨论。</p>
+<p>判断自己的组织是否已经进入这个状态，可以问三个问题：</p>
+<ol><li>我们用的主要技术栈，最近一次大版本升级是什么时候？</li><li>如果明天有一个必须升级的安全补丁，我们能在一周内完成吗？</li><li>团队里有多少人经历过一次完整的版本迁移？</li></ol>
+<p>如果三个答案都让人不舒服，那么迁移能力已经丧失了。而迁移能力和测试能力一样，是一种<strong>会退化的能力</strong>——你不用它，它就消失；而它消失之后，恢复它的成本远高于维持它。</p>
+<p>这一点会在第十八章展开：保持"能够迁移"这项能力，本身就是一项需要持续投入的工程资产。</p>
+</section>
+<section class="chapter" id="ch14" data-ch="14"><div class="ch-open"><div class="ch-no">第十四章</div><h1>反例：那些没有变成屎山的系统</h1><div class="ch-rule"></div></div><blockquote><p>一个能工作的复杂系统，总是从一个能工作的简单系统演化而来。</p><span class="src">—— 约翰·盖尔《系统学》，1975</span></blockquote>
+<p>到第十三章为止，这本书一直在讲失败。为了不让读者以为软件工程是一场注定失败的挣扎，这一章讲成功——不是商业上的成功，而是<strong>在长时间的演化中保持了可维护性</strong>的成功。</p>
+<p>这些案例的共同点，不是"技术团队更强"。它们的技术团队当然是强的，但强不是原因。原因是它们的组织、流程、文化里，有一些把"约束"制度化的东西。</p>
+<h2>一、SQLite：把测试做到极致的数据库</h2>
+<p>SQLite 是世界上部署最广的数据库引擎。它不是一个服务，而是一个库，被嵌进浏览器、手机操作系统、桌面软件、汽车娱乐系统里。它的代码量不大（核心约十几万行 C 代码），但它承担的责任极重：一旦它写坏了数据，用户的数据就没了。</p>
+<p>SQLite 的官方文档里，有一份关于测试的说明，其中的数字在业界广为流传：测试代码与库代码的比例是几百比一（官方给出的说法是超过 500 倍），分支覆盖率达到 100%，并且在关键部分做到了修正条件判定覆盖（MC/DC）——这是航空软件的标准。</p>
+<p>这件事的意义不只是"他们很努力"。它说明了三件事：</p>
+<p><strong>第一，测试可以是规格。</strong> SQLite 的测试里包含大量的"边界情况"，每一个都对应一个曾经被讨论过的语义问题。当有人问"这个 SQL 应该返回什么"时，答案不在文档里，在测试里。</p>
+<p><strong>第二，稳定性是可以承诺的。</strong> SQLite 的文件格式从 2004 年至今保持向后兼容——一个新版本的 SQLite 能读旧版本写的文件。这个承诺，让全世界的应用敢于把它当作长期存储。而这个承诺背后的代价是：<strong>每一次格式变更都要经过极其谨慎的评估，且必须保证旧格式仍然可读。</strong> 这等于自愿放弃了一部分演化的自由，换来了一种更珍贵的东西：信任。</p>
+<p><strong>第三，范围是可以被限制的。</strong> SQLite 明确不做客户端/服务端，不追求高并发写入，不支持复杂的权限模型。它把这些需求明确地排除在外，而不是"以后再说"。<strong>收窄范围，是最有效的防山手段</strong>，因为山的体积正比于功能的边界。</p>
+<h2>二、Linux：把"不破坏"写成法律</h2>
+<p>Linux 内核是世界上最复杂的软件之一，两千多万行代码，上千名贡献者，支持几十种架构。按任何标准，它都应该是一座无法维护的屎山。</p>
+<p>它没有变成那样，原因之一是一个极其明确的契约：<strong>不破坏用户空间。</strong></p>
+<p>林纳斯·托瓦兹（Linus Torvalds）多次公开表达过这个立场，最激烈的一次是在 2012 年，他对着一个提议在内核里处理某些兼容性问题的开发者发火，核心意思是：<strong>内核的职责是不让用户的程序坏掉。如果某个改动会让现有程序无法运行，那么这个改动就是错的，不管它在技术上多优雅。</strong></p>
+<p>这个契约的工程含义非常深：它把"向后兼容"从一句口号变成了一个<strong>不可协商的验收标准</strong>。任何补丁在合并前，都要面对这个问题：它会不会改变现有程序的可见行为？如果会，就必须提供迁移路径，或者放弃。</p>
+<p>这条规则让 Linux 付出了代价：内核里保留了大量看起来多余的兼容代码，有些接口丑得惊人，有些旧行为必须永久保留。但它换来了一个东西：<strong>整个生态敢于依赖它。</strong></p>
+<p>与之配套的还有一套维护结构：每个子系统有一个维护者，补丁经过层层评审，有明确的合并窗口，有稳定版本和长期支持版本。这套结构不是官僚主义，它是把"质量"这个抽象目标分解成"每一次合并都要有人负责"的具体动作。</p>
+<p>Linux 也有屎山——驱动代码的质量参差不齐，历史包袱沉重，某些子系统被人抱怨。但它的核心保持了可演化，因为它有一个明确的、被所有人接受的、<strong>优先级高于技术优雅的契约</strong>。</p>
+<h2>三、Firefox Quantum：不是重写，是换零件</h2>
+<p>第十章讲过 Netscape 的重写灾难。二十年后，Mozilla 面对了类似的问题：Firefox 的性能落后于 Chrome，渲染引擎的架构已经不适应现代网页。</p>
+<p>他们这一次没有重写。</p>
+<p>2017 年的"量子"（Quantum）项目，做法是把渲染引擎中影响性能最大的几个部分，逐步替换成新写的组件。其中最有名的是 Stylo——用 Rust 重写的样式计算引擎，它把样式计算从单线程变成了并行。</p>
+<p>关键在于过程：这些新组件不是一次性替换，而是先在新旧两条路径上同时运行，对比结果，确认一致后再切换；切换是一个版本一个版本进行的，每个版本都可以回退；用户在整个过程中始终有一个可用的浏览器。</p>
+<p>Firefox 57 发布时，性能有了明显的代际提升，而这次"重写"从来没有一个"全部完成"的时刻。它没有发布会，没有"新一代引擎"的宣传，只有一条缓慢上升的性能曲线。</p>
+<p>这个案例证明了第十章提出的路径：<strong>绞杀式替换，是大型系统升级唯一被反复验证的方式。</strong> 它的代价是时间长（量子项目持续了数年），收益是风险可控。</p>
+<h2>四、Prime Video：把微服务搬回单体</h2>
+<p>2023 年 3 月，亚马逊 Prime Video 的工程团队发布了一篇技术博客，讲了一件在当时的舆论环境里相当"政治不正确"的事：他们把一个音视频监控服务，从分布式架构改回了单体，成本下降了 90%。</p>
+<p>原来的架构是"分布式"的：多个 Lambda 函数、Step Functions 编排、S3 存储中间数据。这套架构的问题在于，这个服务的核心工作是<strong>高频的音视频流分析</strong>，数据量极大，而每一步都要在服务之间搬运数据——通过网络、通过对象存储。搬运的成本远远超过了计算本身。</p>
+<p>改成单体之后，所有处理在同一个进程里完成，数据在内存里流转，不再经过网络和存储。成本下降了 90%。</p>
+<p>这个案例经常被引用为"微服务退潮"的证据，但更准确的读法是：<strong>架构的选择应该匹配工作负载的形状。</strong></p>
+<ul><li>如果系统的瓶颈是"多个团队需要独立部署"，微服务是对的。</li><li>如果系统的瓶颈是"数据在组件之间搬运的成本"，单体是对的。</li><li>如果系统的瓶颈是"某一部分需要独立扩容"，那么把那一部分拆出去就够了，不必全拆。</li></ul>
+<p>Prime Video 的团队并没有否定微服务，他们只是承认了当初的拆分是"按组织直觉"而不是"按数据流"做的。这个诚实的复盘，比任何架构教条都有价值。</p>
+<h2>五、JPL 的十条规则：约束的力量</h2>
+<p>美国宇航局喷气推进实验室（JPL）的杰拉德·霍尔兹曼（Gerard Holzmann）提出过一套用于安全关键代码的编码规则，被称为"JPL 权力十条"（Power of 10）。它的内容包括：避免复杂的控制流（不用 goto、不用递归）、所有循环必须有固定上界、初始化后不再动态分配内存、函数不超过一页纸、断言密度不低于每两个断言一句代码、编译器警告必须为零、等等。</p>
+<p>这些规则听起来像是回到了 1970 年代。它们确实牺牲了表达力：不能用递归，意味着某些算法写起来更笨；限制函数长度，意味着有些逻辑要被拆得更碎。</p>
+<p>但它们的收益是可验证性：<strong>当代码被限制在一个足够简单的形状里，静态分析工具就能证明它的某些性质。</strong> 而这正是安全关键系统的核心需求——不是"跑起来看着对"，而是"可以被证明不会出某类错误"。</p>
+<p>这套规则对普通业务系统的启示不是"照抄十条"，而是一个更普遍的原则：<strong>约束不是能力的敌人，约束是可验证性的前提。</strong> 一个没有任何编码约束的团队，无法使用任何自动化验证工具，因为工具需要假设。</p>
+<h2>六、反例的五个共同点</h2>
+<p>把上面五个案例放在一起，可以看到五个反复出现的特征。</p>
+<p><strong>第一，有一个明确的、非功能性的契约。</strong> SQLite 承诺文件格式兼容，Linux 承诺不破坏用户空间，Firefox 承诺用户始终有可用浏览器，JPL 承诺代码可被静态验证。这些契约不是"我们要写好代码"这种空话，它们是<strong>可以被检验的、有明确边界的承诺</strong>。</p>
+<p>这一点极其重要。大多数团队的质量目标之所以无效，是因为它们无法被检验。"提高代码质量"不是契约，"任何接口变更必须保持向后兼容"才是契约。</p>
+<p><strong>第二，验证是一等公民。</strong> 在 SQLite 里，测试代码比产品代码多几百倍；在 Linux 里，每一次合并都要过评审和自动化测试；在 JPL，静态分析是流程的一部分。验证不是"有时间就做"的活动，它是"不做就不能合并"的门槛。</p>
+<p><strong>第三，演化是增量的，没有大爆炸。</strong> Firefox 换引擎换了几年，Linux 每周合并上千个补丁，SQLite 每年发布若干版本。没有一个是靠"三年重写一次"维持的。</p>
+<p><strong>第四，范围被刻意限制。</strong> SQLite 不做服务端，Linux 不做用户态，JPL 的规则限制语言特性。<strong>每一个成功的系统，都在某个维度上主动放弃了一些能力。</strong> 这一点最反直觉，也最重要：大多数人以为强大的系统是什么都能做，实际上长寿的系统是什么都敢不做。</p>
+<p><strong>第五，有一个长期稳定的核心。</strong> SQLite 有一个小而稳定的核心团队，Linux 有维护者体系，Mozilla 有长期的投入。这些人不是"项目成员"，他们是"项目的记忆"。</p>
+<h2>八、反例的代价</h2>
+<p>讲完这些成功案例，必须补上它们的账单。因为如果只讲好处，读者会以为"照做就行"，而这些系统能维持健康，都是付出了明确的、有时是巨大的代价的。</p>
+<p><strong>SQLite 的代价是放弃并发写。</strong> 它的设计允许很多读者同时读，但写是串行的。这在手机、浏览器、嵌入式场景里完全够用，但如果你的场景是高并发写入，SQLite 就不是"慢"，而是"不适用"。它用"明确不做"换来了"做得极稳"。</p>
+<p><strong>Linux 的代价是背上永久的兼容包袱。</strong> 那些丑陋的旧接口必须一直存在，那些当年的错误决定必须一直被兼容。内核开发者要花大量精力在"不破坏"上，而不是"改进"上。这不是免费的，它是用一个更慢的演化速度，换来了一个更稳定的生态。</p>
+<p><strong>Firefox 的代价是时间。</strong> 量子项目持续了数年，期间 Firefox 的市场份额继续被挤压。工程上的正确选择，在商业上依然要付出代价。这不是"技术赢了"，这是"技术在付出了商业代价之后，赢得了一次喘息"。</p>
+<p><strong>Prime Video 的代价是放弃了团队的独立性。</strong> 改回单体之后，那个服务的开发、部署、扩容都变得更加耦合，多个团队不能再各自独立发布。他们用"组织灵活性"换回了"运行效率"。</p>
+<p><strong>JPL 的代价是表达力。</strong> 禁用递归、限制函数长度、禁止动态内存分配，这些规则让某些问题写起来更笨拙，也让很多优秀的工程师不愿意在这样的约束下工作。</p>
+<p>所以这些案例的正确读法不是"照抄他们的做法"，而是理解它们共同的取舍逻辑：<strong>在某个维度上主动放弃，以换取另一个维度的长期可靠。</strong> 而这个"主动放弃"的决定，必须是清醒的、被记录的、被组织接受的，而不是"我们暂时先不做"。</p>
+<p>一个团队如果既想要 SQLite 的稳定，又想要高并发写入；既想要 Linux 的兼容，又想要随时清理旧接口；既想要微服务的独立部署，又想要单体的运行效率——它最终会什么都得不到，因为它没有做出任何真正的取舍。</p>
+<p><strong>架构的本质，就是选择放弃什么。</strong></p>
+<h2>九、它们也有屎山</h2>
+<p>必须说清楚：这五个系统都不是干净的。</p>
+<p>Linux 内核里有大量质量堪忧的驱动，有历史遗留的丑陋接口；SQLite 的某些实现为了性能放弃了优雅；Firefox 的代码库庞大到很少有人能整体理解；Prime Video 的那个服务在改回单体之前，已经积累了大量的分布式复杂度。</p>
+<p>它们和本书前面讲的"屎山"的区别，不是"没有山"，而是<strong>山还在可通行的范围内，而且没有继续快速长高。</strong></p>
+<p>它们维持这个状态的方式，不是靠某个英雄，而是靠那些被制度化的约束：契约、验证、增量、限界、核心。</p>
+<p>这五样东西，构成了第十八章要讲的"预防"的骨架。现在，让我们先把视角拉到最高处，看看软件演化的规律本身。</p>
+</section>
+<section class="chapter" id="ch15" data-ch="15"><div class="ch-open"><div class="ch-no">第十五章</div><h1>演化律：软件为什么会衰老</h1><div class="ch-rule"></div></div><blockquote><p>软件不会磨损，但会退化。</p><span class="src">—— 大卫·帕纳斯《软件衰老》，1994</span></blockquote>
+<p>前面十四章讲的都是具体的机制：需求、工期、人、测试、架构、组织、依赖。这一章往上抽一层，讨论这些机制背后的规律。</p>
+<p>软件工程里有一些被反复发现、反复遗忘的规律。它们不是定理，没有严格证明，但它们在几十年的实践里反复出现，而且每一次被忽略都会付出代价。</p>
+<h2>一、莱曼的八条定律</h2>
+<p>1970 年代起，曼尼·莱曼（Meir "Manny" Lehman）对 IBM 的大型操作系统做了长期的演化研究，提出了一系列关于软件演化的观察，后来被称为"莱曼定律"。这些定律在不同时期有不同的表述，最常被引用的是以下几条。</p>
+<p><strong>第一定律：持续变化。</strong> 一个被使用的系统，必须持续被修改，否则它对环境的满足度会逐步下降。</p>
+<p>这条定律的意思是：<strong>"不改"不是一种稳定状态，是一种缓慢失效。</strong> 因为环境在变——用户的需求在变，依赖在变，操作系统在变，攻击方式在变，法规在变。一个静止的系统，相对于移动的环境，是在退化的。</p>
+<p><strong>第二定律：复杂度递增。</strong> 系统演化时，它的复杂度会持续增加，除非有专门的工作用于维持或降低复杂度。</p>
+<p>这是全书的核心。它用一句话解释了屎山为什么是默认结局：<strong>熵增是默认方向，降熵需要做功。</strong></p>
+<p><strong>第三定律：自我调节。</strong> 演化过程是自我调节的，系统的规模、增长速率、发布节奏会趋于某种分布。这条定律的实践含义是：你很难通过一次运动式的整治改变系统的演化节奏，因为节奏是由系统内部的结构决定的。</p>
+<p><strong>第四定律：组织稳定性守恒。</strong> 系统在演化中，平均的活跃度会保持稳定，不会因为一次大规模投入而永久提高。</p>
+<p>这条定律解释了一个常见的困惑：为什么"今年我们搞了一次大重构，明年又回到原样"？因为重构改变的是系统的状态，不是组织的活跃度。活跃度由人员数量、流程、激励决定，这些不变，系统就会回到原来的节奏。</p>
+<p><strong>第五定律：熟悉度守恒。</strong> 随着系统增长，每个版本包含的内容会趋于稳定，也就是说，增量会变小。</p>
+<p><strong>第六定律：持续增长。</strong> 系统的功能必须持续增长，才能维持用户的满意度。</p>
+<p><strong>第七定律：质量衰减。</strong> 除非被严格维护，并适应运行环境的变化，系统的质量会显得持续下降。</p>
+<p><strong>第八定律：反馈系统。</strong> 演化过程是一个多层次的反馈系统，必须把它当作反馈系统来对待，才能做出合理的管理。</p>
+<p>八条定律里，对本书最重要的是第二、第四、第七。它们共同构成了一个悲观但准确的图景：</p>
+<p><strong>复杂度会增长（第二），组织的消化能力是恒定的（第四），所以质量会下降（第七）。</strong></p>
+<p>除非，有专门的工作用于对抗熵增。这就是为什么第十四章那些反例里，测试、验证、约束都被制度化了——它们就是那份"专门的工作"。</p>
+<h2>二、帕纳斯的软件衰老</h2>
+<p>1994 年，大卫·帕纳斯（David Parnas）在国际软件工程大会上做了一个报告，后来整理成论文《软件衰老》（Software Aging）。</p>
+<p>他提出的核心观察是：<strong>软件不会像机械一样磨损，但会像人一样衰老。</strong></p>
+<p>衰老的原因不是使用，而是<strong>修改</strong>。具体来说，有三个原因：</p>
+<p><strong>第一，修改者不了解全局。</strong> 每次修改都是由只了解局部的人做出的，他做出的改动在他理解的范围内是对的，但可能与系统的其他部分冲突。这种"局部正确、全局错误"的修改，是衰老的主要原因。</p>
+<p><strong>第二，修改是叠加的，不是整合的。</strong> 人们倾向于"加一段代码"而不是"改原有结构"，因为加的风险低。于是系统变成一层层补丁的叠加，就像一件衣服不断打补丁，最终看不出原来的形状。</p>
+<p><strong>第三，过时的设计决策被保留。</strong> 当年的设计基于当时的假设（单机、内网、英文、少量用户），这些假设后来不成立了，但基于假设的结构还在，而修改它需要动全身。</p>
+<p>帕纳斯用的比喻是"老人的皮肤"：它不会因为用得多而磨损，它会因为细胞的更新跟不上损伤而失去弹性。</p>
+<p>这个比喻的实践含义非常重要：<strong>衰老的速度取决于"修改的消化能力"，而不是"修改的数量"。</strong></p>
+<p>一个每年改两千次但每次都顺手整理的系统，比一个每年改两百次但每次只加不改的系统更年轻。这就解释了为什么有些小团队的系统质量很高——不是因为改得少，是因为每次改都在消化。</p>
+<h2>三、盖尔定律：从能跑的简单系统长出来</h2>
+<p>约翰·盖尔（John Gall）在 1975 年的《系统学》里写过一句话，后来被称为盖尔定律：</p>
+<p><strong>一个能工作的复杂系统，总是从一个能工作的简单系统演化而来。从零开始设计的复杂系统从来不能工作，你也不能让它工作。你必须从一个能工作的简单系统开始。</strong></p>
+<p>这句话是对"大设计"的死刑判决书。</p>
+<p>它和第十章的重写案例完全吻合：Netscape 的重写、Longhorn 的重置、Chandler 的五年，都是"从零设计一个复杂系统"的尝试。它们的失败不是因为工程师不够强，而是因为盖尔定律：复杂系统的复杂性里有大量的"隐性知识"，这些知识只能通过演化获得，无法通过设计获得。</p>
+<p>盖尔定律对架构的启示是：<strong>你应该设计的是"下一步"，而不是"最终形态"。</strong> 一个好的架构不是一张完整的蓝图，而是一个能够持续吸收变化的形状。</p>
+<p>这也解释了为什么"微服务改造"经常失败：它试图一次性把一个复杂系统重新组织成一个"正确的形态"，而这个形态的很多细节只有在运行中才能被发现。</p>
+<h2>四、海勒姆定律：所有可观察的行为都会被依赖</h2>
+<p>海勒姆·赖特（Hyrum Wright）在谷歌工作时提出了一条经验法则，被称为海勒姆定律：</p>
+<p><strong>当一个 API 有足够多的使用者时，你在契约里承诺什么已经不重要了：系统所有可观察的行为，都会被某些人依赖。</strong></p>
+<p>这条定律的杀伤力在于"可观察"这个词。它不只是指你文档里写的返回值，还包括：错误的顺序、日志的格式、时间戳的精度、字段的顺序、某个接口在异常时的副作用、甚至响应时间的分布。</p>
+<p>为什么？因为使用者是在真实系统上开发的，他们会观察真实行为，然后把自己的逻辑建立在观察到的行为上。他们不会去读你的契约，即使读了，也会发现契约和现实不一致，然后选择相信现实。</p>
+<p>这条定律有一个非常重要的推论：<strong>你无法通过"文档里没写"来免责。</strong> 只要你曾经表现出某种行为，就有人依赖它。这意味着任何"修复"都可能是一次破坏性变更。</p>
+<p>这也是为什么 Linux 的"不破坏用户空间"如此重要：它承认了海勒姆定律的存在，把它变成了工程约束。</p>
+<p>对屎山话题的意义：<strong>很多"看起来多余"的代码，正是海勒姆定律的产物。</strong> 那些奇怪的兼容分支，是在保护某些人的依赖。你不能简单地把它们删掉，你必须先找到依赖它们的人。</p>
+<h2>五、红皇后效应：为什么"不改"也在退化</h2>
+<p>《爱丽丝镜中奇遇》里，红皇后说：你必须拼命跑，才能留在原地。</p>
+<p>软件也一样。一个系统即使完全不改，它的相对质量也会下降，因为环境在跑：</p>
+<ul><li>依赖的库在升级，你的版本逐渐落后，最终无法升级；</li><li>操作系统和运行时在演进，旧版本不再获得安全更新；</li><li>攻击手法在演进，你当年的防护已经不够；</li><li>用户的期望在提高，他们习惯了别处的响应速度；</li><li>合规要求在变化，新的法规要求你记录某些东西。</li></ul>
+<p>所以"维护"这个词的真实含义，不是"保持原样"，而是"以与环境相同的速度前进"。而停止维护的系统，不是停在原地，是在后退。</p>
+<p>这就解释了为什么"冻结"是一种慢性死亡：它不是稳定，它是持续落后，只是落后得足够慢，以至于每年都察觉不到，直到某一天发现已经落后了十年。</p>
+<h2>六、把定律拼起来：一个老化的方程</h2>
+<p>把上面的东西拼起来，可以得到一个粗糙但有用的模型：</p>
+<p><strong>系统的老化速度 ≈ （环境变化速度 + 变更频率 × 每次变更的未消化比例）÷ 消化能力</strong></p>
+<p>这个模型里，只有两个变量是团队可以影响的：<strong>每次变更的未消化比例</strong>，和<strong>消化能力</strong>。</p>
+<ul><li>未消化比例，取决于团队在每次变更时是否顺手整理、是否补测试、是否更新文档、是否删除旧代码。它是可以降低的，从 80% 降到 50% 不需要任何预算，只需要习惯。</li><li>消化能力，取决于团队有多少时间用于非功能性工作、有多少人理解系统、有多少自动化验证。它是可以提升的，但需要预算和授权。</li></ul>
+<p>而环境变化速度和变更频率，通常不由团队决定。</p>
+<p>这个模型的价值在于它把"技术债"从道德问题变成了一个可以调节的比率。你不需要"零债"，你需要的是让分子小于分母。</p>
+<h2>七、维护的边际效益是递减的</h2>
+<p>还有一个规律值得单独说，因为它直接决定了钱该怎么花。</p>
+<p>投入维护的收益，不是线性的。它大致分三段：</p>
+<p><strong>第一段：修复致命缺陷。</strong> 加上监控、加上回滚、删掉死代码、修掉那些每周都要人工处理的问题。这一段的收益极高，成本极低，因为它处理的是"已经在持续出血"的地方。很多团队的技术改进停滞在这一段之前，因为他们从"全面重构"开始，而全面重构属于第三段。</p>
+<p><strong>第二段：结构化改善。</strong> 拆开耦合、补上关键路径的测试、把热点文件重写一遍。收益中等，成本中等，需要几个月才能看到效果。这一段是真正把系统从"能跑但不敢改"变成"能安全修改"的阶段。</p>
+<p><strong>第三段：架构重塑。</strong> 改变系统的整体结构，替换核心组件。收益高度不确定，成本极高，失败率高。这一段的投入产出比最差，但它最有吸引力，因为它"看起来像在解决问题"。</p>
+<p>大多数团队的错误，是把预算投在第三段，而第一段还有大量未处理的问题。而系统给人的痛苦，往往来自第一段——那些每周重复的故障、那些每次都要手动处理的脏数据、那些没人知道的告警。</p>
+<p>除了边际效益，还有一个"木桶效应"：<strong>系统的可维护性，由最差的那 20% 决定，而不是平均值。</strong></p>
+<p>你可以把 80% 的模块整理得非常干净，但只要有三个模块是禁区和单点依赖，整个系统在排期时就仍然受制于它们。所以维护预算的分配，不应该是"均匀地改善"，而应该是"优先处理最差的那几块"。</p>
+<p>这两条规律合起来，给出一个非常具体的建议：<strong>先把钱花在"已经在出血"和"最差的那 20%"上，最后才考虑整体重塑。</strong></p>
+<h2>八、定律的用处：不是宿命，是边界</h2>
+<p>读这些定律容易产生一种宿命感：复杂度必然增长，质量必然衰减，那还努力什么？</p>
+<p>我认为正确的读法是：<strong>定律描述的是边界条件，不是结果。</strong></p>
+<p>热力学第二定律说孤立系统的熵必然增加，但这不妨碍生命在地球上维持了三十八亿年的低熵状态，因为地球不是孤立系统，它持续接收太阳的能量。</p>
+<p>软件也一样。莱曼第二定律说复杂度会增长，除非有工作用于降低它。这句话的后半句就是"太阳能量"——它不是安慰，它是操作指令。</p>
+<p>所以这些定律的真正用途，不是让你认命，而是让你知道<strong>力该往哪里使</strong>：</p>
+<ul><li>既然复杂度必然增长，那么"降低复杂度"就必须被排进计划，而不是等有空。</li><li>既然组织的活跃度守恒，那么指望"一次大重构解决问题"就是不现实的，必须建立日常机制。</li><li>既然所有可观察行为都会被依赖，那么"删除"就必须先做依赖分析，而不是直接删。</li><li>既然不改也在退化，那么"保持可升级"本身就是一项需要持续投入的资产。</li></ul>
+<p>下一章进入人的内部：为什么我们明知这些道理，还是会做出相反的选择。</p>
+</section>
+<section class="chapter" id="ch16" data-ch="16"><div class="ch-open"><div class="ch-no">第十六章</div><h1>心理学：为什么我们明知故犯</h1><div class="ch-rule"></div></div><blockquote><p>挑战者号的发射决定不是一次错误的决定，而是一系列被逐步正常化的偏离。</p><span class="src">—— 黛安·沃恩《挑战者号发射决策》，1996</span></blockquote>
+<p>前面十五章讲的都是外部条件：需求、工期、组织、依赖。这一章转向内部：为什么在一个条件都清楚的情况下，人还是会做出把自己推向屎山的选择。</p>
+<p>我不想把这章写成"程序员有哪些认知偏差"的清单。清单没有用，因为知道偏差不能消除偏差。这章要回答的是一个更实用的问题：<strong>既然个体的判断在这个维度上系统性地不可靠，那么什么样的机制可以替我们做出更可靠的判断？</strong></p>
+<h2>一、沉没成本：我们为已经花掉的钱辩护</h2>
+<p>沉没成本谬误是人类最稳定的认知偏差之一。阿克斯（Arkes）和布鲁默（Blumer）在 1985 年的经典实验里证明：人们对一个已经投入很多但前景不佳的项目，会倾向于继续投入，因为"不能白花"。</p>
+<p>软件行业里，这个偏差有一个特殊的形态：<strong>它不是关于钱，而是关于自尊。</strong></p>
+<p>"这套系统我们做了六年"这句话，在决策会议上出现的频率极高。它的潜台词是：六年不能白费。但六年已经花掉了，它不会因为你现在做另一个决定而回来。真正该问的问题是：<strong>从今天起，哪条路的总成本更低？</strong></p>
+<p>沉没成本谬误还有反向的版本，同样有害：<strong>"我们已经投入这么多，说明这个方向是对的。"</strong> 投入量不是正确性的证据，它只是投入量。</p>
+<h2>二、宜家效应：自己装的书架最结实</h2>
+<p>2011 年，诺顿（Norton）、莫琼（Mochon）和艾瑞里（Ariely）发表了一项研究，发现人们对自己亲手组装的东西评价更高，即使组装得很粗糙。他们把这个现象命名为"宜家效应"。</p>
+<p>在软件里，宜家效应表现为：<strong>作者对自己写的代码的缺陷视而不见。</strong></p>
+<p>你写的那个类，你知道它有一个奇怪的状态机，你知道某个方法在特定情况下会返回 None，但你会觉得"它能用"、"这个问题不大"、"别人看不懂是因为他们不了解背景"。而同样的代码如果是别人写的，你会在三分钟内指出它的问题。</p>
+<p>这个偏差的破坏力在于它阻碍了<strong>自我修正</strong>。代码评审之所以重要，不是因为它能发现作者不知道的错误（它做不到），而是因为它能发现作者知道但不当回事的问题。</p>
+<p>宜家效应还有一个集体版本：一个团队对自己维护的系统，会系统性地低估它的腐化程度。你问一个团队"你们的系统有多少技术债"，得到的答案通常比外部评估低得多。这不是撒谎，是知觉偏差。</p>
+<h2>三、破窗：第一个 hack 的价格</h2>
+<p>1982 年，威尔逊（Wilson）和凯林（Kelling）在《大西洋月刊》上提出了"破窗理论"：如果一栋楼有一扇窗户破了没人修，很快其他窗户也会被打破，因为破窗传递了一个信号——这里没人管。</p>
+<p>这个理论在社会学领域有争议（它的政策应用，比如"零容忍"警务，受到很多批评），但它在软件工程里有一个非常扎实的对应物。亨特（Hunt）和托马斯（Thomas）在《程序员修炼之道》里把它写成了一条实践准则：<strong>不要容忍破窗。</strong></p>
+<p>软件里的"破窗"是那些小的、看起来无害的妥协：</p>
+<ul><li>一个 <code>// TODO: 临时方案</code> 留了两年；</li><li>一个函数为了赶工复制了一份，注释写着"和上面一样，别改"；</li><li>一个被注释掉的代码块，没人敢删；</li><li>一个测试被跳过，理由是"不稳定"；</li><li>一个字段名叫 <code>flag2</code>。</li></ul>
+<p>每一扇破窗单独看都不严重。但它们共同传递的信号是：<strong>这个地方的标准比较低。</strong> 而这个信号会改变后来者的行为——他不会花时间去写干净的代码，因为"这里本来就是这样的"。</p>
+<p>破窗机制解释了屎山的一个关键特征：<strong>它不是均匀变坏的，它是从某几个点开始坏，然后扩散的。</strong> 那些点通常是可以被识别的：某次大促前的紧急上线、某个离职同事的模块、某个外包团队交付的部分。</p>
+<h2>四、切斯特顿的篱笆：先理解，再拆</h2>
+<p>G.K. 切斯特顿（G.K. Chesterton）在 1929 年写过一个思想实验：如果一个人在路边看到一道篱笆，不知道它为什么在那里，他不应该拆掉它。他应该说："如果你不知道它的用途，我不会让你拆。去弄清楚它为什么在这里，然后再来告诉我。"</p>
+<p>这段话在软件工程里被反复引用，用来反对"这段代码看起来没用，删了吧"。</p>
+<p>但它的原意经常被用反。切斯特顿不是说"永远不要拆"，他说的是"<strong>先理解，再拆</strong>"。而"因为没有文档所以我永远不拆"，恰恰是违背切斯特顿的——你不是在尊重篱笆，你是在放弃理解。</p>
+<p>正确使用这条原则的方式是：<strong>每一段看不懂的代码，都是一个待回答的问题，而不是一个禁区。</strong> 你可以通过测试、通过日志、通过灰度删除、通过问用户来回答这个问题。回答之后，你就有权拆。</p>
+<p>真正危险的不是"拆错了"，而是"永远不去问"。因为不去问的系统，会积累越来越多的禁区，最终整个系统都是禁区。</p>
+<h2>五、正常化偏差：事故不是突然发生的</h2>
+<p>这是本章最重要的一个概念，来自社会学家黛安·沃恩（Diane Vaughan）对挑战者号事故的研究。</p>
+<p>1986 年 1 月，挑战者号航天飞机在发射后 73 秒解体，七名宇航员遇难。事故的直接原因是一个橡胶密封圈（O 形环）在低温下失去弹性。但沃恩的研究指出了一个更深的真相：<strong>这个密封圈的问题，在事故发生前已经被工程师知道了很多年。</strong></p>
+<p>每一次发射，工程师都担心它，每一次都没出事，于是"担心"被一点点下调。每一次侥幸成功，都成为了"它可以承受"的证据。沃恩把这个过程称为"偏离的正常化"（normalization of deviance）：组织逐步接受超出设计规范的状况，直到它变成新的正常。</p>
+<p>软件行业里，这个过程每天都在发生，只是没人死：</p>
+<ul><li>这个服务的超时时间设得太短，偶尔会有超时，但重试就好了——三年后，它变成"偶发 500，正常的"。</li><li>这个接口没有鉴权，因为只有内网能访问——五年后，它被暴露到公网，因为"业务需要"。</li><li>这个定时任务偶尔会重复执行，导致少量重复数据，人工清理一下就好——两年后，重复数据影响了财务报表。</li><li>这个数据库没有主从，挂了就恢复备份，最多损失两小时数据——大家接受了这个风险，直到某天损失的是监管要求保留的数据。</li></ul>
+<p>正常化偏差的可怕之处在于它<strong>没有明确的决策点</strong>。没有一个会议上有人说"我们决定接受这个风险"，风险是被默认接受的，一次一次地，通过"这次也过了"。</p>
+<p>要对抗它，唯一的办法是<strong>把隐性的接受变成显性的记录</strong>：把每一个"已知的偏差"写下来，标注它被接受的原因、被谁接受、在什么条件下需要重新评估。这份记录不需要很正式，一个 wiki 页面就够。它的作用不是解决问题，而是<strong>阻止问题被遗忘</strong>。</p>
+<h2>六、沉默的螺旋：为什么会上没人反对</h2>
+<p>伊丽莎白·诺尔-诺伊曼（Elisabeth Noelle-Neumann）提出的"沉默的螺旋"描述了这样一个过程：当人们感到自己的观点是少数时，倾向于不表达；而不表达又让这个观点显得更少数，形成螺旋。</p>
+<p>技术会议里，这个螺旋极其常见。</p>
+<p>一个方案被提出，前两个人表示赞同，第三个人心里觉得有问题，但他不确定，也不想去挑战已经形成的共识，于是他沉默。第四个人本来也想说，看到没人反对，也沉默了。会议以"达成一致"结束，而实际上有一半人不同意。</p>
+<p>这种"虚假共识"是很多糟糕技术决策的产生方式。它不是独裁，它是集体的沉默。</p>
+<p>对抗它的机制不是"鼓励大家发言"（这种号召无效），而是<strong>结构化的异议</strong>：在关键决策会上，指定一个人扮演"反方"，他的任务是找出这个方案最可能失败的地方；或者采用"先写意见再开会"的方式，让每个人在不受他人影响的情况下先写下判断。</p>
+<p>这两种做法都基于同一个原理：<strong>让异议成为流程的一部分，而不是勇气的产物。</strong></p>
+<h2>七、损失厌恶与现状偏差：为什么"不改"总是赢</h2>
+<p>卡尼曼和特沃斯基的研究表明，人对损失的痛苦大约是同等收益的快乐的两倍。这个不对称导致了一个后果：<strong>面对同样大小的收益和风险，人们倾向于不行动。</strong></p>
+<p>在技术决策里，这个偏差的表现是：</p>
+<ul><li>重构的收益是"未来更少的痛苦"（不确定、抽象、延迟），成本是"现在的一次可能的事故"（确定、具体、立即）。于是重构在心理账户上永远是亏的。</li><li>升级依赖的收益是"避免未来的漏洞"，成本是"现在可能要改代码"。同样的结构。</li><li>引入测试的收益是"未来少出事故"，成本是"现在少做一个功能"。同样的结构。</li></ul>
+<p>所以"不改"不是因为人们不理性，恰恰是因为他们在用一个非常人性化的方式做风险评估：<strong>确定的小损失，比不确定的大收益更有分量。</strong></p>
+<p>而工程管理的核心任务之一，就是<strong>把不确定的收益变得可计量</strong>。这也是为什么第二章那五个指标（变更前置时间、热点文件、上手时间、逃逸率、构建时长）如此重要——它们的作用不是"精确测量技术债"，而是"把未来的痛苦贴现成一个当下的数字"，从而让人能够比较。</p>
+<p>没有数字，"重要但不紧急"的事情永远排在"紧急"之后。这不是觉悟问题，是认知结构问题。</p>
+<h2>八、把所有偏差放在一起</h2>
+<p>上面这些偏差，有一个共同的结构：<strong>它们都让"局部、当下、确定"的选项，压过"全局、未来、不确定"的选项。</strong></p>
+<p>而屎山，正是无数个这样的选择累积的结果。</p>
+<p>所以我从不相信"提高意识"能解决问题。意识不能对抗结构。一个知道所有认知偏差的工程师，在周五下午五点面对一个必须上线的需求时，仍然会选择复制那段代码。</p>
+<p>能对抗结构的，只有结构。具体来说，是三类机制：</p>
+<p><strong>第一类：把判断外化。</strong> 代码评审、自动化测试、静态分析、架构评审委员会——它们的共同作用是把"我觉得没问题"变成"有人独立确认过"。个体的判断不可靠，多个独立判断的交叉要可靠得多。</p>
+<p><strong>第二类：把时间外化。</strong> 固定的技术改进配额、强制的删除指标、每个迭代都要还的"债"。它们的作用是把"未来的时间"变成"现在的时间"，因为人对未来的贴现率太高。</p>
+<p><strong>第三类：把记忆外化。</strong> ADR、已知偏差清单、事故复盘库、提交信息里的"为什么"。它们的作用是对抗正常化偏差——让被接受的风险保持可见，而不是慢慢变成背景。</p>
+<p>这三类机制听起来都不新鲜，它们就是行业里那些被反复提倡的实践。但它们有效的理由，不是"最佳实践"这四个字，而是它们各自对冲了一种具体的心理机制。</p>
+<p>理解了这一点，你就能判断一个团队引入的流程是真有用还是形式主义：<strong>如果它不能对冲任何一种具体的偏差，它就是形式主义。</strong></p>
+<p>下一章换一个视角：经济学与政治。因为在很多组织里，堆山的决定不是心理偏差，而是精确计算后的最优解。</p>
+</section>
+<section class="chapter" id="ch17" data-ch="17"><div class="ch-open"><div class="ch-no">第十七章</div><h1>经济学：屎山为什么符合理性</h1><div class="ch-rule"></div></div><blockquote><p>我们把软件维护当成费用，把软件新建当成投资。于是所有聪明的钱都流向新建。</p><span class="src">—— 本书作者对多家企业预算结构的观察</span></blockquote>
+<p>前面两章讲了规律和心理。这一章讲钱和权力，因为最终决定一座山能不能被削平的，往往是这两样东西，而不是技术。</p>
+<p>我要论证的命题是：<strong>在大多数组织里，堆屎山不是失误，是精确计算后的最优解。</strong> 而如果这一点成立，那么所有基于"提高认识"的改进方案都注定无效。</p>
+<h2>一、软件在账本上没有位置</h2>
+<p>会计制度对软件的处理，是理解这件事的起点。</p>
+<p>在大多数企业的账上，软件研发的支出要么被费用化（直接计入当期成本），要么被资本化（作为无形资产，按几年摊销）。无论是哪一种，都有一个共同点：<strong>它不增值。</strong></p>
+<p>一栋楼会随着地价上涨而升值，一台设备会折旧但有残值，一个品牌会被估值。而一套运行了十年的核心系统，在账上通常只剩下零或者一个很小的摊销余额，尽管它可能承载着公司全部的业务。</p>
+<p>更麻烦的是"维护与改进"这笔支出。它既不是新建（不能资本化），也不是纯维护（不只是修 bug），会计上通常只能费用化。于是它变成了纯粹的成本，每年出现在损益表上，每年被要求压缩。</p>
+<p>结果是一个荒谬的激励：<strong>新建系统是投资，维护系统是成本。</strong></p>
+<p>投资的审批逻辑是"未来收益"，成本的审批逻辑是"能不能砍"。所以在预算会上，一个三千万的新系统项目可以做三年期的回报测算，而一个三百万的重构项目会被问"能不能明年再说"。</p>
+<p>这不是财务部门的错。财务部门只是执行了一套为工业时代设计的会计规则，而这套规则不认识"可维护性"这种资产。</p>
+<h2>二、外部性：成本落在别人头上</h2>
+<p>经济学里有一个概念叫外部性：一笔交易的成本或收益，没有由交易双方承担，而是落在了第三方身上。</p>
+<p>污染是典型例子：工厂生产，成本由工厂承担，但污染由下游居民承担。因为居民不在交易里，所以工厂没有动力治理污染。</p>
+<p>技术债是同一个结构：</p>
+<ul><li><strong>收益方：</strong> 当下交付的团队、当下的产品经理、当下的销售、当下的季度报表。</li><li><strong>成本方：</strong> 三年后的维护团队、三年后的用户（更慢、更多故障）、三年后的公司（更高的人力成本、更低的上线速度）。</li></ul>
+<p>而这两批人之间没有交易关系，成本方不在决策桌上。</p>
+<p>外部性有一个标准解法，叫"庇古税"：让产生外部性的一方为它付费，从而把外部成本内部化。对应到软件，就是<strong>技术债预算</strong>：把"未来要还的债"折算成当下的固定支出，强制性地从产能里划出来。</p>
+<p>这个做法的困难不在于算得准不准（永远算不准），而在于<strong>它必须是真的钱</strong>，而不是"有空再说"的承诺。凡是能被挪用的预算，都不是预算，是意向。</p>
+<p>另一种解法是"科斯定理"式的：如果产权清晰、交易成本低，双方可以自己谈判解决。对应到软件，就是明确每个模块的所有者，让"谁受影响谁有权否决"。这也是为什么"模块所有权"这件事在工程组织里如此重要——它把外部性变成了内部对话。</p>
+<h2>三、期权：可维护性是一种选择权</h2>
+<p>金融学里有一个概念可以非常准确地描述技术债，但我很少看到它被用在工程讨论里：<strong>期权。</strong></p>
+<p>一个可维护的系统，本质上是持有一份"未来可以低成本改变方向"的权利。市场变了、监管变了、技术变了，你可以调整。这份权利有价值，而且它的价值随不确定性上升而上升——环境越不可预测，选择权越值钱。</p>
+<p>技术债则是<strong>卖出这份期权</strong>：你收了当下的钱（省下的时间），把未来的选择权让了出去。当未来真的需要改变时，你要花大价钱把这份权利买回来，而价格由当时的市场决定，不由你决定。</p>
+<p>这个框架解释了一个让很多工程师困惑的现象：<strong>为什么在稳定的业务里，"脏但快"的策略是有效的。</strong></p>
+<p>因为在一个几乎不会变化的环境里，选择权不值钱。如果这个系统的需求五年不变，那么"能快速响应变化"这个能力就没有价值，为它付出的成本是浪费。很多"技术很差但商业很成功"的系统，就是在这种环境里活下来的。</p>
+<p>反过来，在一个高速变化的环境里（互联网、AI、监管频繁调整的行业），选择权的价值极高，任何卖出期权的行为都是在挖坑。</p>
+<p>所以"要不要还技术债"这个问题，没有统一答案。正确的问法是：<strong>我们未来三年需要改变这个系统的概率有多大？</strong> 高，就还；低，就可以先放着。</p>
+<p>这个问法比"代码质量好不好"有用得多，因为它可以被讨论，也可以被决策。</p>
+<h2>四、任期的贴现率</h2>
+<p>第二章讲过一个观察：技术债是一笔永远不会被催收的贷款。这一章要补上后半句：<strong>它的贴现率，取决于决策者的任期。</strong></p>
+<p>一个人如果只打算在这家公司待两年，那么两年后的成本对他而言几乎为零。用金融的语言说，他的贴现率极高，高到任何未来成本都可以被忽略。</p>
+<p>这不是道德问题，是结构问题。而且它有明显的证据：那些高管任期很长的公司（创始人主导、家族企业、日本的一些老牌制造企业），往往在基础设施上有更长线的投入；而那些高管频繁更换、以季度财报为导向的公司，往往在基础设施上欠账最多。</p>
+<p>任期的贴现率不只影响高管，它也影响每一个层级：</p>
+<ul><li>一个项目经理，任期是这个项目，他的最优策略是"按时上线"，至于上线后谁维护，不在他的视野里。</li><li>一个外包团队，合同期是六个月，他们的最优策略是"按合同交付"，而不是"让这个系统未来更好维护"。</li><li>一个刚入职的工程师，如果他打算两年后跳槽，他的最优策略是"积累可迁移的技能"，而不是"维护一个只有这家公司需要的系统"。</li></ul>
+<p>这三个人都是理性的。而三个人加在一起，就是一座山。</p>
+<h2>五、外包合同的结构性缺陷</h2>
+<p>外包是软件行业里最普遍的组织形式之一，也是屎山的重要产地。但要准确地说，问题不在"外包团队水平差"，而在<strong>合同结构</strong>。</p>
+<p>大多数软件外包合同是按人天或者按功能点计价的。这个计价方式有两个隐含的激励：</p>
+<p><strong>第一，它奖励加法，惩罚减法。</strong> 删除代码、合并重复、简化架构——这些工作不产生新的功能点，也不产生人天。在一个按量计价的合同里，做减法等于减少收入。所以理性的外包团队不会做减法，即使他们知道应该做。</p>
+<p><strong>第二，它奖励"满足验收标准"，而不是"满足真实需求"。</strong> 验收标准是合同里写的东西，通常是功能清单。至于代码是否可维护、是否有测试、是否符合甲方未来的演进方向，这些通常不在验收标准里。不在标准里的东西，就不会被做。</p>
+<p>再说一层：外包团队和甲方之间的知识是不对称的。乙方了解系统细节，甲方了解业务全局，而双方都不掌握完整图景。当合同结束、团队更换时，这些分散的知识大部分会消失。</p>
+<p>这不是说外包一定不好。它在成本、弹性、专业分工上有真实优势。但如果你要用外包，就必须在合同里为"减法"付费：明确要求测试覆盖率、明确要求文档、明确要求代码质量指标、明确把"可维护性"写进验收标准。<strong>不写进合同的质量，等于不存在。</strong></p>
+<h2>六、屎山的账单最后由谁付</h2>
+<p>技术债不会消失，它只会转移。转移的去向通常是四个：</p>
+<p><strong>第一，用户。</strong> 表现为更慢的响应、更多的故障、更少的新功能、更高的价格。用户通常不知道自己付了这笔钱，他们只会觉得"这个产品越来越难用"。</p>
+<p><strong>第二，员工。</strong> 表现为加班、挫败感、离职。这是最常见的转移方式，也是最难被计量的，因为它分散在每个人的日常里。</p>
+<p><strong>第三，股东。</strong> 表现为事故、罚款、市值波动。这是唯一会进入公开记录的一种——Equifax 事件后股价短期下跌，TSB 的故障导致巨额成本和 CEO 离职，西南航空的事故换来 1.4 亿美元的罚款。但要注意，这些案例里公司的长期估值大多恢复了，所以"事故惩罚"的威慑力远小于人们的想象。</p>
+<p><strong>第四，社会。</strong> 表现为数据泄露、服务中断、关键基础设施的脆弱。这一部分成本完全在企业的账本之外，所以它在企业的决策里权重最低。</p>
+<p>理解了这张转移表，就能理解为什么技术债如此顽固：<strong>它的成本总是落在那些没有决策权的人身上。</strong></p>
+<h2>七、治理：四个必需的制度</h2>
+<p>如果前面的分析成立，那么解决方案就不可能是"提高工程师的水平"。它必须是制度设计。我认为至少需要四个制度，缺一不可。</p>
+<p><strong>第一，可见性。</strong> 必须有人定期把"系统的健康状况"变成一个可以被讨论的数字。不需要精确，需要连续。第二章那五个指标就够了。没有可见性，一切讨论都会退化成"我觉得"。</p>
+<p><strong>第二，所有权。</strong> 每一个模块必须有一个明确的所有者（一个团队，不是一个人）。所有者对它的可维护性负责，而不只是对它的功能负责。没有所有权，就会出现第八章讲的责任真空。</p>
+<p><strong>第三，价格。</strong> 必须有一笔为"减法"支付的预算。它可以是一个固定的产能比例（比如 20%），也可以是一个专门的技术改进项目。关键是它不能被挪用，且它的产出要被验收。</p>
+<p><strong>第四，裁决。</strong> 必须有一个人在跨团队的架构争议中有最终决定权。不是委员会，是一个人。委员会在跨团队问题上倾向于"维持现状"，因为任何改变都会得罪某一方。</p>
+<p>这四条，本质上是在组织里重建一套"内部市场"：让成本可见，让责任有主，让减法有价，让争议有裁决。</p>
+<p>它们都不性感，都不会出现在技术大会的演讲里。但根据我的观察，凡是能长期保持系统健康的组织，这四条至少做到了三条。</p>
+<h2>九、市场为什么看不见技术债</h2>
+<p>有一个现象值得解释：技术债如此昂贵，但它几乎从不出现在任何公开的财务信息里。</p>
+<p>原因有三层。</p>
+<p><strong>第一层，它不构成会计科目。</strong> 财报里的资产是"软件"这个无形资产科目下的一个摊销余额，它不区分"可维护的核心系统"和"随时会崩的定时炸弹"。两个技术状况天差地别的公司，在报表上可能完全一样。</p>
+<p><strong>第二层，分析师不读代码。</strong> 卖方研究覆盖的是收入、毛利、用户数、ARPU。技术债是一个需要工程判断才能感知的东西，而证券研究行业没有这个能力，也没有这个激励——因为它无法被量化成季度预测的调整项。</p>
+<p><strong>第三层，尽调通常不深。</strong> 在并购和投资中，技术尽调是存在的，但它的重点往往是许可证合规、知识产权归属、安全漏洞、关键人员依赖。这些是"法律与风险"视角，而不是"这套系统还能不能支撑未来三年的业务"视角。而对冲基金和私募股权在收购传统企业时，最常见的做法是先做一份技术评估，然后把"系统现代化"写进投后计划——这本身就是技术债存在的一个证明：它被当作一个需要额外付钱才能解决的历史遗留问题。</p>
+<p>这个"看不见"有一个直接的后果：<strong>技术债的积累不会受到市场的即时惩罚。</strong></p>
+<p>一家公司可以连续五年不投入维护，把省下来的钱变成利润，股价上涨，管理层拿到奖金。第六年，系统开始频繁出问题，交付变慢，人才流失，但这些变化会混在"竞争加剧"、"宏观环境"这些解释里，很少有人会追溯到五年前的决策。</p>
+<p>这就是为什么"技术债"这个话题在行业里讨论了三十年，而实践几乎没有改善：<strong>它的成本从来不会以可归因的方式，返回到做出决策的人身上。</strong></p>
+<p>唯一的例外是事故。而如本章第六节所说，事故的惩罚往往在一年内就被市场消化了。所以理性的管理者会发现：<strong>不维护的期望收益是正的。</strong></p>
+<p>要改变这一点，只能靠外部约束：监管（金融、医疗、关键基础设施的可用性要求）、客户合同里的 SLA 与赔偿条款、保险（网络安全的保费与承保条件）、以及行业标准与认证。</p>
+<p>这也解释了为什么银行和航空公司的系统虽然老，但至少还在维护——不是因为他们更有远见，是因为他们被管着。</p>
+<h2>十、一个城市基础设施的类比</h2>
+<p>最后给一个类比，因为它能说服不做技术的人。</p>
+<p>一座城市的道路，是需要持续维护的。补坑、换管道、修路灯、更新排水系统。这些工作不产生任何"新东西"，没有剪彩，没有新闻，没有人靠修路成为英雄。但如果不做，城市会在二十年内衰败：交通变慢、事故变多、房价下跌、人口流出。</p>
+<p>所有城市都知道这件事，所以它们有市政维护预算，而且是<strong>法定</strong>的、不能挪用的。</p>
+<p>软件就是这家公司的道路。它不产生新的收入，但所有的收入都要从它上面经过。而当一家公司把"道路维护"当成"可以推迟的开支"时，它其实是在赌：赌这条路在我任内不会塌。</p>
+<p>有些人赌赢了。有些人赌输了，代价由接任者承担。</p>
+<p>而一座城市的伟大，往往体现在那些"没有人记得是谁修的"道路上。</p>
+</section>
+<section class="chapter" id="ch18" data-ch="18"><div class="ch-open"><div class="ch-no">第十八章</div><h1>共存：在外科手术中活着</h1><div class="ch-rule"></div></div><blockquote><p>在修改遗留代码时，你几乎总是从"不理解"开始。第一件事不是理解，是建立反馈。</p><span class="src">—— 迈克尔·费瑟斯《修改代码的艺术》的核心方法</span></blockquote>
+<p>前面十七章基本是诊断。从这一章开始开药方。</p>
+<p>先明确病人是谁：<strong>大多数读这本书的人，没有重写的预算，没有暂停需求的权力，没有权力改变考核方式，只有明天的排期和一个必须完成的需求。</strong></p>
+<p>所以这一章不谈"如何建设健康的系统"（那是下一章），只谈"如何在一座已有的山上，安全地干活，并且不把它堆得更高"。</p>
+<p>我把这套方法叫外科手术：不是城市改造，是精准的、可逆的、局部的手术。</p>
+<h2>一、第一条纪律：先建观测，再动刀</h2>
+<p>在任何改动之前，你需要知道系统现在在做什么。这不只是"读懂代码"，而是"能看到运行时的真实行为"。</p>
+<p>因为老代码的注释会骗人，文档会骗人，你自己对代码的理解也会骗人。唯一不骗人的是运行时。</p>
+<p>最低限度的观测包括三样：</p>
+<p><strong>日志。</strong> 你要改的那条路径上，有没有日志？如果没有，加上。不是加给你自己看的调试日志，是加可以长期保留的结构化日志。它会成为你理解系统的眼睛。</p>
+<p><strong>指标。</strong> 关键路径的调用量、成功率、耗时。改之前记录基线，改之后对比。没有基线，你无法判断"这次改动有没有影响"。</p>
+<p><strong>可回滚。</strong> 你的改动能不能在五分钟内撤回？如果不能，先解决这个问题，再动手。</p>
+<p>这三样东西的投入通常是一到两天。很多人会跳过这一步，因为"需求很急"。但跳过它的代价是：你会在上线后的第三天，花三天时间排查一个本可以在上线前十分钟发现的问题。</p>
+<h2>二、特征测试：给旧代码拍一张 X 光片</h2>
+<p>这是费瑟斯方法里最有价值的技术，也是被低估最严重的一个。</p>
+<p>通常我们说"写测试"，指的是"验证代码符合规格"。但在遗留系统里，规格根本不存在，你无法验证"符合"。于是很多人得出结论："没有规格就没法写测试。"</p>
+<p><strong>特征测试（characterization test）解决的就是这个问题。它不验证"应该是什么"，它记录"现在是什么"。</strong></p>
+<p>具体做法是：写一段代码，调用你要修改的那个函数，用一批有代表性的输入，把输出（包括返回值、抛出的异常、副作用）打印出来或者断言下来。跑一遍，如果通过，说明你准确地记录了当前行为；然后把断言固定下来。</p>
+<p>这一批断言的价值在于：<strong>它是一张行为快照。</strong> 之后你做的任何改动，只要让这张快照变了，测试就会红。红的含义不是"你写错了"，而是"你改变了行为，你需要确认这是否是你想要的"。</p>
+<p>这个技术的妙处在于它绕开了"理解"这个难题。你不需要先理解那八百行代码在干什么，你只需要知道它在什么输入下输出什么。理解可以慢慢来，安全先建立起来。</p>
+<p>特征测试有几个实践要点：</p>
+<ul><li><strong>覆盖奇怪的行为，而不是正确行为。</strong> 那些看起来像 bug 的分支（返回 None、吞掉异常、字段被截断），恰恰是最需要被记录的，因为它们最容易被"顺手修好"，而修好它们可能破坏别的东西。</li><li><strong>不要追求覆盖率。</strong> 覆盖你要改的那条路径就够了。特征测试是手术前的定位，不是全面体检。</li><li><strong>它可以丑。</strong> 特征测试不需要优雅，只需要稳定。硬编码的期望值、复制粘贴的构造数据，都可以接受。</li></ul>
+<h2>三、接缝：找到那个可以下刀的位置</h2>
+<p>费瑟斯另一个核心概念是"接缝"（seam）：<strong>一个你可以在不修改代码的情况下改变行为的位置。</strong></p>
+<p>最简单的接缝是函数参数、接口、环境变量、依赖注入点。复杂的接缝需要你先做一些重构（提取方法、引入接口、把静态调用改成实例调用）才能制造出来。</p>
+<p>在遗留系统里，"制造接缝"往往比"修改逻辑"更重要。因为：</p>
+<ul><li>有接缝，你可以在测试里替换掉数据库、时间、随机数、外部服务；</li><li>有接缝，你可以把新逻辑放在接缝的另一侧，而不动旧逻辑；</li><li>有接缝，你可以用开关控制走新路还是老路。</li></ul>
+<p>举一个非常典型的例子。一个八百行的下单函数，里面有数据库访问、有外部调用、有时间依赖。你想加一条新规则。</p>
+<p><strong>错误的做法：</strong> 在函数中间插一段 <code>if</code>。风险是：无法测试，无法灰度，出问题只能整体回滚。</p>
+<p><strong>正确的做法：</strong></p>
+<ol><li>把函数末尾的"计算最终价格"这一段提取成一个独立的纯函数（不访问数据库、不读时间、不调外部），参数是它需要的所有数据。</li><li>给这个纯函数写特征测试，锁住当前行为。</li><li>在新的纯函数里实现新规则，用开关控制。</li><li>在调用点根据开关选择走哪个函数。</li><li>灰度、观察、全量、删掉旧函数。</li></ol>
+<p>这个过程的每一步都是小的、可验证的、可回滚的。总耗时可能是三天而不是三小时，但它把一个"赌博"变成了一个"工程"。</p>
+<h2>四、只加不减的另一面：让"减法"变得安全</h2>
+<p>第五章讲过，屎山的核心生长机制是"只加不减"，因为修改旧代码的风险高于新增代码。要打破它，你需要让"减法"变得安全。</p>
+<p><strong>第一步是把减法拆小。</strong> 不要试图"删掉这个模块"，而是"删掉这个模块里的一个分支"。不要"合并这两个函数"，而是"让这两个函数调用同一个内部实现"。每一次减法都应该小到可以在一天内完成并验证。</p>
+<p><strong>第二步是建立"删除的证据链"。</strong> 删除任何东西之前，先回答三个问题：谁在调用它？如果调用者为零，能否通过日志确认？删掉之后如果出问题，多久能恢复？</p>
+<p>在成熟的系统里，这个过程有不同的做法：有的团队用"先标记废弃，观察三个月，再删除"；有的团队用"灰度关闭，观察一周，再删除代码"。核心逻辑是一样的：<strong>把删除变成一个可以被观测的实验，而不是一个不可逆的决定。</strong></p>
+<p><strong>第三步是给删除记功。</strong> 这是组织层面的事，但你可以从自己做起：在周报里写"删除了 1200 行死代码，构建时间减少 40 秒"，而不是只写"完成了 X 功能"。当减法开始被看见，它就会被做。</p>
+<h2>五、债务台账：让隐形成本可见</h2>
+<p>第二章说过，技术债最大的问题是不可见。你可以用最低的成本做一件事：<strong>建一份自己的债务台账。</strong></p>
+<p>不需要很正式，一个 Markdown 文件就够。每次你"绕过去"的时候，记一条：</p>
+<ul><li>日期</li><li>位置（文件/模块）</li><li>我绕过了什么（"这里加了一层 if，因为老逻辑没有测试"）</li><li>为什么（"需求今天必须上线"）</li><li>代价（"以后改这块要同时改两处"）</li><li>如果要做，大概需要多久（"补测试 + 重构，约 3 天"）</li></ul>
+<p>这份台账有三个作用：</p>
+<p><strong>第一，它让你自己保持清醒。</strong> 你会看到自己一年绕过了多少次，这个数字通常会让人吃惊。</p>
+<p><strong>第二，它让向上沟通有了材料。</strong> "我们有 47 条已知债务，其中 6 条在高风险区，全部处理需要 30 人天"——这句话比"代码很烂"有说服力一万倍。</p>
+<p><strong>第三，它是对抗正常化偏差的工具。</strong> 第十六章讲过，风险最容易被"这次也过了"慢慢抹平。台账的作用是让这些"过了"保持可见。</p>
+<h2>六、向上管理：说业务的语言</h2>
+<p>技术人员在推动质量改进时最常见的失败方式，是用技术语言说技术问题。</p>
+<p>"这个代码耦合太严重了"——管理者听到的是"你不喜欢这个代码"。 "我们需要重构"——管理者听到的是"你想做一件没有产出的事"。 "技术债太多了"——管理者听到的是"你在抱怨"。</p>
+<p>有效的表达必须转换到对方的坐标系里。三个转换：</p>
+<p><strong>把"代码质量"换成"交付速度"。</strong> 不说"这段代码很烂"，说"这个模块现在改一个字段要五天，同行是半天，我们明年的十个需求里有六个要改这里，所以会多花二十天"。</p>
+<p><strong>把"风险"换成"概率和损失"。</strong> 不说"这里可能会出问题"，说"上个月这块出了三次故障，每次平均影响两小时、约 X 个用户，如果继续这样，下个季度大概还会有十次"。</p>
+<p><strong>把"抱怨"换成"选项"。</strong> 不说"这样下去不行"，说"有两个方案：A 是保持现状，我预计明年会多出二十天返工和三次故障；B 是给我两周做一次清理，返工降到五天。你选哪个？"</p>
+<p>这个转换不是话术，是思维方式。它逼你把模糊的技术直觉变成可以被决策的东西——而在这个过程中，你自己也会更清楚哪些债务值得还，哪些其实无所谓。</p>
+<h2>七、不要成为屎山的守门人</h2>
+<p>这是本章最重要的一条，也是最容易被忽略的一条。</p>
+<p>在一座山上待久了，那个"最懂这块代码"的人会获得一种特殊地位：所有的需求都要问他，所有的故障都要找他，所有的评审都要他点头。他变成了系统的活文档，也变成了系统的瓶颈。</p>
+<p>这个位置有巨大的诱惑：它给了你安全感和不可替代性。但它是一个职业陷阱，原因有三：</p>
+<p><strong>第一，它阻止系统变好。</strong> 因为所有的知识都在你脑子里，系统无法被其他人改进；而你太忙，也没时间改进它。</p>
+<p><strong>第二，它阻止你成长。</strong> 你的价值被绑定在一块越来越旧的技术上，你的技能会随系统一起老化。</p>
+<p><strong>第三，它会让你耗尽。</strong> 你会在某一天发现自己成了一个只会说"这块不能动"的人，而这句话，正是第一章里描述的那座山最准确的特征。</p>
+<p>破解的方法只有一个：<strong>主动把你的知识外化。</strong> 写文档、写测试、做分享、带新人、在代码里留下"为什么"的注释。这些动作在短期内会让你显得"没那么不可替代"，但在长期，它们是你唯一能安全离开这座山的方式。</p>
+<p>一个健康的团队，应该以"某人不再不可替代"作为他的成就，而不是以"某人不可替代"作为他的价值。</p>
+<h2>八、三个常见错误</h2>
+<p>最后列出三个我以为最常见、也最伤人的错误。它们都发生在"想改善"的人身上。</p>
+<p><strong>第一个错误：试图一次清理干净。</strong></p>
+<p>某天你终于受不了了，决定花一个周末把那个模块彻底整理一遍。你改了 3000 行，提交了一个巨大的 PR。评审的人看不懂，只能"看起来没问题"地点了通过。上线那天，出了两个意料之外的问题，你花了一整天修。从此以后，团队对"重构"这件事的印象就是"危险"。</p>
+<p>大扫除的问题不是"改得多"，而是"改得多且没有中间状态"。正确的做法是把它切成十个小 PR，每个都能独立上线、独立回滚。这样即使某一步出了问题，损失也只限于那一步。</p>
+<p><strong>第二个错误：把重构当成个人英雄行为。</strong></p>
+<p>一个人默默重构了两周，没有告诉任何人，因为他"不想被打扰"。结果是他改动的东西和别人正在做的需求冲突了，合并时冲突几百处，最后他被迫回滚。</p>
+<p>重构是一种<strong>协调行为</strong>，不是个人行为。它需要别人知道你在动什么、为什么动、什么时候动完。哪怕只是在群里发一句"我这周会动订单的价格计算，有相关需求先跟我说"，也能避免大部分冲突。</p>
+<p><strong>第三个错误：在错误的层次上修复。</strong></p>
+<p>系统慢，于是加缓存；缓存导致数据不一致，于是加补偿任务；补偿任务重复执行，于是加去重表；去重表越来越大，于是加清理任务。每一步都在解决上一步引入的问题，系统越来越复杂，而最初的"为什么慢"从来没有被回答。</p>
+<p>这个模式的识别方法很简单：<strong>如果你发现自己在为"上一次修复"写修复，那你很可能在错误的层次上工作。</strong> 正确的做法是停下来，向上追一层，问"这个慢的根本原因是什么"。</p>
+<h2>九、心态：可持续的改进是每次 5%</h2>
+<p>最后说心态，因为技术理想主义在没有权力的时候，最容易变成自我消耗。</p>
+<p>你不可能把一座山变成平原。你能做的是：让它每年长高 10 米，而你每年削掉 12 米。</p>
+<p>这个比例听起来微不足道，但它是复利的。五年后，你的系统会比同行的系统年轻很多，而你没有做过任何"大项目"。</p>
+<p>具体来说，这意味着：</p>
+<ul><li>每次改动都顺手做一次半径内的清理（童子军规则，但严格限定半径）；</li><li>每个季度挑一个"热点文件"做一次小手术；</li><li>每年做一次依赖升级，保持可升级性；</li><li>每个月把一条债务台账上的项目变成一个有排期的任务。</li></ul>
+<p>这些动作加起来，大概占你 10% 到 15% 的时间。它们不会让你成为英雄，但它们会让你在五年后仍然愿意在这套系统上工作。</p>
+<p>而这，可能比任何一次轰轰烈烈的重写都更有价值。</p>
+</section>
+<section class="chapter" id="ch19" data-ch="19"><div class="ch-open"><div class="ch-no">第十九章</div><h1>预防：不制造屎山的工程学</h1><div class="ch-rule"></div></div><blockquote><p>任何足够先进的架构，都与它被允许的复杂度相匹配。</p><span class="src">—— 本书作者</span></blockquote>
+<p>上一章讲的是在山上怎么活。这一章讲怎么不造新的山。</p>
+<p>先说清楚目标。预防的目标不是"写出完美的代码"，那既不可能也没有必要。目标是：<strong>让复杂度的增长速度，不超过组织消化它的能力。</strong></p>
+<p>这是一个比率问题，不是一个状态问题。一个复杂度很高但消化能力同样高的系统，是健康的；一个复杂度不高但无人消化的系统，正在变成山。</p>
+<p>基于这个目标，预防可以拆成六件事。它们都是结构性的，也就是说，它们不依赖个人的自觉，而是改变"默认会发生什么"。</p>
+<h2>一、契约：把非功能要求写成可检验的承诺</h2>
+<p>第十四章的反例里，每一个长寿系统都有一个明确的、可检验的承诺：SQLite 的文件格式兼容、Linux 的不破坏用户空间、JPL 的可静态验证。</p>
+<p>大多数团队的质量目标之所以无效，是因为它们不可检验。"提高代码质量"、"保证系统稳定"、"注重可维护性"——这些话无法被证伪，所以无法被管理。</p>
+<p>可检验的契约长这样：</p>
+<ul><li>"任何对外接口的变更，必须保持向后兼容至少两个大版本。"</li><li>"核心链路的 P99 延迟不得超过 300 毫秒，超过则视为故障。"</li><li>"任何模块的删除，必须先经过三个月的废弃期，并在日志中确认零调用。"</li><li>"新代码的测试覆盖率不得低于所在模块的现有水平，不得拉低平均值。"</li></ul>
+<p>这四条的共同点是：它们是<strong>可以被自动化检查的</strong>（至少部分可以），因此它们不需要有人在会上反复强调。</p>
+<p>一个团队如果有三到五条这样的契约，它的默认行为就会改变。因为它不需要每次做道德判断，它只需要遵守规则。</p>
+<h2>二、验证：把"我觉得没问题"变成"系统说没问题"</h2>
+<p>测试那一章讲过为什么测试总是在预算谈判中输。预防的角度看，关键不是"多写测试"，而是<strong>让验证成为不可绕过的门槛</strong>。</p>
+<p>具体来说，有三层门槛：</p>
+<p><strong>第一层：提交时。</strong> 单元测试必须通过，静态检查必须通过，格式必须统一。这一层的作用是挡住 80% 的低级问题，成本几乎为零（跑一遍几秒钟），关键是它必须<strong>不可跳过</strong>。一个可以被 <code>--no-verify</code> 跳过的钩子，等于没有钩子。</p>
+<p><strong>第二层：合并时。</strong> 代码评审 + 集成测试。这一层挡住的是"逻辑上说得通但实际不成立"的问题。评审的关键不是"找 bug"，而是"让另一个人理解这次改动"——理解的过程本身就会暴露问题。</p>
+<p><strong>第三层：发布时。</strong> 灰度、金丝雀、自动化回滚。这一层挡住的是"测试环境无法复现"的问题。它的前提是可观测性：你必须能在发布后五分钟内知道"这次发布有没有让错误率上升"。</p>
+<p>这三层里，最容易被跳过的是第二层，因为评审需要人的时间；最容易被形式化的是第一层，因为覆盖率可以被刷；最容易被忽略的是第三层，因为很多团队没有灰度能力。</p>
+<p>一个务实的建议：<strong>如果资源有限，优先建第三层。</strong> 因为可观测性 + 快速回滚，能让你在"测试不完全"的情况下依然安全地发布。这也是为什么很多高速迭代的团队，测试覆盖率并不高，但事故很少——他们把安全网放在了生产环境。</p>
+<h2>三、增量：每一步都必须可交付</h2>
+<p>这一条已经在第十章和第十四章反复出现过，这里给出它的操作形态。</p>
+<p>增量的反面不是"大",而是"不可交付的中间状态"。一个需要三个月才能上线的分支，不管它被拆成多少个提交，它都是一个大变更，因为在这三个月里，它不能被验证、不能被使用、不能被回滚。</p>
+<p>判断一个变更是否"增量"，标准是：<strong>它能不能在明天就上线，并且比今天更好？</strong></p>
+<p>按这个标准，很多"小步快跑"其实是假的：把一个大功能拆成十个提交，但十个提交都不能单独上线，那它依然是一个大变更，只是提交记录好看一点。</p>
+<p>真正的增量，通常需要两个技术手段配合：</p>
+<p><strong>特性开关（feature flag）。</strong> 让代码可以先上线但不生效。这样你可以把"部署"和"发布"分开，部署随时可以做，发布由开关控制。这也让"删掉开关"成为一个必须被跟踪的任务——否则开关会永久留存，变成新的技术债。</p>
+<p><strong>绞杀式替换。</strong> 新旧两条路径同时存在，流量逐步迁移。它要求新旧路径的行为可以被对比，所以它天然要求可观测性。</p>
+<p>这两个手段都有一个共同的成本：它们会增加系统的复杂度（多了一条路径、多了一个开关）。所以它们必须配套一条纪律：<strong>每引入一个开关，就必须有一个删除它的日期。</strong></p>
+<h2>四、限界：明确"我们不做什么"</h2>
+<p>这是我见过的最有效、也最少被实践的一条。</p>
+<p>大多数团队在规划时会列"要做什么"，很少列"不做什么"。但系统的复杂度，主要由"它做了多少件事"决定，而不是"它做得多好"。</p>
+<p>一个明确的"不做清单"应该包含三类：</p>
+<p><strong>第一类：不做支持。</strong> "我们不做多租户"、"我们不做离线模式"、"我们不支持自定义字段"。这些边界一旦写明，就可以在需求进来时直接引用，而不需要每次重新辩论。</p>
+<p><strong>第二类：不做优化。</strong> "这个接口的 QPS 上限是 500，超过就限流，我们不做无上限扩容"。这避免了为极端场景付出不成比例的复杂度。</p>
+<p><strong>第三类：不做兼容。</strong> "我们不支持 IE"、"我们不兼容 2019 年之前的数据格式"。这避免了历史包袱无限累积。</p>
+<p>这里有一个反直觉的观察：<strong>"做什么"的决定会让系统变大，"不做什么"的决定会让系统变简单，而后者从来不会出现在任何人的 KPI 里。</strong></p>
+<p>所以"不做清单"必须由有权力的人维护，通常是技术负责人。它必须被写下来、被引用、被更新，否则它只是一次会议上的口头共识。</p>
+<p>与这条相关的一个概念是"无聊技术"（boring technology）。丹·麦金利（Dan McKinley）在 2015 年提出"创新代币"的比喻：每个团队只有有限的几枚代币，用在真正需要创新的地方，其他地方一律用最成熟、最无聊、最不容易出问题的技术。</p>
+<p>这个比喻的价值在于它把"技术选型"从"哪个更先进"变成了"我们愿意在哪里付出学习成本"。一个团队如果在前端框架、数据库、消息队列、容器编排上同时创新，它一定会在某个地方崩掉，因为它没有足够的消化能力。</p>
+<h2>五、所有权：让每一行代码都有主人</h2>
+<p>第五章讲过知识集中，第八章讲过责任真空。预防的角度看，核心是<strong>所有权的明确性</strong>。</p>
+<p>一个健康的系统，每一个模块都有一个明确的所有者团队。这个"所有者"的含义不是"只有他们能改"，而是：</p>
+<ul><li>他们对这个模块的可维护性负责，不只是功能；</li><li>别人要改这个模块，需要他们评审；</li><li>这个模块出问题，他们是第一责任人；</li><li>他们对这个模块的废弃有决定权。</li></ul>
+<p>所有权的最大敌人是"共享"。共享的库、共享的表、共享的配置、共享的集群——这些东西在组织上没有一个明确的主人，于是它们的质量由"最后改它的人"决定。</p>
+<p>不是说不能共享，而是共享必须有一个明确的所有者，且这个所有者要有能力对使用方施加约束（比如接口变更的兼容性要求）。</p>
+<h2>六、删除：把减法变成一项常规工作</h2>
+<p>这一条在第五章和第十八章都提过，这里把它上升为制度。</p>
+<p><strong>一个没有删除机制的系统，必然会变成山。</strong> 因为它只能增加，而增加是复杂度的唯一来源。</p>
+<p>删除机制包含三个部分：</p>
+<p><strong>第一部分：发现。</strong> 定期扫描死代码、未使用的接口、无人访问的配置、过期的开关。这些扫描大部分可以自动化。</p>
+<p><strong>第二部分：验证。</strong> 删除前必须确认零调用。方法包括：静态分析、日志观察、灰度下线。这三个手段的组合可以覆盖绝大多数情况。</p>
+<p><strong>第三部分：配额。</strong> 这是最关键的一步。设定一个目标，比如"每个季度删除的代码行数不少于新增的 10%"。这个数字不需要精确，它的作用是把"删除"从"有空再说"变成"有指标的事"。</p>
+<p>有些公司把这件事做成了文化，比如定期的"代码清理周"、把死代码清理纳入晋升标准、在代码健康度看板上公开各团队的"增删比"。这些做法的共同点是把一件没有即时收益的事，变成了有社会可见度的事。</p>
+<h2>七、组织：四条配套</h2>
+<p>技术实践需要组织配套，否则它们会被"紧急需求"冲垮。四条：</p>
+<p><strong>第一，固定的技术产能。</strong> 每个迭代留出 15% 到 20% 的容量用于非功能性工作。它必须进入排期系统，必须被验收，不可被挪用。</p>
+<p><strong>第二，可维护性进入验收标准。</strong> 一个需求的"完成"，不只是"功能可用"，还包括"有测试、有文档、没有引入新的已知债务"。这一条如果只写在规范里，就不会被执行；它必须进入验收清单。</p>
+<p><strong>第三，无责复盘。</strong> 事故复盘如果变成追责，那么所有人都会隐瞒信息，而复盘的全部价值就在于信息。无责不是不追究系统性问题，而是把"人"和"系统"分开：人的失误是系统设计的一部分，要改的是系统。</p>
+<p><strong>第四，一个人对架构负责。</strong> 不是委员会。委员会在跨团队争议中倾向于维持现状，因为任何改变都会得罪人。</p>
+<h2>八、AI 时代的新变量</h2>
+<p>必须谈一下这件事，因为它正在改变屎山的生产函数。</p>
+<p>AI 编程助手让"新增代码"的成本大幅下降。这对生产力是好事，但它对本书讨论的问题有一个明确的负面影响：<strong>它让"只加不减"变得更加划算。</strong></p>
+<p>当生成一段新代码只需要几秒钟，而理解并修改一段旧代码仍然需要几小时，那么"复制一份改改"相对于"重构原有逻辑"的成本优势会进一步扩大。前面第五章讲过，屎山的核心生长机制就是"新增比修改便宜"，而 AI 正在把这个差距拉大。</p>
+<p>同时，AI 也在另一方面提供工具：它可以帮你读旧代码、生成特征测试、解释一段逻辑的作用、找出相似代码。这些能力恰好对应第十八章的方法。</p>
+<p>所以我的建议很具体：</p>
+<p><strong>把 AI 用在"理解"和"验证"上，而不是"生产"上。</strong> 让它帮你写特征测试、帮你解释这段八百行的函数、帮你找出重复的实现、帮你生成删除前的影响分析。这些用法会降低"修改旧代码"的成本，从而改变那个让屎山生长的比率。</p>
+<p>而如果只是用它来更快地生成新功能，那么你只是在用更快的速度堆山。</p>
+<h2>九、小团队的版本</h2>
+<p>上面这些东西，听起来像是需要一个大公司才能做的：产能配额、平台团队、架构评审、度量看板。</p>
+<p>但小团队往往更容易做对，因为沟通成本低、没有跨部门博弈、决定可以被一个人拍板。一个五人的团队如果愿意，可以在一个月内建立起前面所有机制的简化版。</p>
+<p>一个最小可行集，只有五条：</p>
+<p><strong>一，把"为什么"写进提交信息。</strong> 零成本，长期收益极高。这条如果只能做一件，就做这件。</p>
+<p><strong>二，每个迭代留半天做"附近清理"。</strong> 不是大重构，是"改到哪儿就顺手把那儿整理一下，半径不超过这个函数"。半天听起来很少，但一年五十周就是二十五天。</p>
+<p><strong>三，每周挑一个热点文件看一遍。</strong> 不需要改，只需要读，并且把你理解的东西写进注释或文档。这个动作的价值在于建立"全局感"，而全局感是预防的前提。</p>
+<p><strong>四，每年做一次依赖升级。</strong> 哪怕不改任何东西，也要保持"能够升级"这个状态。</p>
+<p><strong>五，每季度删一次东西。</strong> 死代码、没人用的接口、过期的开关、三个月没访问的配置。删除是所有维护动作里性价比最高的，因为它同时降低了复杂度和未来的工作量。</p>
+<p>这五条加起来，占用的时间不超过 10%。它们不会让你的系统变成教科书，但它们会让你的系统在五年后仍然可以修改。</p>
+<p><strong>小团队的优势在于，你不需要说服任何人。</strong> 大公司要推动这五条，需要开三个会、写两份文档、说服两个部门；小团队今天下午就可以开始，明天就能看到第一个提交信息里的"为什么"。</p>
+<p>而一旦这些习惯建立起来，它会自我强化：一个新同事入职，看到所有人都在提交信息里写理由，他会跟着写；看到每个季度都有人删代码，他会觉得删代码是正常的事。</p>
+<p><strong>文化不是被宣讲出来的，是被模仿出来的。</strong></p>
+<h2>十、预防的经济学</h2>
+<p>最后要说清楚一件事：预防的所有措施，成本都在当下，收益都在未来，而且收益是不可见的（"没有发生的事故"）。</p>
+<p>这意味着预防永远会在预算谈判中处于劣势。所以它不能靠说服，只能靠制度——把预防的成本变成一笔固定的、不可挪用的支出，就像城市的道路维护预算。</p>
+<p>这笔支出不需要很大。根据我的观察，一个团队如果能稳定地把 15% 到 20% 的产能用于"不产生新功能"的工作，它就能维持系统的基本健康。低于 10%，系统会缓慢腐化；高于 30%，业务会抱怨技术团队不干正事。</p>
+<p>15% 到 20%，这是一个很小的数字。但它需要每年、每季度、每个迭代都被坚持，而坚持一件事十年，比做一件大事难得多。</p>
+<p>下一章讨论那个最贵的决定：重构还是重写。</p>
+</section>
+<section class="chapter" id="ch20" data-ch="20"><div class="ch-open"><div class="ch-no">第二十章</div><h1>抉择：重构还是重写</h1><div class="ch-rule"></div></div><blockquote><p>先做最容易失败的那部分，如果它失败了，你就省下了后面的全部投入。</p><span class="src">—— 一种在工程决策中被反复验证的排序原则</span></blockquote>
+<p>这是全书最贵的一章。</p>
+<p>因为一个错误的决定，代价不是几个月的工时，而是三年。而这三年里，竞争对手在前进，团队在流失，业务的窗口在关闭。第十章那些案例的共同点，不是"重写很糟"，而是"错误的决定被执行了三年"。</p>
+<p>所以这一章不给答案，给一个可以复用的判断流程。它的目标是：<strong>让你的团队在三个月内做出一个可以在三年后回看的决定。</strong></p>
+<h2>一、先分清动机：你真的想换代码吗</h2>
+<p>在讨论方案之前，先问一个不太好回答的问题：<strong>你想重写，是因为代码，还是因为别的东西？</strong></p>
+<p>我见过的重写冲动，动机大致有四类，而它们的正确解法完全不同。</p>
+<p><strong>动机一：结构问题。</strong> 代码耦合、没有测试、改不动。这是最"正当"的一类，但它的正确解法通常是重构或绞杀，而不是重写（第十章讲过原因）。</p>
+<p><strong>动机二：技术栈过时。</strong> 语言没人维护、框架停止更新、招不到人。这是重写最合理的理由之一。但要注意，"技术栈过时"的正确解法往往是<strong>迁移</strong>——把同一套业务逻辑搬到新平台上，而不是重新设计业务逻辑。这两件事的工作量差一个数量级，而人们经常把它们混在一起。</p>
+<p><strong>动机三：业务模型变了。</strong> 公司现在做的是另一件事，旧的领域模型从根本上不匹配。这种情况下，重写可能是对的，因为你要重写的不是代码，是理解。</p>
+<p><strong>动机四：人和政治。</strong> 不想再和某个团队合作、想摆脱某个"不可替代"的人、想借一个新项目重整权力结构。这一类动机极少被说出口，但它在现实中的占比不低。</p>
+<p>动机四之所以危险，是因为它<strong>伪装成动机一二三</strong>。立项书里写的是"架构腐化严重"，实际原因是"我们不想再受制于那个团队"。而重写不会解决人的问题——那些人、那些流程、那些考核方式，会完整地搬到新项目里，然后在三年内把新系统变成旧系统的样子。</p>
+<p>所以第一个判断是：<strong>如果重写的核心动机是动机四，那么不要重写，去解决组织问题。</strong> 换代码是最贵的逃避方式。</p>
+<h2>二、五个成功条件</h2>
+<p>如果动机是一、二、三，那么进入下一层判断。根据第十章的案例分析，重写的成功需要五个条件同时成立。少于三个，不要做。</p>
+<p><strong>条件一：业务处于相对稳定期。</strong> 重写是一场战争，你不能同时打两场。如果公司正在经历剧烈的业务变化（新市场、新监管、大规模并购），那么重写会在中途被需求冲垮——因为你造的船还没下水，海已经变了。</p>
+<p><strong>条件二：有一个可验证的等价性标准。</strong> 你需要能够回答"新系统是否和旧系统行为一致"。这通常意味着：旧系统的行为可以被记录（有日志、有数据、有可对比的输入输出）。如果没有这个，你无法判断新系统是否"至少不比旧的差"，而这是切换的前提。</p>
+<p><strong>条件三：有独立的团队和预算。</strong> 重写团队不能是维护旧系统的那批人。如果同一批人既要维持旧系统又要造新系统，结果是两边都做不好（第十章"双轨期资源摊薄"）。这是一条硬约束，很多项目失败就败在这里。</p>
+<p><strong>条件四：有可用的切割线。</strong> 系统能否被切成若干块，逐块替换？如果系统是一个真正的大泥球，没有任何可分离的部分，那么只能全量切换，而全量切换的风险是指数级的。</p>
+<p><strong>条件五：组织能承受一次失败。</strong> 这不是说"我们要有信心"，而是说：如果这个项目晚一年、超支一倍，公司会不会死？如果会，那么你不该用重写这种方式赌，应该用更保守的方式（绞杀、缩小范围、买）。</p>
+<p>这五条里，条件三和条件四是最常被忽略的，也是最致命的。</p>
+<h2>三、被忽略的第三个选项：缩小范围</h2>
+<p>在"重构"和"重写"之间，有一个选项几乎从不出现在讨论里，但它经常是最优解：<strong>砍掉一部分功能。</strong></p>
+<p>理由很简单：大多数运行了十年以上的系统，都有一批"没人用但必须维护"的功能。它们占据代码量的 30% 到 50%，贡献不到 5% 的使用量，但它们的存在让整个系统的复杂度翻倍——因为它们引入了额外的数据模型、额外的权限、额外的边界条件。</p>
+<p>如果你能把这些功能下线，你的"重写"实际上变成了"重写剩下的那一半"，工作量减半，风险减半。而且下线功能本身，就是一次对系统的简化。</p>
+<p>这个选项之所以不被考虑，是因为它需要业务方同意，而业务方通常会说"这个功能还有客户在用"。这时候需要的不是技术论证，是数据论证：<strong>过去十二个月，这个功能有多少活跃用户？产生了多少收入？维持它的成本是多少？</strong></p>
+<p>我见过不止一次，这样的数据一摆出来，那些"还有客户在用"的功能，实际的活跃用户是三个，而这三个客户愿意迁移到替代方案。</p>
+<p>所以第三个选项应该被正式地放进决策流程：<strong>在评估重构和重写之前，先评估"哪些功能可以不要"。</strong></p>
+<h2>四、第四个选项：买</h2>
+<p>如果这个系统做的事情是"行业通用能力"（HR、财务、客服工单、监控、日志、CI/CD、身份认证），那么第四个选项是买一个成熟产品，或者用成熟的开源方案。</p>
+<p>Build vs Buy 的判断标准，不是"自己做更便宜"（短期看通常是的），而是"这件事是不是我们的核心竞争力"。</p>
+<ul><li>如果你的公司是电商，那么商品推荐算法是核心竞争力，订单系统是，但工单系统不是。</li><li>如果你的公司是银行，那么核心账务是，但内部报销系统不是。</li></ul>
+<p>把非核心的能力自己做，等于自愿承担一份长期的维护债，而且你永远做不过专业厂商。这个道理谁都懂，但实践中，"自己做"依然很常见，原因通常是：采购流程太慢、预算科目不对、或者某个部门想保留自己的团队。</p>
+<p>这些都是组织问题，但它们会以"技术债"的形式沉淀下来。</p>
+<h2>五、如果决定重写：怎么让它不死</h2>
+<p>假设五个条件都成立，你决定重写。那么接下来的问题不是"怎么写代码"，而是"怎么管理这个项目不死"。</p>
+<p><strong>第一，把"最容易失败的部分"放在最前面。</strong> 不要先做那些你熟悉的、有把握的模块，先做那个你最不确定的：数据迁移、性能、第三方集成、那个没人懂的旧模块。如果它会失败，让它在前三个月失败，你还能掉头。</p>
+<p><strong>第二，设计并行验证。</strong> 新系统在初期应该"影子运行"：接收同样的输入，产生输出但不生效，与旧系统的输出对比。这个方法能把"行为不一致"从上线后的问题变成上线前的问题。</p>
+<p><strong>第三，预设放弃条件。</strong> 在项目开始时就写下：如果六个月后我们还没有完成 X，或者数据迁移的差异率高于 Y，我们就停止这个项目，转向绞杀。这个约定必须在项目顺利的时候写，因为不顺利的时候没人愿意写。</p>
+<p>这个做法在项目管理里叫"事前验尸"（pre-mortem）：在项目开始前，假设它已经失败了，然后写下失败的原因。它的价值在于让团队在还有退路的时候，就承认退路的存在。</p>
+<p><strong>第四，里程碑必须可交付。</strong> 不要设"完成核心模块"这种里程碑，要设"新系统的订单查询能承接 1% 的流量"这种里程碑。前者无法验证，后者可以。</p>
+<p><strong>第五，给旧系统留维护预算。</strong> 这一点最容易被忽略。重写期间，旧系统还在承载 100% 的业务，它需要被维护、被修 bug、被应对监管变更。如果你把维护的人抽走，旧系统会出事，而出事会迫使你暂停重写，形成恶性循环。</p>
+<h2>六、如果决定重构：怎么让它有终点</h2>
+<p>重构的问题不是"难"，是"没有终点"。它不像重写有一个上线日，它是一系列小改动，而小改动很容易被无限期打断。</p>
+<p>让重构有终点的三个做法：</p>
+<p><strong>第一，以"热点"为单位，不以"模块"为单位。</strong> 不要"重构订单模块"（太大），要"重构下单路径上的价格计算"（有明确边界，有明确收益）。</p>
+<p><strong>第二，每次重构都要有一个可测量的目标。</strong> "把这个接口的 P99 从 800ms 降到 200ms"、"把改这个字段需要改的文件数从 7 个降到 2 个"。没有目标的忙重构，会在三个月后失去支持。</p>
+<p><strong>第三，公开进度。</strong> 重构的收益是隐性的，所以必须被显性化：每月公布"热点文件减少了几个"、"平均改动半径缩小了多少"。这不是为了邀功，是为了让组织知道这件事在推进，否则它会被"更紧急的事"挤掉。</p>
+<h2>七、决策流程：一张可以照着走的表</h2>
+<p>把上面的内容压缩成一个流程，可以这样走：</p>
+<p><strong>第一步，量化现状。</strong> 用第二章那五个指标，加上"过去一年的事故数"和"改一个典型需求需要的天数"。不要用形容词。</p>
+<p><strong>第二步，明确动机。</strong> 写下这次决策要解决的具体问题（"改一个字段要五天"），而不是笼统的"代码太烂"。</p>
+<p><strong>第三步，列出所有选项。</strong> 至少五个：维持现状、局部重构、砍功能、买/换、重写。给每个选项估一个成本和风险区间。</p>
+<p><strong>第四步，检查五个条件。</strong> 对"重写"这一项，逐条打勾。少于三条，划掉。</p>
+<p><strong>第五步，先做最便宜的那个实验。</strong> 比如：先花两周做一次"砍功能"的可行性分析，或者先花一个月做一次局部重构看效果。用实验结果修正估算。</p>
+<p><strong>第六步，写下放弃条件。</strong> 在开始前写下"什么情况下我们停止"，并写明谁来宣布。</p>
+<p><strong>第七步，公开决定和理由。</strong> 让所有受影响的人知道为什么选了这个，以及下次什么时候复核。</p>
+<p>这七步不保证你选对，但它保证你的决定是<strong>可被检验的</strong>。而一个可被检验的决定，即使错了，也能早一点被发现。</p>
+<h2>九、把决定写成一页纸</h2>
+<p>最后给一个模板。它不长，但如果你每次做重大技术决策时都填一遍，三年后你会有一样非常值钱的东西：<strong>一份可以复盘的决策史。</strong></p>
+<p>模板有七个字段：</p>
+<p><strong>背景。</strong> 发生了什么，为什么现在要做决定。用事实，不用形容词。</p>
+<p><strong>可量化的现状。</strong> 改一个典型需求需要几天、过去半年事故几次、核心链路的 P99 是多少、新人上手要几周。这些数字不需要精确，但必须有。</p>
+<p><strong>选项。</strong> 至少三个，包括"什么都不做"。每个选项写上成本和风险区间，区间要宽，因为你不确定。</p>
+<p><strong>决定。</strong> 选了哪个，一句话说清。</p>
+<p><strong>关键假设。</strong> 这个决定成立的前提是什么。比如"我们假设业务在未来十二个月不会有大的模式变化"、"我们假设数据迁移的差异率可以控制在万分之一以内"。</p>
+<p><strong>放弃条件。</strong> 什么情况下我们停止或回退，由谁宣布。</p>
+<p><strong>复核时间。</strong> 什么时候回来看这个决定，看什么指标。</p>
+<p>这七个字段里，最有价值的是"关键假设"和"放弃条件"。因为三年后回看时，你几乎不会记得当时为什么选了这个方案，但你会立刻看出"当初的假设错了"或者"当初假设对了但我们没做到"。</p>
+<p>这两种失败完全不同：前者是判断失误，后者是执行失误。而组织如果不区分这两者，就会从每次失败里学到错误的东西——把执行问题归因为判断问题，于是下次变得更保守；或者把判断问题归因为执行问题，于是下次换一批人再犯一遍。</p>
+<h2>十、最后：决策的政治</h2>
+<p>技术决策从来不只是技术的。它有预算、有权力、有面子。</p>
+<p>所以最后一节讲一点"如何让正确的决定被批准"。三条建议：</p>
+<p><strong>第一，用风险的语言，不用技术的语言。</strong> "这套系统的架构已经腐化"没人听得懂；"我们明年有六个需求要改这块，按现在的速度会晚两个月，而且每次上线的故障概率是 30%"——这句话能被听懂，也能被记录。</p>
+<p><strong>第二，提供选项，不要提供判断。</strong> 不要说"我们必须重写"，要说"这是三个方案的成本和风险，我建议第二个，理由是……"。前者是请求批准，后者是提供决策材料。后者的通过率高得多。</p>
+<p><strong>第三，把决定写下来。</strong> 谁批准的、基于什么信息、预期是什么、什么时候复核。这不是官僚主义，这是让三年后的人（可能是你自己）知道当时为什么这么选。</p>
+<p>因为三年后，当有人问"当初为什么重写"时，一份写着"因为改一个字段要五天，我们估计重构需要六个月，重写需要九个月，我们赌重写能带来更长的寿命"的文档，比任何回忆都有价值。</p>
+</section>
+<section class="chapter" id="ch21" data-ch="21"><div class="ch-open"><div class="ch-no">结语</div><h1>在熵增的世界里做园丁</h1><div class="ch-rule"></div></div><blockquote><p>我们对未来的同行负有义务：不要留给他们一个我们自己不愿意接手的系统。</p><span class="src">—— 本书作者</span></blockquote>
+<p>回到开头那个场景。</p>
+<p>一个风和日丽的周二上午，你接到一个任务：给"用户中心"加一个字段。你打开那个四千三百行的文件，加了一行，跑测试，没报错，提交，上线。</p>
+<p>这本书从头到尾，就是在解释这个上午发生了什么。</p>
+<h2>山不是被设计的，是被选择的</h2>
+<p>我们花了二十章，拆解了七种成因、十几个案例、五种规律。如果要把它们压缩成一句话，我会这样说：</p>
+<p><strong>屎山不是某个人做错了一个大决定，而是很多人在很多个小决定上，各自做出了局部最优的选择。</strong></p>
+<ul><li>需求变更时，选择"先加个判断"，因为改结构太慢；</li><li>工期紧张时，选择"先上线，后面补"，因为后面永远有空；</li><li>人员交接时，选择"讲两小时"，因为写文档太耗时；</li><li>没有测试时，选择"多加一层流程"，因为流程比测试更容易被批准；</li><li>架构被绕过时，选择"这次特殊"，因为拦下来会得罪人；</li><li>分不清是谁的责任时，选择不表态，因为表态会惹麻烦。</li></ul>
+<p>每一个选择，单看都合理。它们的总和，是一座山。</p>
+<p>这就是为什么"找到那个写烂代码的人"从来解决不了问题——因为不存在这样一个人。存在的是一群在约束下做出了正确局部决策的人，以及一个从来没有人为"整体"负责的结构。</p>
+<h2>三个必须记住的比率</h2>
+<p>如果这本书只能留下三个数字，我希望是这三个比率。</p>
+<p><strong>第一个是增删比。</strong> 每写十行新代码，删掉几行旧的。健康的系统在 0.3 到 0.6 之间，垂死的系统接近 0。这个比率比任何代码质量指标都更能预测一个系统的寿命，因为它衡量的是"消化"而不是"产出"。</p>
+<p><strong>第二个是产能比。</strong> 每个迭代有多少产能用于不产生新功能的工作（测试、清理、文档、重构）。健康值 15% 到 20%。低于 10%，系统会缓慢腐化；等于 0，系统只是还没到期。</p>
+<p><strong>第三个是事故比。</strong> 最近半年的事故数，与过去三年的事故总数相比。如果半年接近三年，你正站在悬崖边上——不是"可能会掉下去"，是"已经在掉"。</p>
+<p>这三个数字都不精确，都不需要工具，都可以在一周内拿到。它们的价值不在于准确，在于<strong>连续</strong>。一条连续三个点的曲线，能说服的人比一百页 PPT 多。</p>
+<h2>关于速度的误解</h2>
+<p>有一个观念需要被纠正：<strong>质量与速度是对立的。</strong></p>
+<p>这个观念在短期内成立，在长期内是反的。</p>
+<p>短期：为了快，跳过测试、跳过评审、跳过设计，确实更快。 长期：因为跳过，系统变得难以修改，每一次修改都要更多时间，于是更慢。</p>
+<p>所以真实的曲线是：<strong>先快，后慢，越来越慢，直到某个点之后，无论投入多少人都无法加速。</strong></p>
+<p>这就是为什么那些"以速度著称"的团队，往往在两三年后突然变得极慢；而那些看起来"谨慎"的团队，五年后的速度反而更快。不是谨慎带来了速度，是<strong>可持续的速度</strong>带来了速度。</p>
+<p>这也是为什么我不喜欢"技术债"这个词的消极用法。债不是负担，债是一种杠杆。用得好，它能让你在窗口期抢到时间；用不好，它会让你在三年后破产。区别不在于借不借，在于<strong>你有没有一个还的计划</strong>。</p>
+<h2>关于人的部分</h2>
+<p>写这本书的过程中，我反复想到一件事：那些最难看的代码，往往是在最难的处境下写出来的。</p>
+<p>那个在凌晨三点加了五层 <code>if</code> 的工程师，他不是不知道怎么写得更好。他知道，但他也知道，如果今晚不上线，第二天早上会有几十个人被客户骂。他做了一个在当时唯一可行的选择，然后那个选择留了下来，变成了山的一层。</p>
+<p>我在书里尽量不用嘲讽的语气讲这些代码，因为我知道每一段代码背后都有一个人，一个深夜，一个不得已。</p>
+<p>这不意味着我们要为糟糕的代码辩护。它意味着，当我们讨论"如何不制造屎山"时，我们的对手不是那些写代码的人，而是那些让人不得不在凌晨三点做选择的结构：不合理的排期、缺失的测试、没有权力的技术负责人、只考核交付不考核健康的制度。</p>
+<p><strong>如果一本书把问题归因于个人，它就只是道德批评；如果它把问题归因于结构，它才有可能成为工程学。</strong></p>
+<h2>一个不浪漫的结论</h2>
+<p>这本书没有给出"如何消灭屎山"的答案，因为它不存在。</p>
+<p>软件系统会持续变复杂，这是它存在的代价。你能做的，是让复杂度的增长速度慢于你的消化能力，让山保持可通行，让下一代人接手时，不至于站在悬崖边。</p>
+<p>这项工作有几个特点：它没有竣工日，没有庆功会，没有人在年会上感谢你删掉了三千行死代码；它的成果表现为"什么都没发生"，而"什么都没发生"是无法被展示的。</p>
+<p>它是一项园丁的工作。园丁不会"完成"一座花园，他只是每周修剪、除草、扶正被风吹倒的枝条。十年后，花园还在，而且比十年前更好，但没有一个时刻可以被称作"完成"。</p>
+<p>如果你接受这一点，你会发现这份工作有一种安静的确定性：<strong>你做的每一件小事，都在真实地改变这座山的形状。</strong></p>
+<h2>如果只能改一件事</h2>
+<p>如果这本书太长，你只打算做一件事，那么我建议你做的不是重构，不是加测试，也不是写文档，而是：</p>
+<p><strong>建立一条"五分钟内能判断这次发布是否出问题"的能力。</strong></p>
+<p>理由是，这一件事同时解决了四个问题。</p>
+<p>它逼你建立可观测性，而可观测性是你理解旧系统的唯一可靠途径。它逼你把发布拆小，因为大发布无法在五分钟内判断。它降低了每次改动的风险，于是"敢改"这件事变得可能，而"敢改"是所有后续改进的前提。最后，它让你的团队第一次有了"我们可以安全地改变这个系统"的体验，而体验会改变行为，比任何宣讲都有效。</p>
+<p>这件事的成本大概是一到两个月：接入日志、加关键指标、配告警、做灰度、写回滚脚本。它不会让代码变干净，它不会减少一行技术债，它在任何报表上都表现为"没有产出"。</p>
+<p>但它是所有其他事情的地基。因为在一个"改了就不知道会不会坏"的系统里，没有人会愿意做任何改进——包括你自己。</p>
+<h2>回到那个上午</h2>
+<p>现在回到那个文件。</p>
+<p>你还是只加了一行。但这次，你在加之前先写了三个测试，把这段逻辑的当前行为锁住；你在加之后顺手删掉了一段调用次数为零的死代码；你在提交信息里写了"为什么"，而不是"改了什么"；你在债务台账上记了一条"这里还有两个分支没有测试，约需半天"。</p>
+<p>山没有变矮。它甚至还是那么高。</p>
+<p>但它今天没有长高。而明天，你还会来。</p>
+<p>如果每一个在这座山上工作的人，都能让它每年少长一米，那么十年后，它就还在可通行的范围内。那时候会有新的人来接手，他们不会知道你做过什么，他们只会觉得"这个系统虽然老，但还能改"。</p>
+<p>这就是一个工程师能给未来留下的、最实在的东西。</p>
+<p>不是一段漂亮的代码，不是一个完美的架构，而是一个<strong>还能被修改的系统</strong>。</p>
+<p>那意味着，后来的人还有得选。</p>
+</section>
+<section class="chapter" id="ch22" data-ch="22"><div class="ch-open"><div class="ch-no">附录</div><h1>体检表、术语与延伸阅读</h1><div class="ch-rule"></div></div><blockquote><p>所有的自我评估都有偏差。但一条连续的曲线，比一次精确的测量更有用。</p><span class="src">—— 本书作者</span></blockquote>
+<h2>附录一：屎山体检表</h2>
+<p>以下二十道题，用于快速判断一个系统的状态。每题按 0 分、1 分、2 分打分（0 = 符合描述、1 = 部分符合、2 = 完全不符合），总分 40 分。</p>
+<p><strong>可修改性</strong></p>
+<ol><li>给核心业务加一个中等复杂度的字段，需要改动的文件不超过 5 个。</li><li>任意一个模块的修改，都能在一天内完成并验证。</li><li>团队里没有人用"这块不能动"来描述一个业务模块。</li><li>你能在一小时内画出主要模块的依赖关系图，且图中没有循环。</li></ol>
+<p><strong>可验证性</strong></p>
+<ol><li>核心链路有自动化测试，且测试挂了会被当作阻塞问题处理。</li><li>部署之后五分钟内，你能判断这次发布是否引入了问题。</li><li>任何一次发布都可以在十分钟内回滚。</li><li>团队里没有"这个测试一直挂着，没事"这种共识。</li></ol>
+<p><strong>可理解性</strong></p>
+<ol><li>新入职的工程师能在四周内独立完成第一个中等需求。</li><li>每一个"只有一个人懂"的核心模块，不超过两个。</li><li>重要的技术决定有书面记录，且记录了当时的取舍理由。</li><li>提交信息里能读到"为什么"，而不只是"改了什么"。</li></ol>
+<p><strong>可演化性</strong></p>
+<ol><li>主要依赖在过去十二个月内升级过。</li><li>每季度删除的代码行数，不少于新增的 10%。</li><li>过去一年完成过至少一次跨三个团队的结构性改造。</li><li>有明确记录的技术债清单，且其中至少三项在本季度被处理。</li></ol>
+<p><strong>组织</strong></p>
+<ol><li>每个模块都有明确的所有者团队，且所有者对可维护性负责。</li><li>每个迭代有 15% 以上的产能用于非功能性工作，且不可挪用。</li><li>事故复盘不追责，且复盘的结论真的改变了流程。</li><li>跨团队的技术争议，有一个明确的人能拍板。</li></ol>
+<p><strong>结果解读：</strong></p>
+<ul><li><strong>32 分以上</strong>：系统健康。保持节奏，注意不要在业务扩张期丢掉这些习惯。</li><li><strong>24 到 31 分</strong>：亚健康。有明确的薄弱环节，按得分最低的四项制定半年计划。</li><li><strong>16 到 23 分</strong>：已经在山上。优先做两件事：建立可观测性与回滚能力，然后处理热点文件。</li><li><strong>15 分以下</strong>：高危。此时不应启动任何新的大项目，先恢复"能够安全修改"的能力。</li></ul>
+<p>请每半年重测一次，把分数记下来。分数的绝对值不重要，趋势才重要。</p>
+<h2>附录二：几个容易混淆的词</h2>
+<p><strong>技术债。</strong> 为了短期收益而做出的、会在未来产生持续成本的取舍。关键在于"有记录、有估算、有偿还计划"，否则它不是债，是损失。</p>
+<p><strong>遗留代码。</strong> 迈克尔·费瑟斯的定义最实用：没有测试的代码。它和年龄无关，和"你敢不敢改"有关。</p>
+<p><strong>大泥球。</strong> 富特和约德 1997 年描述的一种架构状态：模块边界彻底失效，任何部分可以调用任何部分。它的成因不是设计失败，是"短期更便宜"。</p>
+<p><strong>重构。</strong> 在不改变外部行为的前提下，改善内部结构。它的前提是"有办法确认外部行为没变"，也就是测试。</p>
+<p><strong>绞杀式替换。</strong> 在旧系统外面建门面，逐步把流量引到新实现，直到旧系统没有流量。它是大型系统替换唯一被反复验证的路径。</p>
+<p><strong>特征测试。</strong> 记录代码"当前是什么行为"的测试，而不是验证"应该是什么行为"。它是接手遗留系统时最重要的工具。</p>
+<p><strong>正常化偏差。</strong> 组织逐步接受超出规范的状况，直到它变成新的正常。事故往往不是突然发生的，而是被一点点接受的。</p>
+<h2>附录三：延伸阅读</h2>
+<p>以下是我在写作中反复引用、也建议深入阅读的文献。它们大多不是新书，因为这个问题本身不新。</p>
+<p><strong>关于人月与项目</strong></p>
+<ul><li>小弗雷德里克·布鲁克斯《人月神话》（1975）。"没有银弹"和"第二个系统效应"至今没有被推翻。</li></ul>
+<p><strong>关于遗留代码与重构</strong></p>
+<ul><li>迈克尔·费瑟斯《修改代码的艺术》（2004）。关于接缝、特征测试、依赖打破，没有比这本更好的书。</li><li>马丁·福勒《重构：改善既有代码的设计》（1999，2018 第二版）。重构手法的标准参考。</li><li>安德鲁·亨特、大卫·托马斯《程序员修炼之道》（1999）。"不要容忍破窗"出自这里。</li></ul>
+<p><strong>关于架构与演化</strong></p>
+<ul><li>布赖恩·富特、约瑟夫·约德《大泥球》（1997，PLoP 会议论文）。</li><li>大卫·帕纳斯《软件衰老》（1994，ICSE）。</li><li>梅尔曼·莱曼《软件演化定律》（1974 起的一系列论文，1996 年有回顾）。</li><li>亚当·托恩希尔《代码之道》（2015）。用版本历史做热点分析的方法。</li></ul>
+<p><strong>关于事故与组织</strong></p>
+<ul><li>黛安·沃恩《挑战者号发射决策》（1996）。"正常化偏差"的源头。</li><li>南希·莱维森、克拉克·特纳《Therac-25 事故调查》（1993，IEEE Computer）。</li><li>斯科特·罗森伯格《梦断代码》（2007）。Chandler 项目五年的完整记录。</li><li>妮可·福斯格伦等《加速》（2018）。用数据研究工程效能与组织文化的关系。</li></ul>
+<p><strong>关于工程判断</strong></p>
+<ul><li>乔尔·斯波尔斯基《你永远不该做的那些事》（2000）。重写辩论的起点。</li><li>丹·麦金利《选择无聊的技术》（2015）。"创新代币"的比喻。</li><li>杰拉德·霍尔兹曼《The Power of 10》（2006）。安全关键代码的十条规则。</li></ul>
+<p>这些文献加起来，覆盖了本书讨论的绝大部分问题。如果这本书有什么价值，那就是把它们的结论放进了一个连续的叙事里，并且尽量说清楚了"为什么这些结论在实践中总是被执行成相反的样子"。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · 电子书</div>
+    <h1>论屎山是如何形成的</h1>
+    <p class="s">一部关于技术债、遗留系统与组织失序的长篇调查：屎山从哪里来，如何在其中活下来，又怎样不再亲手堆一座。</p>
+    <div class="go" id="btnStart">开始阅读 →</div>
+  </div>
+  <div class="ft">newcyr 著　·　23 章　·　约 97,160 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 23 章 · 约 97,160 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
