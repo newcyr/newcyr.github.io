@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷二　需求的形状</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷二　需求的形状</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷二 · 分卷本</div><div class="big">需求的形状</div><p class="sub">需求不是从天上掉下来的整数，而是一团会变形的东西：边界蠕变、隐性需求、翻译损耗，以及&quot;再做一个小改动&quot;的语法。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 21,695 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷二 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">需求不是整数：模糊性的定价</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">边界蠕变：为什么每个功能都长了一点</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">翻译损耗：从客户的话到代码的行</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">隐性需求：没人说，但所有人都期待</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">需求文档的考古学</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>需求不是整数：模糊性的定价</h1><div class="ch-rule"></div></div><blockquote><p>如果我问人们想要什么，他们只会说要更快的马。</p><span class="src">—— 常被误归于亨利·福特；真正的问题是：快的马和能跑的车，在需求文档里长得一样</span></blockquote>
+<p>卷二要处理的是"屎山从哪来"的第一个来源：需求。</p>
+<p>这个题目很容易写成一篇道德文章——需求方乱改、领导拍脑袋、客户不讲理。这类文章没有任何解释力，因为它把系统性问题归因于个体品格。这一章想做的是另一件事：<strong>把需求的模糊性当成一种可以被定价的东西，然后看它在传过程中如何被兑换成代码里的复杂度。</strong></p>
+<h2>一、需求的最小单位不是"条"，是"团"</h2>
+<p>在大多数项目管理工具里，需求是一条一条的：一条工单、一个卡片、一个编号。这个数据结构暗示了一个错误的假设：需求是离散的、边界清晰的、可以被数出来的对象。</p>
+<p>真实的需求更像一团雾。它有核心（用户想完成的事）和边缘（用户没说但预期的上下文），边缘的厚度往往超过核心。当你问"这个功能要不要支持导出"，用户在那一刻的回答，取决于他上一份工作用什么工具、他上周被什么报表折磨过、以及他今天心情如何。</p>
+<p>这就带来一个根本问题：<strong>需求的"条数"是可数的，需求的"不确定量"是不可数的，而工程成本由后者决定。</strong></p>
+<p>一个团队可以很自豪地说"我们这个季度交付了 120 个需求"，同时完全不知道这 120 个需求里，有多少个在实现过程中发生了范围变化，有多少个在验收时被判定"不是我要的"，有多少个在上线一周后被悄悄弃用。</p>
+<h2>二、模糊性的三种成本</h2>
+<p>模糊性不是抽象的坏处，它会在三个具体的地方收钱。</p>
+<p><strong>第一笔：澄清成本。</strong> 一个模糊需求要变成可执行的方案，必须经过一轮或多轮澄清。每一轮澄清都要消耗产品、开发、测试三方的时间，而且往往牵扯到"到底谁去问客户"这种政治问题。经验值是：一个中等需求如果需求文档里存在超过三处歧义，澄清成本会占到实现成本的三成以上。</p>
+<p><strong>第二笔：返工成本。</strong> 歧义在实现阶段被发现，代价是重写一部分；在验收阶段被发现，代价是重写加延期；在上线之后被发现，代价是重写加延期加信任损失。这三者的比例大致是 1 : 5 : 20——这个数量级在软件工程里被反复观察到，虽然具体数字因组织而异，但"越晚发现越贵"是稳定的。</p>
+<p><strong>第三笔：防御性设计成本。</strong> 这是最隐蔽的一笔。当工程师不确定需求会不会变，他会做两件事：加开关、加抽象层。加开关是为了"以后可以关掉"，加抽象层是为了"以后可以换掉"。这两件事在当时都是理性的，但它们会在代码里留下永久的痕迹：一堆永远不会被关掉的开关，一层永远不会被替换的抽象。</p>
+<p><strong>模糊性的真正代价不是那几次会议，而是它把不确定性固化成了代码结构。</strong></p>
+<h2>三、为什么模糊是理性的</h2>
+<p>工程师常有一种抱怨：为什么他们不能一次说清楚？这个抱怨背后有一个未经检验的假设：需求是可以被一次说清楚的。</p>
+<p>对大多数业务来说，这个假设不成立，而且不成立的原因是结构性的：</p>
+<p><strong>第一，需求方也不知道自己要什么。</strong> 这不是智力问题，是信息问题。用户对自己工作的理解是默会的，他能判断"这个不对"，但很难预先描述"什么是对的"。这是波兰尼所说的默会知识：我们知道的比我们能说出来的多。</p>
+<p><strong>第二，需求在被实现之前没有参照物。</strong> 一个人无法评价一个不存在的东西。所以"先做一个粗版本看看"不是懒惰，是在用原型换取信息。这恰恰是敏捷方法的核心洞察，只是它在执行中经常退化成"先上线再想"。</p>
+<p><strong>第三，说清楚的成本可能高于试错的成本。</strong> 如果一个功能两周能试出来，而把它精确描述清楚需要开五次会、写二十页文档、还要说服三个部门，那么模糊反而是成本更低的策略。</p>
+<p>理解这一点很重要，因为<strong>指责模糊不会减少模糊</strong>。能减少模糊的只有两件事：降低试错的成本（让"做一个看看"变便宜），或者提高澄清的收益（让"说清楚"变得值得）。</p>
+<h2>四、模糊性的定价公式</h2>
+<p>我想给一个粗糙但可用的定价方式。设一个需求的不确定度为 u（0 到 1），实现的基础成本为 C，那么它的期望总成本大致是：</p>
+<p>E = C × (1 + 3u)</p>
+<p>其中 u 的定义是：<strong>在不追加澄清的情况下，实现结果被判定为"需要较大修改"的概率。</strong></p>
+<p>这个公式的系数 3 来自返工的杠杆：一次返工不仅要重做，还要重测、重发、重新沟通，经验上约等于三倍的基础工作量。它不是精确的，但它的用途不是精算，而是排序：<strong>同样大小的两个需求，u 从 0.2 变成 0.6，成本期望就从 1.6C 变成 2.8C。</strong></p>
+<p>这个公式还能推出一个反直觉的结论：<strong>对高不确定需求，先做原型比先写文档更省。</strong> 因为原型把 u 从 0.6 降到 0.2，成本变成 1.6C 加上原型的成本；而文档只能把 u 降到 0.4 左右（因为文档描述的是想象，不是实物），成本是 2.2C 加上文档成本。</p>
+<p>这也解释了为什么"需求评审会"经常无效：它试图用语言降低一个只能靠实物降低的不确定度。</p>
+<h2>五、模糊如何变成耦合</h2>
+<p>前面说的是成本，这一节说结构。模糊性会在代码里留下三类永久痕迹，它们都是耦合的来源。</p>
+<p><strong>痕迹一：条件分支的增殖。</strong> 每一个"可能这样也可能那样"的歧义，在实现时最省事的处理方式是加一个 if。三个歧义就是八个分支，五个歧义就是三十二个。这些分支里，通常只有一个在实际运行中被走到，其余七个是死代码——但它们仍然参与编译、参与测试、参与每一次阅读。</p>
+<p><strong>痕迹二：配置项的膨胀。</strong> 比 if 更"优雅"的处理方式是把它变成配置。配置的好处是不用改代码，坏处是配置本身变成了一个没有测试、没有文档、只有生产环境才知道正确值的系统。一个系统有多少配置项，大致等于它积累了多少未解决的需求歧义。</p>
+<p><strong>痕迹三：防御性的空值处理。</strong> "这个字段可能没有"——于是每一层都判空。判空本身不贵，贵的是它让每个函数的契约变得模糊：调用方不知道被调方保证什么，于是每一层都假设最坏情况。这就是所谓"防御式编程"的代价：它在局部消除了崩溃，在全局制造了不可推理。</p>
+<p>这三类痕迹有一个共同特征：<strong>它们都是"当下最省事"的选择。</strong> 没有任何一个工程师在加第三个 if 的时候是错的。他只是没有别的选择——因为在那个时刻，澄清需求的成本高于加一个 if 的成本。</p>
+<p>模糊性不是被写进代码的，它是被兑换成代码的。汇率就是"当下省事的程度"。</p>
+<h2>六、三种"假清晰"</h2>
+<p>比模糊更危险的是假清晰：看起来清楚，实际上没有约束力。</p>
+<p><strong>假清晰之一：用词精确但语义空洞。</strong> "系统应具备良好的扩展性"、"界面应友好"、"性能应满足业务需要"。这类句子在需求文档里占了相当比例，它们通过了评审（因为没人反对），但它们对实现没有任何约束。</p>
+<p><strong>假清晰之二：用例子代替规则。</strong> "比如用户点这个按钮，应该弹出那个框"。例子是有用的，但例子不是规则：三个例子之间往往互相矛盾，而工程师只能猜规则。当猜错时，需求方会说"我没这么说"，双方都对。</p>
+<p><strong>假清晰之三：用流程图代替状态。</strong> 流程图描述的是"正常情况下怎么走"，而系统的复杂度几乎全部在"非正常情况下怎么办"。一张只有主流程的图，会让人误以为异常分支是少数，实际上它们占了代码的多数。</p>
+<p>假清晰的危害在于它摧毁了"我不确定"这个信号。<strong>当一个人说"我不确定"，团队可以安排澄清；当文档写得斩钉截铁但内容是空的，团队会直接开工。</strong> 前者是可控风险，后者是隐性风险。</p>
+<h2>七、把模糊性显性化：三个动作</h2>
+<p>如果模糊是不可避免的，那么工程上唯一能做的就是让它显性。三个具体动作：</p>
+<p><strong>动作一：每个需求标注"最不确定的一件事"。</strong> 不是标注风险等级（那会变成形式），而是写一句具体的话："我们不确定批量导入时，用户希望覆盖还是追加。" 这句话的价值是：它把返工的触发点提前暴露，让测试可以专门设计一个用例去验证它。</p>
+<p><strong>动作二：把"不做"写进需求。</strong> 每个需求都应该有一节"本需求明确不包含什么"。这一节的作用不是限制范围，而是把边界从隐性变成显性。因为范围蠕变（下一章的主题）几乎总是发生在"没人说过不能做"的灰色地带。</p>
+<p><strong>动作三：给每个需求一个"可废弃假设"。</strong> 实现这个需求时，我们假设了什么？如果这个假设不成立，哪部分代码要删？这个动作把"防御性设计"从盲目变成有靶子——你不需要为所有可能的未来加抽象，只需要为那一个被写下来的假设留一个接缝。</p>
+<h2>八、模糊度可以粗测</h2>
+<p>上一节给了三个动作，它们都需要一个前提：团队愿意承认自己在猜。但"愿意承认"不是制度，制度需要指标。模糊度有三个可用的代理指标，都不需要额外工具。</p>
+<p><strong>指标一：澄清轮次。</strong> 一个需求从提出到进入开发，中间经过几轮"再确认"？如果平均超过两轮，说明需求本身的结构有问题，而不是沟通技巧有问题。这个数字可以从工单的评论时间线里数出来，精确、客观、不需要任何人主观打分。</p>
+<p><strong>指标二：验收争议率。</strong> 提交验收的需求里，有多大比例被判定"和我想的不一样"？这个比例如果超过 20%，说明需求阶段的产出物没有承担起"共识载体"的功能——文档写的是 A，双方理解的是 B 和 C。</p>
+<p><strong>指标三：需求稳定期。</strong> 一个需求从"确认"到"开发启动"之间，需求描述被修改过几次？修改次数高不一定是坏事（说明在认真澄清），但如果修改发生在开发已经动工之后，那就是纯粹的成本。</p>
+<p>这三个指标合起来，可以给每个需求打一个粗分。分数高的需求，应该在排期时自动获得更多的缓冲，而不是被当成"很简单，一天就能做完"——<strong>模糊的需求看起来总是很简单，因为它的难点还没有显形。</strong></p>
+<h2>九、一个歧义如何长成四十个分支</h2>
+<p>讲一个具体的、脱敏的例子，它比任何原则都直观。</p>
+<p>某公司的报销系统要支持"多币种"。需求文档写的是："员工出差产生的费用，可以按发生时的汇率折算为本位币报销。"</p>
+<p>这句话有六个歧义，每一个在当时都不显眼：</p>
+<p>第一，汇率取哪一天的？发生日、提交日、审批日、还是打款日？ 第二，汇率从哪来？央行中间价、银行现钞买入价、还是公司财务给定的固定汇率？ 第三，折算后的金额要不要保留小数？保留几位？四舍五入还是银行家舍入？ 第四，如果员工提交的是外币发票，但发票金额本身已经含税，税要不要按原币种算？ 第五，跨月的报销单，如果汇率在月中变化，是按单笔折算还是按整单折算？ 第六，历史单据在汇率源变更后，要不要重算？</p>
+<p>六个歧义，每个有三种合理答案，理论上就是七百二十九种组合。实际实现时，工程师做了最省事的选择：为每一个歧义加一个配置项，然后在代码里按配置分支。</p>
+<p>两年之后，这段代码有四十多个 if，八个配置项，零个单元测试（因为没人能穷举组合），以及一个只有原作者知道怎么调的"汇率修正"脚本。原作者在两年前离职了。</p>
+<p>这个故事里没有一个人做错事。产品经理写了当时能写的最好的文档；工程师做了当时最省事的选择；测试同学测了主流程。<strong>山的形成不需要任何人犯错，它只需要所有人在信息不足的情况下做局部最优的选择。</strong></p>
+<p>而如果当初在文档里加一句话——"汇率取审批日的央行中间价，保留两位小数，四舍五入，历史单据不重算"——这四十个 if 里的三十五个就不会存在。</p>
+<p>这就是"模糊性定价"的实用价值：<strong>它不是让你消灭歧义，它是让你知道哪一句话值三十五个 if。</strong></p>
+<h2>十、临界点：团队开始"猜需求"</h2>
+<p>第一章的临界点是一句很轻的话：</p>
+<p><strong>当工程师开始在需求评审会上说"我理解应该是……"而没有人在意这句话没有依据时，这个团队已经进入了猜测模式。</strong></p>
+<p>为什么这句话重要？因为它标记了一个转折：需求的不确定性不再被当作需要解决的问题，而是被当作需要承担的常态。承担的方式是猜——猜对了是运气，猜错了是返工，而返工会被归因为"需求变更"。</p>
+<p>一旦进入猜测模式，组织会形成一个稳定的循环：需求模糊 → 工程师猜 → 猜错返工 → 归因为需求变更 → 需求方写更长的文档 → 文档更长但更空 → 更模糊。这个循环能持续很多年，因为它每一环都看起来合理。</p>
+<p>打破它的方法不是要求需求方更专业，而是改变信息结构：<strong>让"不确定"成为一个可以被记录的字段，而不是一个需要被掩盖的缺陷。</strong> 一个需求可以写"我们不确定 X"，这句话不丢人，它是工程判断的起点。而一个不敢写"不确定"的文档，才是最贵的文档。</p>
+<h2>十一、一份能把歧义压下去的需求模板</h2>
+<p>原则讲完了，给一份可以直接抄的模板。它不长，但每一栏都在逼出一个具体的决定，而不是"良好的扩展性"这种空话。</p>
+<p><strong>第一栏：一句话目标。</strong> 用"谁，在什么情况下，想完成什么"的句式，不许出现"优化""提升""支持"这类动词。写不出来，说明这个需求还不存在。</p>
+<p><strong>第二栏：不做什么。</strong> 至少三条。这一栏的作用前面说过：把边界从隐性变显性。写"本期不支持多币种"，比写"本期只支持人民币"更能防止蠕变，因为它直接封死了想象空间。</p>
+<p><strong>第三栏：三个具体场景。</strong> 正常路径一个，异常路径一个，边界条件一个。每个场景写清输入、处理、输出，不许写"等"。三个场景不能互相矛盾，如果有矛盾，那就是歧义的藏身处。</p>
+<p><strong>第四栏：最不确定的一件事。</strong> 一句话，具体到可以被验证。"我们不确定并发提交时应该拒绝还是排队"。</p>
+<p><strong>第五栏：可废弃假设。</strong> "我们假设一年内单据量不超过十万。" 这一栏的作用是给未来的人留一个删除的依据——当假设失效时，他们知道哪部分设计该被推翻，而不是在整座山上找。</p>
+<p><strong>第六栏：验收的可执行判据。</strong> 不是"功能正常"，而是"输入 A，得到 B，误差不超过 C"。判据必须是第三方可以独立执行的，否则它只是提交方的一句自我评价。</p>
+<p>这六栏加起来通常不超过一页 A4。<strong>但一页有约束力的文档，胜过二十页没有约束力的文档。</strong> 我在很多团队见过相反的做法：文档越写越长，因为每出一次事故就加一段；加到最后没人读，于是下一次事故照样发生。</p>
+<h2>十二、小结：模糊是可以管理的，但不可能消除</h2>
+<p>这一章说了三件事。</p>
+<p>第一，需求的基本单位不是"条"，是一团带厚度的雾。用条数管理需求，等于用体温计测血压。</p>
+<p>第二，模糊不是道德缺陷，是信息结构的必然。它在三个地方收钱：澄清、返工、防御性设计。其中第三笔最贵，因为它不会消失，它会变成代码的形状。</p>
+<p>第三，能做的不是消灭模糊，而是给它定价、给它留位置、给它写下来。一个写着"我们不确定 X"的文档，比一个假装什么都知道的文档，价值高一个数量级。</p>
+<p>下一章讲范围。因为即使一个需求被描述得完全清楚，它也几乎必然会在实现过程中长大——而长大的机制，比模糊更隐蔽，也更难拒绝。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>边界蠕变：为什么每个功能都长了一点</h1><div class="ch-rule"></div></div><blockquote><p>我们只加了一个字段。</p><span class="src">—— 每一次技术评审里都会出现的一句话</span></blockquote>
+<p>如果模糊性是需求的第一种病，那么边界蠕变是第二种，而且它更隐蔽——因为模糊至少有一个可以被指认的对象（那份写得不清楚的文档），而蠕变没有。蠕变发生时，每一方都觉得自己只是做了一个合理的、微小的让步。</p>
+<p>这一章要拆的就是"微小"这两个字。</p>
+<h2>一、蠕变的四种形态</h2>
+<p>我把见过的范围膨胀归纳成四种形态，它们的机制不同，防御手段也不同。</p>
+<p><strong>形态一：加法蠕变。</strong> 需求确认之后，陆续加入"顺便"的小功能。"既然要做导出，能不能顺便加个筛选？""既然有筛选了，能不能顺便记住上次的条件？" 每一个"顺便"在单独看时都合理，成本都在一天以内。但它们是串联的：筛选改变了导出的接口，记忆条件引入了用户偏好存储，偏好存储又需要同步和清理。<strong>加法蠕变的危险不在于加法，而在于每一加都在改变前一个加的前提。</strong></p>
+<p><strong>形态二：语义蠕变。</strong> 字段名不变，含义变了。"状态"字段原来只有"正常/停用"，后来加了"审核中"，再后来加了"部分可用"。字段还是那个字段，代码还是那些代码，但所有依赖它的判断都悄悄错了。语义蠕变是最难发现的一种，因为它在版本对比里不可见——diff 里一行都没改。</p>
+<p><strong>形态三：范围扩散。</strong> 一个功能为 A 场景做的，后来要求支持 B 场景、C 场景。"这套审批流能不能也给采购用？" 逻辑上只是把参数化程度提高一点，实际上是把"为一个场景优化过的设计"改造成"为多个场景妥协的设计"。前者可以简单，后者必须抽象，而抽象是有成本的（第二章讲过：抽象不降熵，只重排熵）。</p>
+<p><strong>形态四：责任蠕变。</strong> 系统边界向外扩张：本来只负责计算的模块，开始负责通知；本来只负责存储的服务，开始负责校验。"反正数据在你这儿"。责任蠕变的后果是耦合半径 R 的持续上升，而且它通常由架构评审之外的人决定——一个产品经理在需求里写"保存后自动发消息给财务"，就把两个系统绑在了一起。</p>
+<p>这四种形态有一个共同点：<strong>它们都不是"变更需求"，它们是"变更的累积"。</strong> 单次变更在任何评审流程里都能通过，因为单次变更确实合理。山是由合理构成的。</p>
+<h2>二、边际成本错觉</h2>
+<p>蠕变之所以能持续，靠的是一个认知错觉：<strong>每一次增加的边际成本看起来很小。</strong></p>
+<p>加一个筛选条件，一天；加一个字段，两小时；加一个"顺便"，半天。人的决策是基于边际的，而边际确实很小。但系统的成本不是边际的加总，它有一个额外的项：<strong>交互成本。</strong></p>
+<p>用组合数学描述：n 个独立开关有 2ⁿ 种状态组合。加第十个开关时，你只增加了 1 个开关，但状态空间从 512 变成 1024，翻了一倍。测试不可能覆盖，人的理解不可能穷举。</p>
+<p>所以真实的成本曲线不是线性的，它更像：</p>
+<p>C(n) = a·n + b·2ⁿ（小 n 时线性主导，大 n 时指数主导）</p>
+<p>这条曲线在 n 小于 6 的时候几乎是平的，在 n 大于 10 的时候几乎垂直。<strong>而所有的决策都发生在曲线还平的那一段。</strong> 没有人在 n=3 的时候会预见到 n=12 的垂直，因为他的经验只覆盖了 n≤6 的世界。</p>
+<p>这就是蠕变的数学本质：<strong>它是一个在错误的时间尺度上做决策的问题。</strong> 每一次决策的时间尺度是一天，而代价的时间尺度是三年。</p>
+<h2>三、棘轮：只加不减</h2>
+<p>蠕变还有一个结构性原因：<strong>组织里没有任何人有权力删除功能。</strong></p>
+<p>加功能有明确的推动者：提出需求的人、承诺交付的人、使用功能的人。减功能没有推动者：提出删除的人要承担"万一还有人用"的风险，而收益（代码变少）是不可见的。</p>
+<p>这在制度上形成了一个棘轮：只进不出。棘轮转十年，系统的功能集合就等于"过去十年所有被提出过的需求的并集"，而不是"现在被需要的功能的集合"。</p>
+<p>棘轮的代价不只是代码量。更贵的是<strong>它摧毁了优先级的真实性</strong>。当一个系统什么都有，它就什么都没有重点；当每个功能都被保留，新增功能就必须在既有的复杂度上叠加，而不是替换。</p>
+<p>真正成熟的产品团队都会有某种"下线机制"：功能有明确的使用率门槛，低于门槛就进入下线流程。这个机制在互联网公司比较常见（因为数据可得），在 To B 和内部系统里几乎不存在——而恰恰是后者，寿命最长、屎山最高。</p>
+<h2>四、"反正是改一行"的谬误</h2>
+<p>这是蠕变最典型的语言标记，值得单独拆解。</p>
+<p>"反正是改一行"包含三个隐含假设，每一个都错。</p>
+<p><strong>假设一：改动量等于影响量。</strong> 改一行代码，可能影响一个函数、一个模块、一个系统、一条业务链。在耦合半径 R 高的系统里，一行的爆炸半径可以是整个产品。历史上最著名的例子之一，是 2021 年 Log4j 的一个日志格式化功能——它不是核心功能，它只是一个"顺便"的能力，而它的漏洞影响了半个互联网。</p>
+<p><strong>假设二：改动的成本等于写代码的时间。</strong> 真实的成本包括：理解上下文、写、测、评审、发布、观察、以及未来所有人读这一行时的认知负担。写代码可能占 20%，剩下的 80% 是隐形税。</p>
+<p><strong>假设三：这次改动是独立的。</strong> 在真实系统里，没有任何改动是独立的。它至少改变了三样东西：代码的当前状态、代码的演化路径（现在有一个先例了）、以及团队的认知（"原来可以这样加"）。</p>
+<p>所以"反正是改一行"这句话，真正的翻译是：<strong>"我打算在不评估影响的情况下改变系统的状态。"</strong> 它有时是对的——在一些低耦合、低风险的地方，快速试错确实比评估更便宜。但它不能成为一种默认语气，因为默认语气会传播。</p>
+<h2>五、蠕变是被奖励的</h2>
+<p>如果说蠕变只是"没被阻止"，那还不够。更准确的说法是：<strong>蠕变被奖励。</strong></p>
+<p>在一个以交付为导向的组织里，愿意接"顺便"的团队会被评价为"配合度高"、"响应快"、"能扛事"。拒绝的团队会被评价为"死板"、"技术本位"、"不懂业务"。这个评价体系每个月都在运行，它的信号比任何架构原则都强。</p>
+<p>于是形成一个稳定均衡：<strong>接的人得到好评，不接的人得到差评，系统在两年内膨胀一倍。</strong></p>
+<p>要打破这个均衡，不能靠呼吁"要有原则"，只能靠改变评价对象：把"单位时间内交付的功能数"换成"单位时间内交付的功能数减去下线的功能数"，或者更简单——把"系统的可维护性指标变化"纳入团队评价。前者是净增，后者是健康度。</p>
+<p>这在实践中极难，因为它要求评价者理解技术指标。但它至少指出了一个方向：<strong>如果组织只测量加法，它就只会得到加法。</strong></p>
+<h2>六、三条加速器</h2>
+<p>蠕变在所有组织里都存在，但有些组织的蠕变速度是别人的三倍。区别在于三条加速器是否被打开。</p>
+<p><strong>加速器一：没有"关闭"能力。</strong> 一个功能上线之后能不能被关掉？如果关掉需要改代码、发版、走评审，那么"关掉"在实践中就不存在。反之，如果系统从第一天就有特性开关（feature flag），且开关有统一的控制台，那么下线一个功能的成本可能只有十分钟。</p>
+<p>大多数团队在这件事上犯的错误是：把开关当作"发布工具"，而不是"生命周期工具"。发布工具用完即弃，生命周期工具要从功能诞生用到功能死亡。</p>
+<p><strong>加速器二：成本不转移。</strong> 提出需求的人不承担实现复杂度。这在几乎所有组织里都成立，因为它符合分工逻辑。但它导致一个必然结果：需求方的最优策略是尽可能多提，因为提的边际成本是零。</p>
+<p>解决办法不是让需求方"体谅技术"，而是让成本可见：每个需求标注"预计新增的长期维护负担"（比如"新增 2 个配置项、1 个状态分支、约 300 行需要长期维护的逻辑"）。这个数字不需要精确，它只需要存在，就能改变对话的语气。</p>
+<p><strong>加速器三：复用压力。</strong> 当组织发现某个系统好用，它会要求这套系统服务更多场景。这在财务上是理性的（摊薄成本），在工程上是危险的（把单场景设计改成多场景设计）。</p>
+<p>复用本身不是错，错的是<strong>在没有抽象预算的情况下复用</strong>。正确的做法是：每次扩展场景，先评估"现有抽象能不能承载"，如果不能，就把"重构抽象"作为这次扩展的一部分预算，而不是让工程师用 if 硬塞。</p>
+<h2>七、七次"顺手"</h2>
+<p>讲一个几乎每个公司都能对号入座的故事。</p>
+<p>某内部审批系统，最初的需求是：员工提交报销，主管审批，财务打款。三态、两角色、一条直线。</p>
+<p>第一次"顺手"：财务说，金额超过五千要加一级审批。于是加了"金额阈值"和"二级审批人"两个概念。系统从三态变成五态。</p>
+<p>第二次"顺手"：HR 说，请假也要走审批。于是把"报销单"抽象成"单据"，加了一个"单据类型"字段。系统从单类型变成多类型，所有状态机都要按类型分支。</p>
+<p>第三次"顺手"：法务说，合同也要走审批，但合同有会签。于是加了"会签"这个在原来模型里不存在的概念——多个人同时审批，全部通过才进入下一态。状态机从"线性"变成"线性+并行"。</p>
+<p>第四次"顺手"：老板说，我要看审批时效。于是加了"超时提醒"和"升级审批"。这引入了定时任务和对"当前审批人"的反向查询，系统的读写比例从 9:1 变成 5:1。</p>
+<p>第五次"顺手"：业务说，某些单子要能撤回。撤回在状态机里是最贵的一个操作，因为它要求"回到之前的状态"，而"之前"是哪一个，取决于路径。于是系统开始记录完整的状态历史。</p>
+<p>第六次"顺手"：审计说，所有审批意见要留痕且不可修改。于是所有更新操作变成"插入新版本"，查询要按版本聚合。</p>
+<p>第七次"顺手"：新来的总监说，这套流程能不能产品化，卖给客户？于是多租户、权限模型、配置化全部压了上来。</p>
+<p>七年之后，这个系统的核心表有 60 多个字段，状态机有 40 多个状态迁移，其中 11 个是"理论上不会走到但历史数据里有"的。新来的工程师要花三个月才能改一个审批节点。</p>
+<p>这个故事里，七次"顺手"每一次都是合理的业务需求，每一次都有一个说得通的理由，每一次的成本评估都在"两周内"的量级。<strong>没有一次是错误决策，但整体是一个灾难。</strong></p>
+<p>这就是蠕变的本质：<strong>它是正确的局部决策在长时间尺度上的积分。</strong></p>
+<h2>八、蠕变可以测</h2>
+<p>蠕变如果不可测，就无法管理。四个指标，都能从现有系统里拉出来。</p>
+<p><strong>指标一：功能净增率。</strong> 每季度新增功能数减去下线功能数。如果连续四个季度都是正数且无下线，说明棘轮在转。</p>
+<p><strong>指标二：开关数量。</strong> 系统里有多少个特性开关？其中有多少个超过一年没被切换过？后者是"僵尸开关"，它们的存在意味着有人曾经想保留灵活性，但后来忘了。</p>
+<p><strong>指标三：状态组合数。</strong> 对有 n 个布尔配置的模块，2ⁿ 就是理论状态空间。这个数字超过一千的模块，基本可以判定为不可测试。</p>
+<p><strong>指标四：配置项增长率。</strong> 配置项是需求歧义与范围扩散的沉淀物。它的增长率约等于蠕变速度的代理指标。</p>
+<p>这四个数字都不需要精确，它们需要的是<strong>趋势</strong>。一个每季度看一次趋势的团队，能在蠕变还便宜的时候发现它。</p>
+<h2>九、三条硬规则</h2>
+<p>原则说完了，给三条可以直接执行的规则。</p>
+<p><strong>规则一：默认拒绝，书面例外。</strong> 任何"顺便"的请求，默认答案是"这一期不做"。如果坚持要做，需要写一句话说明"为什么它不能等到下一期"。这条规则的心理学基础是：让说"是"需要付出一点成本，而不是让说"不"需要付出成本。</p>
+<p><strong>规则二：一次只加一件事。</strong> 一个迭代里，同一个模块只接受一类变更：要么加功能，要么改结构，不要同时。混在一起的结果是，出问题时无法判断是功能引入的还是结构引入的，回滚也无法只回滚一半。</p>
+<p><strong>规则三：每个开关必须有到期日。</strong> 开关建立时就写清"什么时候移除"，并把移除作为下一个迭代的待办。没有到期日的开关，会在三年后变成没人敢动的死配置。</p>
+<p>这三条规则听起来很轻，但它们的作用是改变默认值。<strong>组织的成本结构，很大程度上由默认值决定，而不是由原则决定。</strong></p>
+<h2>十、范围谈判的语法</h2>
+<p>前面讲的是拦截，这一节讲谈判。因为绝大多数蠕变不是被"批准"的，而是被"默认"的——需求方提了，工程师没说不，于是它就发生了。</p>
+<p>有效的谈判需要语法，也就是一套固定的句型。三句够用。</p>
+<p><strong>句型一："可以，但要拿掉另一个。"</strong> 这是最有用的一句，因为它把"加"变成了"换"。任何范围增加都应该有对应的范围减少，否则它就不是一次交换，而是一次单向的扩张。这句话的具体版本是："这个筛选可以做，但下周要上线的导出模板就得往后挪一期，你选哪个？"</p>
+<p><strong>句型二："可以做，但需要多两周。"</strong> 这句话的作用是给成本一个价格。它不拒绝，它报价。报价之后，对方可以决定值不值——这比"我们做不了"有效得多，因为它把决策权还给了业务方。</p>
+<p><strong>句型三："这次不做，但我可以给你一个临时方案。"</strong> 这句话承认了需求的合理性，同时保护了系统的长期结构。临时方案的要点是：它必须真的是临时的——有明确的失效日期，且不进入主干代码。</p>
+<p>这三句话的共同结构是：<strong>不否定需求，只否定"顺带"。</strong> 大部分冲突不是因为需求不合理，而是因为需求被要求"立刻、免费、顺便"地实现。</p>
+<h2>十一、被蠕变吃掉的那类系统</h2>
+<p>有一种系统特别容易被蠕变吃掉：<strong>内部工具。</strong></p>
+<p>原因有三。第一，内部用户就在隔壁，随时可以走过来提一句；第二，它的使用者往往比开发者更有话语权（财务、HR、法务）；第三，它没有商业指标，因此"维护成本"在报表上不可见。</p>
+<p>于是内部工具的生命周期通常是这样的：第一年好用，第二年臃肿，第三年没人敢动，第四年业务部门自己用 Excel 另起一套，第五年两套并存且数据不一致，第六年立项"统一平台"。</p>
+<p>这个循环我在很多公司见过完整的两三轮。它最讽刺的地方在于：每一轮"统一平台"的立项理由，都是上一轮遗留系统的"不可维护"——而新平台会走上同一条路，因为它面对的是同一批需求方、同一套激励、同一个"顺便"。</p>
+<p>打破这个循环的关键不是技术选型，而是<strong>给内部工具一个明确的产品边界和下线机制</strong>。它必须回答一个问题：这个工具不做什么？如果答案永远是"什么都能做"，那它注定在第三年变成禁区。</p>
+<h2>十二、临界点：没人能说出系统"不做什么"</h2>
+<p>第二章的临界点，是一个关于否定的问题：</p>
+<p><strong>当你问团队"这个系统不做什么"时，没有人能立刻给出三个答案，边界就已经消失了。</strong></p>
+<p>一个系统如果没有明确的否定清单，它的边界就完全由"到目前为止有没有人提过"决定。这不是边界，这是残留。</p>
+<p>而边界的消失会带来一个连锁反应：架构无法评估（因为不知道要优化什么）、测试无法收敛（因为不知道什么场景算越界）、优先级无法排序（因为一切都是"在范围内"）。</p>
+<p>更实际的一点：<strong>边界是拒绝的唯一依据。</strong> 没有边界，工程师的每一次拒绝都会变成人际冲突；有边界，拒绝就变成了一句引用——"这一条不在本系统的范围内"。前者消耗关系，后者消耗零。</p>
+<p>所以卷二其实在讲同一件事的三个面：模糊是边界不清，蠕变是边界后退，而下一章要讲的翻译损耗，是边界在传递中被重新画了一遍。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>翻译损耗：从客户的话到代码的行</h1><div class="ch-rule"></div></div><blockquote><p>每一层转述都会丢失信息，而软件要经过五层。</p><span class="src">—— 本章的核心命题</span></blockquote>
+<p>需求从产生到落地，至少经过五次转述：客户 → 销售/客户成功 → 产品经理 → 设计/技术方案 → 代码。每一次转述都是一次有损压缩，而且压缩算法各不相同。</p>
+<p>这一章要做的，是把这条链条拆开，看每一层到底丢了什么、为什么会丢、以及哪些损失是可以被工程手段补回来的。</p>
+<h2>一、转述是一条有损信道</h2>
+<p>信息论里有个基本结论：任何信道都有噪声，而多跳信道的噪声是累积的。</p>
+<p>需求链条是一个典型的多跳信道，它有三个特征让它比一般信道更糟：</p>
+<p><strong>特征一：没有校验和。</strong> 网络传输有校验码，收到之后能验证是否出错。需求传递没有校验码——产品经理无法验证自己写的文档是否忠实于客户的原话，因为客户的原话本身就是模糊的（上一章讲过），而文档只能承载其中一个切片。</p>
+<p><strong>特征二：每一跳都有转译者自己的目标函数。</strong> 销售希望承诺得越多越好（为了签单），产品希望范围可控（为了交付），技术希望需求清晰（为了不做返工）。每个人的"翻译"都在向自己的目标偏移，而偏移是不可见的。</p>
+<p><strong>特征三：反馈延迟极长。</strong> 客户说错了一句话，工程师在三个月后才发现，此时成本已经沉淀。而网络传输的错误是一毫秒内被发现的。</p>
+<p>结论很直接：<strong>这条链条的总损耗不可能为零，只能被管理。</strong></p>
+<h2>二、第一跳：客户说的不是他想要的</h2>
+<p>这是最著名也最容易被误解的一跳。福特那句"更快的马"经常被引用，但它的真正含义常被误读成"客户很蠢"。实际上客户非常清楚自己要解决什么问题——他只是用自己熟悉的解决方案来描述问题。</p>
+<p>客户说"能不能加个 Excel 导出"，他的真实问题可能是：每周要花两小时手动整理数据给老板看。导出只是他想象中的解法之一；自动生成报表、或者让老板自己看仪表盘，可能是更好的解法。</p>
+<p>这一跳的损耗不是"信息错误"，而是<strong>问题被替换成了解法</strong>。一旦解法被写进需求，后续所有讨论都在解法层面进行——讨论"导出要不要支持公式"，而不是"这两小时能不能省掉"。</p>
+<p>对抗这一跳的方法只有一个：<strong>在需求文档里同时记录"问题陈述"和"解决方案"两栏，并且要求问题陈述里不出现任何技术名词。</strong> 这个要求看起来很作，但它能逼出真正的需求。如果一个问题只能用"加个导出"来描述，那说明还没理解问题。</p>
+<h2>三、第二跳：销售承诺了什么</h2>
+<p>这一跳在 To B 业务里杀伤力最大。</p>
+<p>销售在竞标时，为了赢，会承诺一些"我们下个版本就有"的能力。这些承诺往往以口头形式存在，或者写在一份没有进入产品流程的标书里。等交付团队知道时，合同已经签了。</p>
+<p>这一跳的损耗不是信息丢失，而是<strong>信息在错误的时间进入系统</strong>。如果需求在规划期进入，它可以被评估、被排序、被设计；如果需求在交付期进入，它只能被硬塞。</p>
+<p>硬塞的代价是可以算的：一个在规划期进入的需求，它的实现成本是 C；在交付期进入，成本大约是 2C 到 3C（因为要打断既有排期、要临时协调资源、要在不完整的设计上加东西）；在验收前一周进入，成本是 5C 以上，且质量不可控。</p>
+<p>对抗这一跳的方法不是"禁止销售承诺"（那不可能），而是<strong>把承诺变成一个需要登记的资产</strong>。任何对外承诺都要进入一个清单，清单里的每一条都要有交付团队确认过的日期与范围。这个清单不需要公开，但它必须存在，因为<strong>未被登记的承诺，等于未被管理的债务</strong>。</p>
+<h2>四、第三跳：产品经理的抽象税</h2>
+<p>产品经理的核心工作是把具体场景抽象成通用能力。这个抽象是有价值的——它让一个功能服务多个场景，减少重复建设。</p>
+<p>但抽象同时是一种损耗。</p>
+<p><strong>损耗一：丢掉了场景的"手感"。</strong> 一个真实的用户场景包含大量细节：他习惯用键盘还是鼠标、他在什么设备上操作、他通常在什么时间做这件事、他出错时会怎么补救。抽象会把这些细节抹平，因为抽象追求的是共性。而被抹平的细节，往往是体验差异的来源。</p>
+<p><strong>损耗二：制造了伪共性。</strong> 为了"通用"，产品会把两个实际上不同的场景合并成一个功能，用参数区分。结果参数越来越多，每个参数背后是一个被压扁的场景。这在代码里表现为：一个函数有八个参数，其中三个只在一种情况下非空。</p>
+<p><strong>损耗三：抽象层级错位。</strong> 有时候产品抽象得比技术实现高（"智能推荐"），有时候低（"按 ID 查询"）。错位会导致实现方被迫做二次抽象或二次降级，而这两者都会留下结构债。</p>
+<p>对抗方法：<strong>要求每个抽象都附一个"反例场景"。</strong> 也就是明确写出"这个设计对哪种场景是不合适的"。写不出来，说明抽象没有被真正检验过。</p>
+<h2>五、第四跳：技术方案的选择性忠实</h2>
+<p>到了技术这一层，转述的方向反过来了：不再是"客户要什么"，而是"我们打算怎么做"。</p>
+<p>这一跳最常见的损耗是<strong>选择性忠实</strong>：技术方案会忠实地实现那些容易实现的部分，而悄悄简化那些难的部分。</p>
+<p>典型表现：</p>
+<ul><li>需求说"支持批量操作，失败要能重试"，实现成"支持批量操作，失败整体回滚"。看起来更安全，实际上业务方需要的是部分成功。</li><li>需求说"审批人可以是角色，也可以是具体人"，实现成"只能是具体人，角色后续支持"。这个"后续"通常不会来。</li><li>需求说"历史数据要能查询"，实现成"只查询最近一年"。因为全量查询性能不够，而加索引需要改表结构。</li></ul>
+<p>这些简化在技术上都合理，在沟通上都是失误：<strong>它们没有被记录为"偏离"，而被当成了"实现细节"。</strong></p>
+<p>对抗方法很朴素：<strong>在交付说明里单列一节"与需求的偏离"，每一条写清偏离内容、原因、影响、以及补救计划。</strong> 这一节的存在，会让偏离从隐性变显性，也会让验收方知道自己在验收什么。</p>
+<h2>六、第五跳：代码是最后一版需求文档</h2>
+<p>代码是需求的最终形态，但它是一份极难阅读的文档：它精确，但不可读；它完整，但充满了与需求无关的细节（性能优化、错误处理、兼容逻辑）。</p>
+<p>这一跳的损耗是<strong>意图的丢失</strong>。代码告诉你"怎么做"，但不告诉你"为什么这么做"。当三年后有人要改它，他面对的是一个没有注释、没有提交信息、没有设计文档的黑箱。</p>
+<p>于是出现一个典型现象：<strong>同一个需求，两代工程师实现出两套逻辑，而没人知道哪一套是对的。</strong> 因为第一套的意图已经丢了，第二套的人只能凭猜测重做。</p>
+<p>对抗这一跳的唯一手段是<strong>在代码旁边留下意图</strong>：不是注释"这行做了什么"（代码本身说了），而是"为什么这样，以及在什么条件下应该推翻它"。这在实践中的最小形态是提交信息：一条好的提交信息应该包含"改了什么、为什么改、考虑过什么替代方案"。</p>
+<p>我见过的最好的提交信息规范，只有一句话要求：<strong>"六个月后回来读这条信息的人，应该能判断这次改动是否还成立。"</strong></p>
+<h2>七、损耗的累计效应</h2>
+<p>如果把五跳的损耗各自估一个比例，会得到一个让人不安的结果。</p>
+<p>假设每一跳保留 80% 的信息（这是一个偏乐观的估计）：</p>
+<p>0.8⁵ ≈ 0.33</p>
+<p>也就是说，客户真实意图的三分之二，在到达代码时已经消失。这个数字当然不精确，但它解释了一个常见现象：<strong>系统按需求实现了，但用户不用。</strong></p>
+<p>不是用户挑剔，也不是工程师无能，而是这条链条天生会丢三分之二。要对抗它，只能靠两条路：减少跳数，或者增加回传。</p>
+<p>减少跳数：让做需求的人和使用需求的人直接对话。这在很多组织里被称为"客户拜访"或"跟班观察"，它的效果远超任何文档规范。</p>
+<p>增加回传：让实现方在交付后能观察到真实使用。不是看埋点报表，而是看人怎么用。这是产品经理的基本功，也是很多工程师最缺的一课。</p>
+<h2>八、一个可以量化的指标：意图存活率</h2>
+<p>我想给这本书增加一个可测量的量，专门针对这一章：<strong>意图存活率</strong>。</p>
+<p>定义：一个需求上线六个月后，随机抽取它的三个"设计意图"（比如"为什么要有这个限制""为什么默认值是这个""为什么这里是两步操作"），问现在维护它的人能否正确解释。能解释的比例，就是意图存活率。</p>
+<p>这个指标不需要额外工具，一次访谈就能测。它的意义在于：它是"可维护性"的一个更具体的版本——比"代码质量"具体，比"技术债"可验证。</p>
+<p>一个意图存活率低于 50% 的模块，基本上已经进入了"只能加不能改"的状态：因为改动需要理解意图，而意图已经死了。</p>
+<h2>九、跨文化与跨部门：额外的损耗层</h2>
+<p>前面讲的五跳都发生在同一个组织内。如果需求跨了组织边界（外包、跨部门协作、跨国团队），还要再加两层损耗。</p>
+<p><strong>时区损耗：</strong> 一个问题需要一轮问答，而一轮问答需要 24 小时。三次确认就是三天。这不是效率问题，而是"决策被推迟"的问题——推迟期间，所有的实现都在假设上继续推进。</p>
+<p><strong>语境损耗：</strong> 不同部门对同一个词有不同理解。"客户"在销售部指签约主体，在客服部指使用者，在财务部指付款方。一个需求说"客户要能查看"，三个部门会理解成三件事，而这个歧义不会在评审会上暴露，因为每个人都以为自己懂了。</p>
+<p>对抗这两层的办法是"词汇表"：把跨部门协作中反复出现的名词，逐一定义，并且规定文档里必须使用定义过的词。这件事极其枯燥，但它的投入产出比高得惊人——它消除的不是一次误解，而是所有未来的误解。</p>
+<h2>十、临界点：没人能回答"为什么"</h2>
+<p>第三章的临界点是一个提问：</p>
+<p><strong>当你问"这个逻辑为什么是这样"时，得到的答案是"一直是这样"或者"当时就是这么定的"，意图就已经断了。</strong></p>
+<p>这个答案的可怕之处在于它听起来很正常。它不是"我不知道"，而是"这件事没有为什么"——一旦团队接受了这个说法，系统就从"可推理"变成了"可观察"。你只能看它做什么，不能想它应该做什么。</p>
+<p>而一旦进入只能观察的状态，所有的改动都变成了实验：改一下，看会不会炸。这就是第二章讲过的"可推理性的丧失"，在需求维度上的对应物。</p>
+<p>下一章讲隐性需求。因为上面五跳里丢掉的那三分之二，有很大一部分不是被丢掉了，而是从来没有被说出来——它藏在用户的操作习惯里，藏在"这不是常识吗"的默认里。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>隐性需求：没人说，但所有人都期待</h1><div class="ch-rule"></div></div><blockquote><p>用户不会告诉你他期待什么，他只会告诉你他没得到什么。</p><span class="src">—— 本章命题</span></blockquote>
+<p>前面三章讲的是"说出来的需求"如何变形。这一章讲另一类：<strong>从来没有被说出来的需求。</strong></p>
+<p>它们是屎山最隐蔽的建材，因为它们在需求文档里不存在，在验收清单里不存在，在排期里不存在——但它们会在上线后的第一个月集中爆发，以"这不对"的形式。</p>
+<h2>一、什么是隐性需求</h2>
+<p>定义：一个需求成立所依赖的、未被明确表达的前提条件。</p>
+<p>举例。需求写"用户可以导出报表"。这句话在字面上完全清楚，但它隐含了一串前提：</p>
+<ul><li>导出要快（用户能等三秒，不能等三分钟）；</li><li>导出的文件要能直接用 Excel 打开（不能被识别成乱码）；</li><li>数字格式要符合财务习惯（千分位、两位小数）；</li><li>权限要正确（不能导出别人的数据）；</li><li>大数据量时不能崩（一万行是常态）；</li><li>导出失败要有提示（不能静默失败）；</li><li>文件名要能看懂（不能是 <code>export_20241212_final_v2.xlsx</code>）。</li></ul>
+<p>这七条里，没有一条被写进需求。但它们全部是"导出"这个功能能否被接受的条件。</p>
+<h2>二、隐性需求的四个来源</h2>
+<p><strong>来源一：专业默认。</strong> 财务人员默认所有金额右对齐、两位小数；医生默认所有时间精确到分钟；物流人员默认所有地址包含省市区三级。这些默认在他们的行业里是常识，常识不需要说。</p>
+<p><strong>来源二：既有习惯。</strong> 用户现在用 Excel 做这件事，他已经形成了自己的工作流：先筛选，再排序，再复制到另一个表。新系统如果只提供"导出全量"，他会觉得"还不如以前"。他要的不是导出，是"导出后能接着干"。</p>
+<p><strong>来源三：组织规约。</strong> 报销单必须有审批留痕，合同必须有两级会签，客户数据不能出境。这些规约不在需求文档里，它们在制度文件里，而写需求的人可能不知道它的存在。</p>
+<p><strong>来源四：情绪与信任。</strong> 用户希望系统"别老出错"、"别在我忙的时候维护"、"出问题有人管"。这三条无法被写成功能，但它们决定了用户对系统的评价。一个功能齐全但每周宕机两次的系统，在用户心里的评分低于一个功能少但稳定的系统。</p>
+<h2>三、为什么它们不被说出来</h2>
+<p>不是用户藏着，而是有三个机制让它们无法被表达。</p>
+<p><strong>机制一：默会知识不可言说。</strong> 一个人能熟练地做一件事，但他无法完整描述自己是怎么做的。这是波兰尼的经典论点：我们知道的比我们能说出来的多。你让一个老会计描述"怎么判断一张发票有问题"，他会说"看着就不对"——这不是敷衍，这是他的知识真实的存在形式。</p>
+<p><strong>机制二：说出来显得多余。</strong> 如果一个人说"导出的文件要能打开"，他自己会觉得这句话很蠢。所以他不说。而工程师听到"导出"时，默认"能打开"是基本要求，于是也不问。双方都以为对方知道，直到打开是乱码。</p>
+<p><strong>机制三：需求访谈的结构性偏差。</strong> 访谈通常问"你想要什么"，而这个问题会引导人描述功能，不会引导人描述场景。要问出隐性需求，得换问题："你现在怎么做这件事？""上一次出问题是什么情况？""如果这个功能明天消失，你会怎么办？"</p>
+<h2>四、隐性需求如何变成技术债</h2>
+<p>隐性需求本身不是债。它变成债是因为一个时间差：<strong>它在实现之后才被发现，而那时的修复成本已经包含在既有结构里。</strong></p>
+<p>三种典型的转化路径：</p>
+<p><strong>路径一：补丁叠补丁。</strong> 导出乱码 → 加一个编码转换 → 某些字符仍乱 → 加一个特殊字符替换 → 某些文件仍打不开 → 加一个"兼容模式"开关。四层补丁，每一层都是对上一层的修正，而原始设计（"直接输出 CSV"）从来没有被重新考虑。</p>
+<p><strong>路径二：横切功能的后置。</strong> 权限、日志、审计、国际化，这四类需求几乎总是隐性的，因为它们"不是功能"。它们被后置时，只能在既有代码上加拦截器、加注解、加切面。这些机制在结构良好时是优雅的，在结构混乱时是灾难——因为它们要求"所有路径都经过这里"，而混乱的系统里没有人知道所有路径在哪。</p>
+<p><strong>路径三：性能假设的崩塌。</strong> "这个查询很快"是一个隐性需求。当数据量涨十倍，它不成立了，而修复它需要改数据结构，改数据结构需要改所有依赖它的代码。<strong>性能债的本质，是一个从未被写下来的隐性需求到期了。</strong></p>
+<h2>五、把隐性需求挖出来的四种方法</h2>
+<p>方法一：<strong>观察而非询问。</strong> 坐在用户旁边看他做一小时，比访谈三次有效。你会看到他的手怎么动、他在哪里犹豫、他打开了几个窗口。这些都不需要他说。</p>
+<p>方法二：<strong>问"上一次"。</strong> "上一次这件事出问题是什么时候？"这个问题会绕开"一般情况"的抽象，直接落到具体事件上。具体事件自带细节，而细节里藏着隐性需求。</p>
+<p>方法三：<strong>用例反推。</strong> 对每个功能，写出"如果它只做到字面要求，用户会在哪里骂人"。这个练习通常会产出五到十条隐性需求，而且成本极低。</p>
+<p>方法四：<strong>上线后第一周的工单分析。</strong> 上线第一周的工单，几乎全部是隐性需求。它们的价值极高，因为它们是真实用户在用真实数据撞出来的边界。可惜大多数团队把它们当"bug"处理掉，然后遗忘。</p>
+<h2>六、"顺便"的语法</h2>
+<p>这一节回应第二章。蠕变里的"顺便"，很多时候不是范围扩张，而是<strong>隐性需求的迟到表达</strong>。</p>
+<p>"顺便加个筛选" —— 真实含义是"没有筛选我没法用"。 "顺便记住上次条件" —— 真实含义是"我每天重复同样的操作，很烦"。 "顺便加个导出" —— 真实含义是"我要拿这个数据去开会"。</p>
+<p>如果把这些当成范围扩张去拒绝，团队会赢得战役、输掉产品；如果把它们当成隐性需求去接纳，团队会失去边界。</p>
+<p>正确的处理方式是第三种：<strong>承认它是真需求，但把它放进显性的流程里。</strong> 具体做法：</p>
+<p>第一，把它写下来，进入需求池，而不是当场实现。 第二，评估它属于"这次必须"还是"下个迭代"，判断依据是"没有它，这个功能能不能被接受"。 第三，如果属于"这次必须"，那就调整范围——把另一个功能挪出去，保持总量不变。</p>
+<p>这三步的核心是：<strong>不拒绝需求，但拒绝"免费"的需求。</strong> 每一个新增都必须有对应的代价，代价可以是时间、可以是范围、可以是质量预算。只要代价被显性化，系统就不会无声地膨胀。</p>
+<h2>七、隐性需求与"技术品味"的关系</h2>
+<p>这一节稍微抽象一点，但它解释了一个常见困惑：为什么有些工程师写的代码，用户就是觉得"好用"，而另一些工程师功能全对，用户就是觉得"别扭"。</p>
+<p>差别在于对隐性需求的敏感度。</p>
+<p>一个对隐性需求敏感的工程师，会在实现"导出"时顺手处理编码、处理空值、给文件名加上时间戳、让失败有明确提示。这些都不是需求里写的，但他知道用户会需要。这种敏感度，通常被称为"产品感"或"技术品味"。</p>
+<p>它不是天赋，它是经验的沉淀：他被用户骂过足够多次，于是形成了一张隐性需求清单。<strong>这张清单是可以被显性化的</strong>——把它写下来，就变成了团队的检查表。</p>
+<p>我建议每个团队维护一份自己的"隐性需求清单"，按功能类型分类：所有列表都要考虑分页、排序、空态、错误态；所有导出都要考虑编码、格式、大数据量、文件名；所有表单都要考虑重复提交、超时、草稿、回退。这份清单每积累一条，就少一次上线后的返工。</p>
+<h2>八、反面：过度满足隐性需求</h2>
+<p>必须说清楚另一面。对隐性需求的敏感，很容易滑向过度设计。</p>
+<p>典型表现：</p>
+<ul><li>用户可能导出一百万行 → 于是做了流式导出、分片、断点续传，而实际最大数据量是三千行。</li><li>用户可能会并发编辑 → 于是做了冲突检测、合并、版本树，而实际同时编辑的人不超过两个。</li><li>用户可能需要多语言 → 于是所有文案都走 i18n，而产品只在中国卖。</li></ul>
+<p>过度设计的成本和缺失隐性需求的成本，在形式上是同一种：<strong>都是为不存在的情况付出了真实的复杂度。</strong></p>
+<p>区分二者的方法，是问一个问题：<strong>这个隐性需求，有没有真实发生过一次？</strong> 发生过，就值得处理；没发生过，就记录下来，等它发生。记录的成本是一行注释，实现的成本可能是一千行代码。</p>
+<p>这也是本书反复强调"删除是唯一负项"的另一面：<strong>不写那一千行，比写了再删更省。</strong></p>
+<h2>九、临界点：工单系统变成了需求系统</h2>
+<p>第四章的临界点是一个可观察的组织现象：</p>
+<p><strong>当"bug 工单"里有超过三成实际上是"没被实现的需求"时，需求流程已经失效。</strong></p>
+<p>这个现象的标志是：工单标题写着"导出乱码"、"按钮点不动"、"数字不对"，而处理它需要的不是修 bug，而是补功能。团队会为此争论"这算 bug 还是需求"——这个争论本身就是症状。</p>
+<p>它的后果是双重的：一方面，工程质量指标被污染（bug 数虚高，导致团队被追责）；另一方面，真正的需求被塞进了补丁流程（没有设计、没有评审、没有测试计划）。</p>
+<p>一个健康的组织会区分三类工单：缺陷（实现了但错了）、缺口（该实现但没实现）、新需求（原来没有）。三类的处理流程、责任人、优先级规则都不同。混在一起的唯一后果是，缺口永远排在缺陷后面，而缺口才是用户真正在抱怨的东西。</p>
+<p>下一章讲文档。因为上面所有关于"说不清""没说""说漏了"的问题，最终都会落在一个载体上——而那个载体，几乎总是失败得很一致。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>需求文档的考古学</h1><div class="ch-rule"></div></div><blockquote><p>文档不是写给人看的，是写给三年后那个想改代码的人的。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷二前四章讲的是需求怎么丢。这一章讲承载需求的容器——文档——以及它为什么几乎总是失效。</p>
+<p>这个题目容易写成"要重视文档"的老生常谈。但真实情况更复杂：大多数团队不是不写文档，而是写了没用的文档；不是不重视，而是重视了错误的东西。</p>
+<h2>一、文档的三种失败形态</h2>
+<p><strong>形态一：没有文档。</strong> 这是最常见的，也是最容易被批评的。但它的成因往往不是懒惰，而是"写了没人看"的理性判断。如果一个团队历史上写过十份文档，九份没人读，第十份就不会被写。</p>
+<p><strong>形态二：文档与代码脱节。</strong> 这比没有文档更糟。没有文档时，人会去看代码；有了一份过时的文档，人会相信它，然后被误导。脱节文档的危害在于它提供了<strong>虚假的确定性</strong>。</p>
+<p><strong>形态三：文档成为政治文本。</strong> 文档的目的不再是传递信息，而是免责、是汇报、是向上管理。这类文档的特征是：长、格式规范、充满"赋能""闭环""抓手"，但读完之后你无法回答任何一个具体问题。</p>
+<p>这三种形态有一个共同点：<strong>它们都不是"写作能力"问题，而是"读者与激励"问题。</strong> 没有读者的文档必然退化，没有激励的写作必然形式化。</p>
+<h2>二、文档为什么会死</h2>
+<p>文档的死亡有一个固定的过程，理解它才能对抗它。</p>
+<p><strong>第一步：写作成本高。</strong> 一份完整的需求文档需要几小时到几天。这期间代码在变，所以文档写完时已经部分过时。</p>
+<p><strong>第二步：收益延迟且分散。</strong> 文档的收益在未来，属于未来那个读它的人；成本在当下，属于写它的人。这是典型的跨期外部性。</p>
+<p><strong>第三步：没有维护机制。</strong> 代码改动有 CI 检查，文档改动没有任何检查。于是文档只会单向地偏离现实。</p>
+<p><strong>第四步：偏离被发现时，代价已经产生。</strong> 有人按文档做了一次错误的设计，才发现文档是两年前的。这次事故之后，团队学到的是"不要相信文档"，而不是"要维护文档"。</p>
+<p>这个循环一旦形成，就很难逆转。因为它的结论是"文档没用"，而这个结论在实践中总是对的——<strong>在没有人维护的前提下，文档确实没用。</strong></p>
+<h2>三、什么样的文档不会死</h2>
+<p>答案是：<strong>被机器或流程强制使用的文档。</strong></p>
+<p>三类文档符合这个条件，它们共同的特征是"不维护就会立刻出问题"。</p>
+<p><strong>第一类：可执行的规格。</strong> 自动化测试。它是最诚实的文档：它描述系统行为，而且它会被每次构建执行。测试挂了，没人能忽略。这就是为什么测试比文档可靠——不是因为写测试的人更勤奋，而是因为<strong>测试有反馈回路</strong>。</p>
+<p><strong>第二类：被工具消费的契约。</strong> 接口定义（OpenAPI、protobuf）、数据库 schema、配置 schema。它们被代码生成器、校验器、客户端使用，一旦偏离就会编译失败或运行报错。</p>
+<p><strong>第三类：短小的决策记录。</strong> 架构决策记录（ADR）。它不描述系统"是什么"，只描述"为什么这样选"。它短（一页），因为它只回答一个问题：当时我们在权衡什么。</p>
+<p>这三类文档的共同点是：<strong>它们的读者是具体的、有名字的、会在某个时刻真的来读的。</strong> 而"给所有人看的文档"，等于给没有人看。</p>
+<h2>四、考古学：当文档已经死了</h2>
+<p>现实是，大多数系统没有这三类文档，只有一座山。这时候需要的不是写新文档，而是<strong>考古</strong>。</p>
+<p>考古的目标不是还原全部历史，而是回答三个问题：这块代码为什么存在？它依赖什么假设？改动它会波及什么？</p>
+<p>四种可用的"地层"：</p>
+<p><strong>地层一：版本历史。</strong> 提交信息是最便宜的历史档案。即使提交信息很烂（"fix"、"update"），提交的时间分布也能说明很多：某个文件被频繁改动（热点），某个文件五年没动（可能是稳定，也可能是禁区）。</p>
+<p><strong>地层二：工单与评论。</strong> 工单记录了"当时为什么改"。把工单号和提交关联起来，能重建出一条决策链。很多团队有数据但没有关联，这是最可惜的一种浪费。</p>
+<p><strong>地层三：数据形状。</strong> 表结构是需求的化石。字段名、字段的可空性、以及那些"看起来多余"的字段（<code>status2</code>、<code>flag_a</code>、<code>tmp_amount</code>），都在讲述过去的需求。一个字段如果从来没被读过，只是被写入，它大概率是某次需求的残留。</p>
+<p><strong>地层四：命名。</strong> 变量名、开关名、配置项名是意图的碎片。<code>isV2Enabled</code>、<code>legacyMode</code>、<code>forZhang</code>——这些名字是当时的人留下的路标，虽然不雅，但信息量极大。</p>
+<p>考古的产出不是一份漂亮的文档，而是<strong>一组可以被验证的假设</strong>：这块代码大概是为了解决 X；它的关键假设是 Y；如果 Y 不成立，它应该被删除。假设可以被证伪，这就是它比"完整文档"更有价值的地方。</p>
+<h2>五、写什么，不写什么</h2>
+<p>基于上面的分析，可以给一条很硬的规则：</p>
+<p><strong>只写"会变的东西的为什么"，不写"不变的东西的怎么做"。</strong></p>
+<ul><li>"怎么做"由代码表达，代码是最精确的文档，重复描述只会脱节。</li><li>"为什么"无法从代码推出，必须被写下来。</li><li>"会变的东西"值得写，因为它的理由会过期，过期时需要有人判断是否还成立。</li></ul>
+<p>按这条规则，一份好的技术文档通常很短：一页决策记录、一段接口契约、一份隐性需求清单、一张数据字典。加起来可能不到十页，但它们覆盖了系统里所有"无法从代码读出来"的部分。</p>
+<p>反过来，那些几百页的设计文档，绝大多数内容在写完的当天就已经过时——因为它们试图描述"怎么做"，而"怎么做"在实现过程中必然变化。</p>
+<h2>六、一个最小可行的实践</h2>
+<p>如果只能做一件事，我建议做这个：<strong>每个重要的技术决策，写一页纸，四个小标题。</strong></p>
+<ol><li><strong>背景</strong>：我们要解决什么问题，约束是什么。</li><li><strong>选项</strong>：考虑过哪几个方案，各自的关键代价。</li><li><strong>决定</strong>：选了哪个，为什么。</li><li><strong>失效条件</strong>：什么情况下这个决定应该被推翻。</li></ol>
+<p>第四项是最重要的，也是最常被省略的。它把决策从"信仰"变成"假设"，让后来的人有依据去质疑，而不是只能服从。</p>
+<p>这一页纸的成本大约是二十分钟，收益是三年后有人能理解为什么。它的投入产出比，在这本书里所有的建议中排前三。</p>
+<h2>七、临界点：新人只能靠问人</h2>
+<p>第五章的临界点是一句 onboarding 的对话：</p>
+<p><strong>当一个新人问"这个模块是干什么的"，得到的回答是"你去问老王"，文档体系就已经失效了。</strong></p>
+<p>这句话的深层含义是：<strong>知识只存在于人脑里，而人脑是有离职率的。</strong> 一个组织的知识资产，如果全部以人为载体，那么它的实际价值要乘以"人的留存概率"。</p>
+<p>而更糟的是，这个状态会自我强化：因为没人写文档，所以新人只能问人；因为新人只能问人，所以他们学到的也是"问人"；等他们成为老人，他们也不会写文档。</p>
+<p>打破它需要一个反直觉的动作：<strong>不是要求老人写文档，而是要求新人在上手过程中写"上手笔记"。</strong> 新人是最适合写文档的人，因为他还记得自己哪里不懂；而老人已经忘了"不懂"是什么感觉。上手笔记的副产品是 onboarding 路径，而 onboarding 路径是最有生命力的文档之一，因为它每次招人时都会被真实使用。</p>
+<p>卷二到这里结束。它讲了需求的四个病理：模糊、蠕变、翻译损耗、隐性。四者叠加，就是一座山的地基——<strong>山的形状，早在第一行代码之前就已经被决定了。</strong></p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷二　需求的形状</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷二　·　5 章　·　约 21,695 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 21,695 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
