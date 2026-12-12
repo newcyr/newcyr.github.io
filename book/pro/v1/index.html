@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷一　堆积的物理学</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷一　堆积的物理学</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷一 · 分卷本</div><div class="big">堆积的物理学</div><p class="sub">先把山变成可以被测量的东西：四个坐标、八种亚型、复杂度的热力学、技术债的金融学，以及时间压力下的排队论。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 4 章　约 19,490 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷一 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">可测量的山：四个坐标与八种亚型</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">复杂度的热力学：为什么增熵是默认值</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">技术债的金融学：利率、期限与期权</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">时间压力下的排队论</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>可测量的山：四个坐标与八种亚型</h1><div class="ch-rule"></div></div><blockquote><p>简洁是可靠性的前提。</p><span class="src">—— 艾兹格·迪杰斯特拉，EWD498，1975</span></blockquote>
+<p>PRO 版从一个不那么讨喜的地方开始：把"屎山"这个词变成一个可以测量的对象。</p>
+<p>上一本书用了五条定性特征来指认屎山——修改成本非线性上升、知识集中、只有现象没有规格、爆炸半径不可估量、而且还在赚钱。那五条足以让一个工程师点头说"对，就是这个感觉"，但不足以让一场预算会议做出决定。因为在预算会议上，有人说"我们的系统技术债很重"，对面会问"多重"，而你答不上来。</p>
+<p>答不上来的次数多了，技术负责人就失去了在这个话题上的话语权。这是行业里一个不太被承认的事实：<strong>关于代码质量的讨论之所以长期停留在道德层面，不是因为工程师不想量化，而是因为可量化的东西被误认为不可量化。</strong></p>
+<p>本章要做的，是给出四个真正可测的坐标，一个可以把它们合成单一数字（并且立刻声明它不可靠）的指数，一套亚型分类，以及一个十五分钟就能走完的现场踏勘流程。</p>
+<h2>一、为什么"耦合严重"这种话没有信息量</h2>
+<p>先做一个实验。你现在闭上眼睛，说出你手上系统的三个问题。绝大多数人会说：耦合严重、缺少测试、文档缺失。</p>
+<p>这三句话有一个共同点：<strong>它们无法被证伪，因此也无法被管理。</strong></p>
+<p>"耦合严重"——耦合到什么程度？比昨天严重还是比上个月严重？如果下个季度它变好 10%，你能看出来吗？看不出来。那么任何改善的努力都无法被确认，任何恶化的趋势也无法被预警。</p>
+<p>可测量的指标不一定要精确，但必须满足三个条件：<strong>可重复、可比较、能反映变化方向。</strong> 一个指标只要满足这三条，即使误差 30%，也比一句正确的形容词有用。</p>
+<p>所以本章给出的四个坐标，都不是为了学术上的精确，而是为了让"上个月 3.2，这个月 3.8"这句话能够被说出口。一旦这句话能被说出口，讨论的性质就变了：它从"你觉得代码烂不烂"变成了"这条曲线为什么在往上走"。</p>
+<h2>二、坐标一：耦合半径 R</h2>
+<p><strong>定义：</strong> 一次典型的、中等复杂度的需求变更，平均需要改动的模块数量。</p>
+<p><strong>怎么测：</strong> 从过去半年里随便挑十个已经上线的需求，数每个需求改动了多少个文件（或多少个服务、多少个表）。取中位数。为什么取中位数而不是平均数？因为总有一两个需求改动了三百个文件，平均数会被它拉飞。</p>
+<p><strong>典型值：</strong> 三到五，健康；六到十，生病；十以上，或者"数不清"，已经在山上。</p>
+<p><strong>为什么用它：</strong> 耦合是一个抽象概念，但"改一个字段要动七个文件"是一个具体事实。R 值把抽象的耦合翻译成了可数的动作，而可数的动作可以被任何人验证——包括不写代码的管理者。</p>
+<p>R 还有一个隐含的好处：它天然地把"架构"和"业务"绑在一起。因为 R 大，往往不是因为代码写得丑，而是因为同一个业务概念被复制在了多个地方（第三章会讲的"概念分裂"）。</p>
+<p><strong>测量时的三个陷阱：</strong></p>
+<p>第一，不要把"配置文件"和"文档"算进模块数。它们的分母不稳定，会让数字失去可比性。</p>
+<p>第二，不要只统计代码文件。如果你的系统有服务边界，也要数服务。一个改动跨了四个服务，破坏力远大于跨了四个文件。</p>
+<p>第三，不要用"应该改几个"来测，要用"实际改了几个"来测。前者是你的设计意图，后者是系统的真实形状。</p>
+<h2>三、坐标二：知识集中度 K</h2>
+<p><strong>定义：</strong> 核心模块中，"只有一个工程师能安全修改"的比例。</p>
+<p><strong>怎么测：</strong> 把系统按模块列出来（二十到四十个粒度合适），对每一个问三个问题：谁能独立改它？谁能评审它？它出故障时第一个电话打给谁？如果三个答案都指向同一个人，这个模块就是"单点知识"。K = 单点知识模块数 ÷ 核心模块总数。</p>
+<p><strong>典型值：</strong> 0.1 以下，健康；0.2 到 0.3，需要警惕；0.4 以上，或者关键链路上有三个以上的单点，系统已经进入"人员风险"状态。</p>
+<p><strong>为什么用它：</strong> 因为这是唯一一个能同时预测"交付速度"和"事故恢复时间"的指标。R 高会拖慢交付，K 高会拖慢一切——包括救火。而且 K 有一个可怕的性质：它会在你最需要弹性的时候（有人离职、有人请长假、有人被抽去做新项目）突然变成瓶颈。</p>
+<p>K 的测量有一个心理障碍：它会被理解为对个人的评价。所以测量时必须匿名化——不记录"谁"，只记录"是不是只有一个"。这一条很重要，否则你会得到一份美化过的答案。</p>
+<h2>四、坐标三：变更成本弹性 E</h2>
+<p><strong>定义：</strong> 第 n 次修改的平均成本，除以第 1 次修改的成本。</p>
+<p><strong>怎么测：</strong> 找一个有连续修改记录的模块（比如某个业务规则、某个页面、某个接口），把它过去两年的修改按时间排序，算出第 1 到 3 次的平均工时，和第 n-2 到 n 次的平均工时（n 是总次数）。两者相除。</p>
+<p><strong>典型值：</strong> 1 到 1.5，健康（随着熟悉度提升，成本甚至可能下降）；2 到 3，生病；超过 5，说明这个模块的每一次修改都在给下一次修改挖坑。</p>
+<p><strong>为什么用它：</strong> 因为 E 是唯一一个能直接区分"线性债"和"指数债"的指标。上一本书讲过，指数曲线和线性曲线在前三年几乎无法区分，而 E 就是那个区分器：线性债的 E 稳定在一个常数，指数债的 E 会随着修改次数持续上升。</p>
+<p>E 还有一个诊断价值。如果 E 在某一次修改后突然跳变，那一次修改几乎一定引入了结构性问题（比如加了一个全局状态、绕过了一个抽象、或者复制了一份逻辑）。E 的跳变点，就是山体的断层线。</p>
+<h2>五、坐标四：时间厚度 T</h2>
+<p><strong>定义：</strong> 代码库中，"没有任何人能解释它为什么存在"的比例。</p>
+<p><strong>怎么测：</strong> 随机抽一百个代码块（一个函数、一个分支、一段配置），对每一个问：这段代码如果删掉，会发生什么？如果答案是"不知道"，它就算一层"无解释的沉积"。T = 无解释的代码块 ÷ 抽样总数。</p>
+<p><strong>典型值：</strong> 0.1 以下，健康（任何系统都有一些历史遗留，这是正常的）；0.3 左右，说明系统的历史已经超出组织记忆；0.5 以上，系统进入"考古状态"——你对它的理解已经不如对它的观测。</p>
+<p><strong>为什么用它：</strong> 因为前三个坐标描述的是"现在有多难"，T 描述的是"未来会有多难"。一个 T 很高的系统，即使 R 和 K 暂时还好，它也已经失去了自我解释的能力：任何新人都只能通过试验来理解它，而试验是有成本的，且成本会随规模上升。</p>
+<p>T 是四个坐标里最难测的一个，因为它需要抽样者的诚实。但它也是最有预言性的一个。我的经验是：<strong>T 超过 0.4 的系统，三年内一定会发生一次"没人能修"的故障。</strong></p>
+<h2>六、山高指数：一个可以算但不该被相信的数字</h2>
+<p>把四个坐标合成一个数，有一个诱惑，也有一个危险。诱惑是决策需要一个单一数字；危险是任何单一数字都会掩盖结构。</p>
+<p>我给一个公式，但我要求你在使用时同时声明它的三条局限。</p>
+<p>先把四个坐标归一化到 0 到 1 之间（用上面的典型值做锚点），记为 r、k、e、t。然后：</p>
+<p>HI = 2 × log₂(1 + 9r) + 3 × k + 2 × log₂(1 + 4e) + 3 × t</p>
+<p>权重是这样来的：k 和 t 各占三成，因为它们最难逆转；r 和 e 各占两成，因为它们可以通过局部努力改善。log 是为了压缩极端值——R 从 3 涨到 30 是十倍，但不该让指数涨十倍，因为人的痛感不是线性的。</p>
+<p>按这个公式，几个参考点：全健康的系统（r=0.2, k=0.1, e=0.2, t=0.1）大约 4.5 分；亚健康（r=0.5, k=0.25, e=0.4, t=0.25）大约 9 分；已经在山上（r=0.8, k=0.4, e=0.7, t=0.45）大约 15 分；接近临界（r=1, k=0.6, e=0.9, t=0.6）大约 20 分。</p>
+<p><strong>三条局限，必须一起说：</strong></p>
+<p>第一，这个指数对规模不敏感。一个三万行的系统和一个三百万行的系统可以有相同的 HI，但它们的处置方式完全不同。所以 HI 只能在同一系统内部纵向比较，不能跨系统横向比较。</p>
+<p>第二，权重是我拍的。换成另一个有经验的工程师，权重可能不同，算出来的绝对值也不同。这不影响它的用途——因为你要看的是趋势，而不是绝对值。</p>
+<p>第三，也是最重要的一条：<strong>任何把四个维度压成一个数字的做法，都会诱导人优化那个数字而不是优化系统。</strong> 古德哈特定律在这里同样成立。所以正确的用法是：把 HI 当作一个"是否值得开一次会"的触发器，而不是当作目标。当 HI 连续两个季度上升，开一次会；至于会上讨论什么，仍然要看四个分项。</p>
+<h2>七、八种亚型：为什么"屎山"这个词太粗</h2>
+<p>上一本书给过四种地貌（复制粘贴丛林、千层饼、大泥球、分布式泥球）。PRO 版扩展到八种，因为处置策略的差别比想象中大——同样是"改不动"，用错药方的代价是几个月。</p>
+<p><strong>亚型一：复制粘贴丛林。</strong> 同一逻辑在十几处各有一份，每份略有不同。诊断特征：搜索一个业务关键词，命中五个以上文件，且函数体相似度超过 70%。处置：以"合并到单一实现 + 参数化差异"为主，通常六到八周能看到明显收益。危险在于合并时会发现"每一份的差异都是某个客户的定制"，于是合并变成了一场需求谈判。</p>
+<p><strong>亚型二：千层饼。</strong> 层次很多但没有一层完整，数据在层间被反复转换。诊断特征：同一个字段在不同层有四个以上的名字。处置：先画数据流图，找出"哪一层应该是权威"，然后把其他层改成纯映射。危险在于你以为在简化，实际上在重建一套契约。</p>
+<p><strong>亚型三：大泥球。</strong> 模块边界彻底失效，任何部分可调用任何部分。诊断特征：依赖图里循环依赖成片，任意两个文件之间的路径长度中位数小于三。处置：只能从外部绞杀，不能从内部整理（因为"内部"这个概念已经不存在）。危险在于任何"局部清理"都会被别处的依赖拉回原状。</p>
+<p><strong>亚型四：分布式泥球。</strong> 服务拆了，边界没拆；耦合从代码跑到了网络。诊断特征：一次请求跨八个以上服务，且两个服务互相调用。处置：优先合并"数据耦合最高"的服务对，而不是继续拆。危险在于合并会触碰组织边界（第七章讲过，康威定律反向作用）。</p>
+<p><strong>亚型五：考古遗址。</strong> 层层版本叠在一起，每一层都还在跑。诊断特征：仓库里有 <code>v2</code>、<code>v2_new</code>、<code>v3_final</code> 这样的目录，且都在生产流量里。处置：先做流量归因，再逐层下线。危险在于"以为废弃"的东西其实还在承重。</p>
+<p><strong>亚型六：钟摆系统。</strong> 反复重写又回退，每一代都保留了一半。诊断特征：三年内有过两次以上的"新一代"上线，且旧系统仍在运行；团队对"上一代为什么失败"说法不一。处置：停止新的大项目，先做一次诚实的失败分析。危险在于第三次重写会以同样的方式失败，因为组织没有学到东西。</p>
+<p><strong>亚型七：孤岛服务。</strong> 一个没人维护、没人敢关、也没人知道谁在用的服务。诊断特征：监控缺失、负责人离职、调用量存在但来源不明。处置：先加观测，再做依赖倒查，最后决定"接管还是下线"。危险在于它往往是某个关键流程的隐形依赖。</p>
+<p><strong>亚型八：僵尸依赖。</strong> 代码是你写的，但一半行为由停止维护的第三方库定义。诊断特征：lock 文件三年未变，依赖里有两个以上已归档项目。处置：按"可否替换"排序，先处理安全敏感的那些。危险在于替换成本被严重低估——因为你不知道自己在依赖它的哪些行为（海勒姆定律）。</p>
+<p>这八种亚型可以叠加。真实的系统通常是"以大泥球为底，表面覆盖复制粘贴丛林，边缘挂着两个孤岛服务"。所以诊断的目的不是贴一个标签，而是<strong>确定先动哪一块</strong>。</p>
+<h2>八、十五分钟踏勘：一个可以明天就做的现场诊断</h2>
+<p>如果你刚接手一个系统，或者想给手上的系统做一次体检，不需要工具，不需要预算，只需要十五分钟和三个动作。</p>
+<p><strong>动作一：追一条链路（五分钟）。</strong> 随便挑一个线上功能，从入口追到数据落地。数三件事：经过几个文件、几个服务、几个数据表；有没有哪一步你完全看不懂；有没有哪一步的注释和代码对不上。</p>
+<p><strong>动作二：数一次改动（五分钟）。</strong> 打开版本历史，找一个最近的中等需求，看它的 diff：改了几个文件、有没有测试、有没有顺手删掉什么。如果 diff 里只有新增没有删除，这个系统正在只加不减。</p>
+<p><strong>动作三：问一个问题（五分钟）。</strong> 找一个在这个系统上工作超过两年的同事，问："如果这段代码（指一个你看不懂的地方）删掉，会发生什么？" 听他回答的前三句话。如果前三句是"不知道""应该没事""试试看"，那么 T 很高。</p>
+<p>十五分钟后，你会得到三个粗略的数字，和一种很难伪造的直觉。这三个数字不需要精确，它们的作用是让你在接下来的讨论中，拥有一个可以被反驳的立场——而不是一句"我觉得这系统很烂"。</p>
+<h2>九、临界点：可分解性的丧失</h2>
+<p>第一章的临界点，和上一本书保持一致，但用坐标语言重述一遍：</p>
+<p><strong>当 R 很大（改动波及面广）、K 很高（知识集中）、而且系统无法被切成任何一块可以独立理解的部分时，可分解性就丧失了。</strong></p>
+<p>可分解性丧失的标志不是某个指标超标，而是一个具体的、可验证的事实：<strong>你找不到任何一个模块，能在不修改其他模块的前提下被替换。</strong></p>
+<p>这个事实一旦成立，所有常规手段都失效了：重构没有起点（因为重构需要隔离），测试没有边界（因为边界不存在），重写没有参照（因为你无法验证等价性），连"先不动它"都做不到（因为业务还在变）。</p>
+<p>所以在四个坐标之外，还有一个布尔量值得单独记录：<strong>系统是否还存在至少一个"可独立替换单元"。</strong> 只要还有，就还有路。全部没有，就只能等一次外部事件（事故、监管、并购）来强制重启——而那时候的选择权已经不在工程团队手里了。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>复杂度的热力学：为什么增熵是默认值</h1><div class="ch-rule"></div></div><blockquote><p>软件实体的本质，是一个由相互扣合的概念构成的构造物：数据集、数据项之间的关系、算法，以及函数的调用。</p><span class="src">—— 小弗雷德里克·布鲁克斯《没有银弹》，1986</span></blockquote>
+<p>上一章把山变成了可以测量的对象。这一章要回答一个更基本的问题：<strong>这些数字为什么会持续上升？</strong></p>
+<p>答案不在管理学里，在复杂度本身的数学性质里。复杂度不是一种"状态"，它是一种"流量"——只要你还在改代码，它就一直在流入，而唯一能让它流出的动作，是删除。</p>
+<h2>一、两种复杂度：本质的与偶然的</h2>
+<p>1986 年，布鲁克斯在《没有银弹》里做了一个区分，这个区分至今没有被超越。</p>
+<p><strong>本质复杂度（essential complexity）</strong> 来自问题本身。你要做一个跨行清算系统，就必须处理多币种、时区、节假日、冲正、对账、监管报送。这些东西的复杂度不是你选的，是问题自带的。布鲁克斯的论断是：没有任何单一技术能让软件生产率在十年内提高一个数量级，因为本质复杂度占了全部复杂度的一大部分，而它无法被工具消除。</p>
+<p><strong>偶然复杂度（accidental complexity）</strong> 来自我们解决问题的方式。语言不够表达、框架强加了模型、部署需要手工步骤、团队之间需要同步、状态被复制了三份。这些复杂度不是问题自带的，是我们引入的。</p>
+<p>这个区分极其有用，因为它给了工程师一个道德上站得住的立场：<strong>不是所有的复杂都值得尊重。</strong> 有些复杂是业务的重量，你必须扛；有些复杂是你自己背上去的石头，可以放下。</p>
+<p>但它也有一个危险：它容易被用来推卸责任——"这是业务复杂度，没办法"。所以 2006 年，本·莫斯利（Ben Moseley）和彼得·马克斯（Peter Marks）在《Out of the Tar Pit》这篇论文里，把这个区分推得更远。</p>
+<p>他们的观察是：<strong>在真实系统里，偶然复杂度往往远大于本质复杂度</strong>，而偶然复杂度的主要来源只有三个：状态（state）、控制（control）、代码体积（code volume）。他们的主张是极端的：一个理想的系统应该尽量消除可变状态、避免显式控制流、压缩代码体积，让复杂度回到问题本身。</p>
+<p>这篇文章在 2006 年读起来像学术理想主义，二十年后再读，它更像一份诊断报告。</p>
+<h2>二、状态：复杂度的第一来源</h2>
+<p>在所有复杂度来源里，状态是最贵的一个，因为它的增长是指数的。</p>
+<p>一个系统有 n 个独立的布尔标志，它就有 2ⁿ 种可能的状态组合。n=10 时是 1024 种，n=20 时是一百万种。而系统的"正确行为"必须对所有这些组合都有定义——哪怕只是"不可能发生"这种定义。</p>
+<p>现实中的系统很少显式地承认这一点。它们用一堆 <code>is_vip</code>、<code>has_coupon</code>、<code>is_first_order</code>、<code>channel_type</code>、<code>pay_status</code>、<code>audit_status</code> 这样的字段，让状态隐式地存在。每加一个字段，状态空间翻倍，而测试用例的数量不会翻倍——因为没有人真的去枚举 2²⁰ 种组合。</p>
+<p>于是出现了一个非常典型的场景：<strong>"某些用户在某些情况下"的 bug。</strong> 它不是随机出现的，它是状态空间里一块从未被照亮的区域。你没有写错代码，你只是没有能力为 1048576 种组合分别验证行为。</p>
+<p>这就是为什么我说"加一个判断"是一个昂贵得多的动作：它不是加一行 <code>if</code>，它是把状态空间乘二。</p>
+<p><strong>状态还有第二个问题：它会复制。</strong> 缓存是状态的复制，前端 store 是后端状态的复制，报表库是业务库的复制，消息队列里的消息是状态的又一个副本。每一份复制都需要一套同步机制，而同步机制本身是有状态的（重试计数、水位线、偏移量）。于是状态以平方的速度扩散：n 份副本需要 n(n-1) 条同步关系。</p>
+<p>分布式系统之所以难，根本原因就在这里：它不是"把服务拆开"，它是"把一份状态变成多份，然后永远维护它们之间的一致性"。而一致性是一个没有终点的工程。</p>
+<h2>三、控制：隐式的调用图</h2>
+<p>控制复杂度指的是"程序如何流动"这件事本身的复杂度。</p>
+<p>一个只有顺序、分支、循环的程序，控制复杂度是线性的：读代码的人可以一路往下读。而一旦引入异常、回调、事件、异步、超时重试，控制流就变成了图，而这张图从来没有被画出来过。</p>
+<p>举一个具体的例子。一个下单接口，正常路径是：校验、锁库存、创建订单、扣款、发消息。但真实路径是：</p>
+<ul><li>锁库存超时会重试，重试可能成功两次（幂等没做对）；</li><li>扣款失败会触发补偿，补偿本身可能失败，失败后进入人工队列；</li><li>发消息失败会进本地消息表，定时任务重投，重投可能重复；</li><li>每个环节都可能被上游的超时打断，而打断时下游可能已经成功。</li></ul>
+<p>这些路径加起来有十几种组合，每一种都需要被定义行为。而很少有人会把它们全部列出来——因为它们在代码里是散落的 <code>try/catch</code>、<code>@Retryable</code>、<code>setTimeout</code>、<code>onError</code>。</p>
+<p><strong>控制复杂度的隐蔽性在于：它不体现在代码行数上，而体现在"你必须同时记住多少条路径"上。</strong> 一个两百行的函数，如果有五处异步和一个重试，它的实际理解成本可能超过两千行的顺序代码。</p>
+<p>这也是为什么"事件驱动"和"响应式"在带来解耦的同时，往往带来更差的可理解性：它们把控制流从代码里移走了，移到了一个运行时才存在的图里。你可以在架构图上画出它，但你无法在代码里读到它。</p>
+<h2>四、体积：重复、样板与框架税</h2>
+<p>体积复杂度是最容易被看见，也最容易被误判的一种。</p>
+<p>它有三个来源。</p>
+<p><strong>重复。</strong> 同一逻辑的多份拷贝。它的成本不只是"占空间"，而是"修改时必须找到所有副本"。而副本会分叉，分叉之后你面对的不再是"重复"，而是"多个相似但不同的业务规则"——这就从体积问题升级成了语义问题。</p>
+<p><strong>样板。</strong> 为了满足框架或语言的约束而必须写的、不表达任何业务含义的代码。getter/setter、DTO 转换、注解、配置文件、依赖注入的声明。样板本身不复杂，但它稀释了信噪比：当一屏代码里有七成是样板时，读代码的人必须持续做"哪些是重要的"这个判断，而这个判断消耗的正是最稀缺的资源——注意力。</p>
+<p><strong>框架税。</strong> 为了使用某个框架而必须接受的概念模型。ORM 要求你把业务想成对象图，工作流引擎要求你把业务想成状态机，规则引擎要求你把业务想成表达式。这些模型未必错，但它们会与业务本身的形状冲突，冲突的部分就要用"绕过框架"的方式实现——而绕过是最贵的代码，因为它同时违反了两套规则。</p>
+<h2>五、认知上限：为什么第七个状态就崩了</h2>
+<p>有一个数字值得所有工程师记住：<strong>四。</strong></p>
+<p>2001 年，纳尔逊·考恩（Nelson Cowan）在《行为与脑科学》上发表了一篇综述，重新审视了"神奇数字七"的经典结论，指出短时记忆的实际容量大约是四个组块（chunk），而不是七个。这个数字后来被大量引用，也有争议，但它的量级是被广泛接受的：<strong>人在同一时刻能稳定持有的独立信息单元，是个位数，偏小的个位数。</strong></p>
+<p>这个限制对软件的意义是：<strong>如果你要理解一段代码，必须同时记住超过四五个东西，你就已经在依赖外部工具（笔记、调试器、反复回读）了，而依赖工具的推理是慢且易错的。</strong></p>
+<p>于是一个非常具体的判断标准出现了：一个函数、一个类、一个模块，如果它的"同时需要考虑的状态数 × 分支数"超过二十，它的正确性就不再能被人类可靠地推理，只能被测试覆盖。而如果它又没有测试，那么它的正确性就是未知的。</p>
+<p>这也解释了为什么"重构"在直觉上总是让人不安：重构往往要求你在短时间内持有更多的状态（旧结构、新结构、两者的映射），这超出了工作记忆的上限，于是大脑发出"这很危险"的信号。老手和新手的区别不在于记忆力更好，而在于他们用模式（pattern）把多个状态压缩成一个组块——这也是为什么"设计模式"这个词虽然被滥用，但它的认知价值是真实的。</p>
+<h2>六、抽象不降熵，它只是重排熵</h2>
+<p>这是本章最反直觉的一节。</p>
+<p>很多工程师相信：复杂度的解法是抽象。把重复的东西抽象出来，把细节藏到接口后面，复杂度就被"封装"了。</p>
+<p>这个信念一半是对的，一半是危险的。</p>
+<p>对的一半：抽象确实降低了"使用者的认知负担"。你调用 <code>charge(order)</code> 时不需要知道它内部怎么处理货币精度。这是真实的收益，而且是软件工程最核心的收益之一。</p>
+<p>危险的一半：<strong>抽象没有消除复杂度，它把复杂度从调用方转移到了维护方，并且加了一层新的成本——间接层。</strong></p>
+<p>间接层的成本有三项：跳转成本（读代码要跳三个文件）、调试成本（断点要打好几处）、演化成本（改抽象要同时改所有使用者）。当抽象的数量超过一定密度，这三项成本会超过它节省的认知负担，于是系统进入"抽象地狱"：每一层都合理，合起来无法理解。</p>
+<p>这就是为什么"错误的抽象比没有抽象更糟"这句话成立。没有抽象时，重复是可见的、可清理的；错误的抽象会把重复藏起来，还会吸引新的代码依附上去，让错误扩散。</p>
+<p>判断一个抽象是否值得，有一个粗糙但有效的标准：<strong>它是否让"最常见的修改"变得更便宜。</strong> 如果一个抽象让罕见场景变优雅，但让最常见的修改要动三层，那它是在为作者的审美服务，不是在为系统服务。</p>
+<p>而在所有降熵手段里，只有一种是不需要付出间接层代价的：<strong>删除。</strong></p>
+<p>删除一个状态，状态空间减半。删除一个分支，路径数减半。删除一份重复，修改点减半。删除一层没有价值的抽象，跳转成本归零。删除是唯一一种"分子和分母同时改善"的操作。</p>
+<p>这也是为什么我在上一本书里反复强调"增删比"这个指标。它不只是一个健康度指标，它是复杂度方程里唯一一个负项。</p>
+<h2>七、一个具体的技术：把 2ⁿ 收敛成 n</h2>
+<p>抽象地说"减少状态"没有用，给一个可以照着做的技术。</p>
+<p>假设一个订单有四个布尔标志：<code>is_paid</code>、<code>is_shipped</code>、<code>is_cancelled</code>、<code>is_refunded</code>。理论上 16 种组合，实际上只有 5 种是合法的：待支付、已支付待发货、已发货、已取消、已退款。剩下 11 种是"不应该存在"的状态，但代码里没有任何东西阻止它们存在——因为四个布尔字段可以独立被赋值。</p>
+<p>于是每一个读这段代码的人，都必须在脑子里维护"哪些组合是合法的"这张表，而这张表从来没有被写下来。这就是典型的隐性状态复杂度。</p>
+<p>改造的方法是把它变成一个显式的状态机：</p>
+<ul><li>定义一个 <code>status</code> 字段，取值只有那五个；</li><li>所有状态转换必须通过一个 <code>transition(from, to)</code> 函数，函数里有一张允许转换的表；</li><li>四个布尔字段变成派生属性（<code>is_paid</code> 就是 <code>status in (PAID, SHIPPED, REFUNDED)</code>）。</li></ul>
+<p>改造之后，状态数从 16 降到 5，而且非法状态在结构上不可能出现。代码可能反而变长了（多了一个转换表），但它可被推理了：你只需要看那张表，就知道系统允许什么。</p>
+<p>这个技术的推广形式是：<strong>把"多个独立的布尔"改成"一个带约束的枚举"，把"散落的条件判断"改成"集中的转换表"。</strong> 它适用于订单、工单、审批流、账号生命周期、订阅状态——所有有生命周期的东西。</p>
+<p>代价是：转换表需要被维护，新增状态要改表。而这个代价正好是我们想要的——它把"加一个状态"从一个随手动作，变成了一个需要思考的动作。</p>
+<h2>八、临界点：可推理性的丧失</h2>
+<p>第二章的临界点，比第一章更基本：</p>
+<p><strong>当一个模块的正确行为，已经无法被任何一个工程师在不借助工具的情况下推理出来时，它就跨过了临界点。</strong></p>
+<p>注意这个定义里没有提代码行数、没有提复杂度指标，它提的是"可推理"——这是一个关于人的判断，而不是关于代码的判断。这也是为什么它比任何静态指标都准确：因为软件最终是要被人修改的，而修改的前提是理解。</p>
+<p>可推理性的丧失有三个可观察的前兆：</p>
+<p><strong>第一，代码评审退化成形式。</strong> 评审者看不懂改动的影响，于是只能说"看起来没问题"。一旦评审变成盖章，质量的第一道闸门就失效了。</p>
+<p><strong>第二，测试从"验证行为"退化成"验证不报错"。</strong> 因为没有人知道正确行为是什么，所以测试只能断言"没抛异常"。这种测试提供的是虚假的安全感。</p>
+<p><strong>第三，修复开始依赖试错。</strong> 工程师不再问"为什么会这样"，而是问"改成这样会不会好"。试错本身不是问题，问题是当试错成为唯一手段时，系统就变成了一个黑箱，而黑箱的维护成本随时间指数上升。</p>
+<p>下一章换一个视角：把复杂度换成钱。因为复杂度本身不会让人做决定，账单才会。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>技术债的金融学：利率、期限与期权</h1><div class="ch-rule"></div></div><blockquote><p>我第一次用"债"这个说法，是为了向不理解为什么我们要花时间重整代码的管理层解释。</p><span class="src">—— 沃德·坎宁安，1992</span></blockquote>
+<p>上一本书用了一整章讲技术债的隐喻怎么被用坏。这一章要做一件更不客气的事：<strong>认真地把技术债当成一笔金融资产来定价。</strong></p>
+<p>这不是修辞。债务有本金、有利率、有期限、有违约、有重组、有清算；技术债同样有。当我们把这些结构一一对应上，会发现两件让人不舒服的事：第一，很多"非理性"的堆山行为在金融视角下是完全理性的；第二，很多"理性"的还债计划在金融视角下是亏本的。</p>
+<h2>一、三种期限，三种利率</h2>
+<p>金融里的债务按期限分短、中、长，利率依次上升，因为它们对应的风险不同。技术债也一样，而且混为一谈是大多数讨论失败的原因。</p>
+<p><strong>短债（期限：天到周）。</strong> 典型形态是临时补丁、写死的常量、跳过的校验、<code>// TODO: 上线后删</code>。它的利率很高（因为补丁往往在最热的路径上），但本金很小，而且可以在几十分钟内清偿。<strong>短债的危险不在于它本身，而在于它会滚动续期。</strong> 一笔三天的短债滚成三年，就变成了高利贷。</p>
+<p><strong>中债（期限：月到年）。</strong> 典型形态是架构妥协：共享一张表、绕过一层服务、在控制器里写业务逻辑、复制一份数据做报表。本金大、利率中等、清偿需要几周到几个月。中债是屎山的主体，也是"重构"这个词真正指向的对象。</p>
+<p><strong>长债（期限：年到十年）。</strong> 典型形态是技术栈选择、数据模型、部署形态、组织边界。本金极大、利率看起来很低（因为它不直接拖慢某次改动），但一旦环境变化，它会一次性结算。上一本书第十三章讲的 COBOL 系统，持有的就是一张期限六十年的长债。</p>
+<p>这个分类的实用价值在于：<strong>不同期限的债，需要用不同的工具处理，而组织往往用错了工具。</strong></p>
+<p>用短期手段（加班、临时补丁）去处理长债，结果是债越滚越大；用长期手段（三年重构计划）去处理短债，结果是过度工程，而且计划赶不上变化。正确的匹配是：短债用"顺手清偿"（改到哪清到哪），中债用"定点的结构性重构"，长债用"战略性的迁移或替换"。</p>
+<h2>二、复利：为什么第二年的痛苦是四倍</h2>
+<p>技术债最容易被低估的性质是复利。</p>
+<p>设某模块的"结构混乱"导致每次修改多花 c 人日，一年修改 n 次，混乱度每年增长 g（因为每次修改都在上面再叠一层），那么第 k 年的额外成本是：</p>
+<p>C(k) = c × n × (1 + g)^(k-1)</p>
+<p>代入一组不夸张的数字：c = 2 人日（一次改动多花两天，这在屎山上很常见），n = 12（一个月一次），g = 20%。于是：</p>
+<ul><li>第一年：24 人日</li><li>第二年：28.8 人日</li><li>第三年：34.6 人日</li><li>第四年：41.5 人日</li><li>第五年：49.8 人日</li></ul>
+<p>五年累计约 178 人日，接近 0.7 个人年。而如果第一年就花 20 人日把这个模块重构掉（把 c 从 2 降到 0.5），五年累计的额外成本变成约 45 人日，加 20 人日投入，总计 65 人日，节省 113 人日。</p>
+<p>这个账在纸面上非常清楚。但为什么现实中没有发生？</p>
+<p>原因有三个，每一个都不是数学问题。</p>
+<p><strong>第一，20 人日是"现在"的钱，178 人日是"未来"的钱，而人对未来的钱打折打得很狠。</strong> 这是下一节要讲的贴现。</p>
+<p><strong>第二，178 人日分散在五年、十二个人身上，从来没有以"178 人日"的形式出现过。</strong> 它表现为"这个需求为什么又延期了三天"，而延期三天的原因会被归因为"需求不清楚"或"测试环境不稳定"。</p>
+<p><strong>第三，重构的收益是"没有发生的成本"，而它在任何报表上都是零。</strong> 一个没有被记录为收益的收益，在组织里等于不存在。</p>
+<p>所以复利不是被忽略的，它是被结构性地隐藏的。这也是为什么我在第一章坚持要给出可测量的坐标：<strong>测量是让复利显形的唯一手段。</strong></p>
+<h2>三、贴现：任期如何决定利率</h2>
+<p>金融里，贴现率反映的是"未来的钱在今天值多少"。贴现率越高，未来越不值钱，人越倾向短期行为。</p>
+<p>组织里也有一个贴现率，我把它叫"任期贴现率"，它由三个因子决定。</p>
+<p><strong>因子一：决策者的预期任期。</strong> 一个打算干五年的人，会把第三年的成本按 0.7 折；一个打算干十八个月的人，会按 0.3 折。同一笔债，在不同人的账本上价格差一倍以上。</p>
+<p><strong>因子二：业务的波动率。</strong> 如果公司明年可能转型、可能被收购、可能裁员，那么"三年后的系统健康"这个收益本身就带有巨大的不确定性，理性的人会进一步折价。这不是短视，这是贝叶斯更新。</p>
+<p><strong>因子三：组织的记忆长度。</strong> 如果一家公司从来不复盘、不留档、不追踪历史决策，那么"未来的痛苦"在组织里根本没有承载物——它不会以任何形式被记住，因此也无法被定价。记忆长度为零的组织，贴现率趋近于无穷，也就是说，未来完全不计入今天的决策。</p>
+<p>这三个因子合起来解释了一个现象：<strong>为什么最需要长期投入的公司，往往最不愿意做长期投入。</strong> 因为它同时具备高人员流动、高业务波动、低组织记忆——贴现率最高的三种条件它都占了。</p>
+<p>而反过来，那些能做长期投入的公司（创始人主导、业务稳定、有工程文化），恰恰是因为它们的贴现率低。所以"要不要还技术债"这个问题，很多时候不是意志问题，是这三个因子的函数。</p>
+<h2>四、期权：可维护性是一份看涨期权</h2>
+<p>这是本章最重要的一节，因为它给出了一个比"债"更准确的模型。</p>
+<p>一份<strong>看涨期权</strong>给你的是"在未来某个时刻，以约定价格买入某样东西的权利"。你为这个权利付一笔钱（权利金），如果未来价格涨了，你行权获利；如果跌了，你不行权，最多损失权利金。</p>
+<p>一个可维护的系统，本质上就是持有一份看涨期权：<strong>你有权在未来的某个时刻，以较低的成本改变系统的方向。</strong> 市场变了，你行权（改造系统去适应）；市场没变，你不行权，你付出的只是"保持可维护"的成本（写测试、做抽象、写文档）。</p>
+<p>而技术债是什么？<strong>是卖出这份看涨期权。</strong> 你收到了权利金（省下的时间、加快的上线），承担了义务：当未来需要改变时，你必须以当时的价格买回来，而那个价格不由你定。</p>
+<p>这个模型立刻解释了几件"债"模型解释不了的事。</p>
+<p><strong>第一，为什么在稳定业务里"脏但快"是理性的。</strong> 因为期权只有在标的物波动时才有价值。如果这个系统的需求五年不变，那份看涨期权几乎一文不值，卖掉它是划算的。这就是为什么很多"技术很差但商业很成功"的系统能活下来——它们处在一个低波动的市场里。</p>
+<p><strong>第二，为什么在高波动业务里"技术债"是自杀。</strong> 波动率越高，期权越贵，卖期权越亏。一个每季度都要改商业模式的业务，如果系统不可维护，它会在第二次转型时被自己的系统拖死。</p>
+<p><strong>第三，为什么"技术债"的代价总在转型期集中爆发。</strong> 因为转型就是行权时刻。平时不行权，看不出期权被卖掉了；一旦要行权，才发现手里没有权利，只有义务。</p>
+<p>所以正确的问法不是"我们欠了多少债"，而是：<strong>我们卖掉了多少份期权，而未来十二个月我们要行权几次？</strong></p>
+<p>如果答案是"卖了很多，而且要行权三次"，那么无论账面多好看，你都在一个危险的敞口上。</p>
+<h2>五、一笔账：重构还是不重构</h2>
+<p>把上面三节合起来，做一次完整的比较。假设一个核心模块，现状如下：</p>
+<ul><li>每年修改 12 次，每次因结构问题多花 2 人日；</li><li>混乱度年增长 20%；</li><li>重构需要一次性投入 25 人日，重构后每次额外成本降到 0.5 人日，且增长率为 5%；</li><li>组织的任期贴现率取每年 30%（这是一个中等偏高的值，三年后的事按 0.46 计）。</li></ul>
+<p>不做任何事，未来三年的额外成本按现值计： 第一年 24 人日；第二年 28.8 × 0.77 = 22.2；第三年 34.6 × 0.59 = 20.4。合计约 66.6 人日。</p>
+<p>重构，未来三年的成本： 投入 25 人日；重构后第一年 6 人日，第二年 6.3 × 0.77 = 4.9，第三年 6.6 × 0.59 = 3.9。合计约 39.8 人日。</p>
+<p>结论：重构划算，净省约 27 人日。</p>
+<p>但请注意这个结论对贴现率极其敏感。如果把贴现率提到 60%（一个高流动、高波动的组织），三年后的权重只有 0.24： 不做事：24 + 18 + 8.3 = 50.3；重构：25 + 6 + 3.8 + 1.6 = 36.4。仍然划算，但优势从 27 缩到 14。</p>
+<p>如果把贴现率提到 100%（也就是"明年的事不管"），第一年就打平：不做事 24，重构 31。这时候不重构才对。</p>
+<p><strong>这就是为什么"要不要重构"没有统一答案。</strong> 它取决于三个数：修改频率、混乱度增长率、贴现率。前两个是技术事实，第三个是组织事实。而三方讨论时，往往一方在谈技术事实，另一方在谈组织事实，于是永远谈不拢。</p>
+<h2>六、处置债务的四种方式</h2>
+<p>金融上处理债务有四种方式，技术上也有，而它们的适用条件同样严格。</p>
+<p><strong>付息（日常重构）。</strong> 保持债务规模不变，但按时支付利息：每次改到哪儿，就顺手把那块整理清楚。适用条件：债务规模可控、修改频率高（顺手的机会多）、团队稳定。这是最被低估的方式，因为它没有"项目"，所以不会被立项，但它能防止债务复利。</p>
+<p><strong>重组（结构性重构）。</strong> 与债权人协商，把多笔短期债务合并成一笔长期低息债务。技术上的对应是：把散落在各处的耦合集中起来，建立一个明确的抽象层，让"改一处"重新成为可能。适用条件：系统还有可分解性、有至少六个月的稳定窗口。重组的代价是中间态的混乱——在重组完成之前，系统通常比之前更难懂。</p>
+<p><strong>违约（下线功能）。</strong> 停止偿还：承认这笔债对应的资产不值钱了，直接把功能下线。适用条件：该功能的使用率极低、没有合同或监管约束。这是性价比最高、也最不被考虑的方式，因为它需要业务方点头，而业务方的默认答案是"还有人用"。</p>
+<p><strong>清算（重写）。</strong> 破产清算：把资产卖掉，重新开始。适用条件极苛刻（上一本书第十章列了五条）。清算的诱惑最大，因为它看起来最干净，但它同时也是唯一一种会让"债权人的损失"变成既成事实的方式。</p>
+<p>这四种方式的排序建议是：先看能不能违约（砍功能），再看能不能付息（日常重构），然后看能不能重组（结构性重构），最后才考虑清算（重写）。这个顺序与人的直觉相反——直觉总是先想到清算，因为清算最有戏剧性。</p>
+<h2>七、利率由什么决定</h2>
+<p>同一个技术问题，在不同团队里的"利率"可以差三倍。决定利率的有五个因素：</p>
+<p><strong>团队稳定性。</strong> 人员流动率高，知识的折旧就快，同一段代码在两年后可能已经无人理解——这是利率里最大的一项。</p>
+<p><strong>代码规模。</strong> 规模越大，每次改动的搜索成本越高。这一项近似线性增长，但它的影响是指数的，因为它与其他因素相乘。</p>
+<p><strong>测试覆盖。</strong> 有测试的模块，改动风险低，利率低；没测试的模块，每次改动都是一次赌博，利率极高。</p>
+<p><strong>文档与决策记录。</strong> 它降低了"重新理解"的成本，也就是降低了认知利息。</p>
+<p><strong>人才市场。</strong> 如果这个技术栈在市场上招不到人，那么任何一次人员流失都会变成一次利率跳升。这一项在长债上尤其致命（COBOL 就是极端案例）。</p>
+<p>这五个因素里，只有"代码规模"是纯技术的，其余四个都是组织的。所以当有人说"我们的技术债利率太高"时，他真正在说的往往是"我们的人留不住、我们的决策没有记录、我们的测试是假的"。</p>
+<h2>八、一个反直觉的结论</h2>
+<p>把这一章合起来，可以得到一个不太讨喜的结论：</p>
+<p><strong>技术债不是道德问题，是定价问题。</strong></p>
+<p>一笔债该不该借，取决于利率、期限、以及你未来需要行权的概率。借得对，它是杠杆；借得错，它是绞索。区别不在于"借不借"，而在于"借的时候有没有算过"。</p>
+<p>而现实中绝大多数技术债的问题，不是"借了"，是"从来没算过"——不知道本金多少、利率多少、什么时候到期、未来要行权几次。一笔没有条款的贷款，在任何金融体系里都是不可能存在的，但在软件行业里，它是常态。</p>
+<p>所以这一章给出的行动建议非常具体：<strong>给你的主要技术债建一张表，至少写四列——本金（估计的额外工时）、利率（每年增长多少）、期限（什么时候必须处理）、触发条件（什么事件会让它从"可忍受"变成"必须处理"）。</strong></p>
+<p>这张表不需要精确，它需要存在。因为一旦它存在，"我们欠了很多债"这句话就变成了"我们有 11 笔债，其中 3 笔在明年到期，合计约 60 人日"——而这句话，是可以被决策的。</p>
+<h2>九、临界点：利息吃掉产能</h2>
+<p>第三章的临界点可以用一个比率表达：</p>
+<p><strong>当"因为结构问题而额外消耗的工时"超过团队总产能的 30% 时，系统进入负循环。</strong></p>
+<p>为什么是 30%？因为一个团队还需要用 15% 到 20% 的产能做日常维护与改进入，用 50% 左右做业务交付。如果额外消耗超过 30%，那么"还债"和"交付"就会开始互相挤占，而挤占的结果一定是交付优先——于是债务继续增长，利息继续上升。</p>
+<p>这个比率有一个非常直观的体感版本：<strong>如果你的团队每个迭代都有三分之一的时间在"处理上次留下的问题"，而不是在做这个迭代的事，你就已经越线了。</strong></p>
+<p>而这个状态最危险的地方在于，它看起来很"正常"。所有人都在忙，所有人都在救火，所有人都觉得"这个行业就是这样"。没有人意识到，他们不是在跑，他们是在往下陷——因为每跑一步，脚下的地就软一分。</p>
+<p>下一章讲时间。因为在所有的成因里，时间是唯一一个"看起来不可协商"的，而它恰恰是最容易被误用的。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>时间压力下的排队论</h1><div class="ch-rule"></div></div><blockquote><p>告诉我你如何考核我，我就告诉你我会怎么表现。</p><span class="src">—— 埃利亚胡·高德拉特</span></blockquote>
+<p>前三章讨论的是"系统里有什么"。这一章讨论"时间怎么被用掉"，因为屎山的每一次沉积，都发生在一个具体的时间压力下。</p>
+<p>工程师对时间的直觉通常是错的。我们以为交付是一条生产线：投入工时，产出功能；工时越多，产出越多；时间越紧，做得越少。真实情况是：<strong>软件交付是一个排队系统，而排队系统的行为与生产线完全不同。</strong></p>
+<p>理解这一点，能解释很多"明明加了人却更慢"、"明明很忙却没有产出"的现象，也能解释为什么"压缩工期"这个动作，几乎总是以质量的形式支付。</p>
+<h2>一、交付不是生产线，是队列</h2>
+<p>生产线的基本假设是：任务可以并行，产能可以线性叠加。十个工人做一千个零件，就是五个工人的两倍。</p>
+<p>队列的基本假设是：任务需要等待资源，而等待时间由"利用率"决定，不由"人数"决定。</p>
+<p>软件交付更接近队列：一个需求要经过产品、设计、开发、测试、发布，每个环节都有有限的并行能力；更重要的是，每个需求都要经过<strong>同一批人的注意力</strong>，而注意力是不可分割的资源。</p>
+<p>一旦你把它当队列看，很多反直觉的现象就有了统一的解释。</p>
+<h2>二、利特尔法则：在制品越多，交付越慢</h2>
+<p>1961 年，约翰·利特尔（John Little）证明了一个在排队论里极其基础、在工程管理里极其有用的定理：</p>
+<p><strong>平均在制品数量 L = 到达率 λ × 平均停留时间 W</strong></p>
+<p>换成软件的语言：<strong>正在做的事（WIP）× 完成速率 = 在制品的平均年龄</strong>，或者反过来，<strong>周期时间 = 在制品数量 ÷ 吞吐率</strong>。</p>
+<p>举个例子。一个团队同时有 20 个需求"在做"（注意：是"在做"，不是"待做"），每周能完成 2 个。那么平均每个需求从开始到完成需要 10 周。</p>
+<p>如果团队把在制品从 20 降到 8，在吞吐率不变的情况下，周期时间从 10 周降到 4 周。<strong>产出没有变，交付速度变成了 2.5 倍。</strong></p>
+<p>这不是玄学，这是除法。但它在组织里极难执行，因为降低在制品意味着"有些事情没人做"，而在大多数组织里，"有人在做事"是一种安全感的来源。于是每个人都在多个任务间切换，每个任务都"进展了 10%"，没有一个完成。</p>
+<p>利特尔法则还有一个更刻薄的推论：<strong>如果你想知道一个团队为什么慢，先数他们同时在开多少个任务，而不是看他们有多努力。</strong></p>
+<h2>三、利用率与等待：80% 是一个分水岭</h2>
+<p>排队论里最重要的一个直觉是：等待时间不是随利用率线性增长的，它在接近 100% 时爆炸。</p>
+<p>在最简单的模型（单服务台、随机到达）里，等待时间与服务时间之比约等于 ρ/(1-ρ)，其中 ρ 是利用率：</p>
+<ul><li>ρ = 50%：等待约等于一次服务时间</li><li>ρ = 70%：等待约 2.3 倍</li><li>ρ = 80%：等待约 4 倍</li><li>ρ = 90%：等待约 9 倍</li><li>ρ = 95%：等待约 19 倍</li></ul>
+<p>这张表解释了一个几乎所有工程组织都犯过的错：<strong>把"人均利用率"当成效率指标。</strong></p>
+<p>当一个团队的人力利用率被压到 90% 以上时，任何一个意外（一个人请假、一个 bug、一次线上故障）都会引发长队。而长队会带来两个后果：第一，交付时间变得不可预测（因为它由队列长度决定，而不由工作量决定）；第二，团队会开始"抢跑"——提前开始很多任务，以避免被阻塞，而这又把在制品推高，回到上一节的正反馈。</p>
+<p>所以健康的工程组织会刻意保留缓冲：80% 左右的利用率，20% 的余量专门用来吸收波动。这 20% 在财务报表上看起来是"浪费"，但它买到的是<strong>可预测性</strong>，而可预测性是一切排期承诺的前提。</p>
+<h2>四、加人为什么无效：三个可计算的损耗</h2>
+<p>布鲁克斯定律说"向一个延期的项目加人，只会让它更延期"。这句话经常被当成格言引用，但它其实是可以算的。</p>
+<p>假设一个项目有 n 个人，沟通路径是 n(n-1)/2：</p>
+<ul><li>5 人：10 条路径</li><li>8 人：28 条</li><li>12 人：66 条</li><li>20 人：190 条</li></ul>
+<p>每一条路径都需要维护成本：同步会议、接口对齐、冲突处理。这个成本不是线性的，它随人数平方增长。</p>
+<p>除了沟通，还有两项损耗：</p>
+<p><strong>培训负荷。</strong> 一个新人要理解这个系统，通常需要某个老手投入 20% 到 30% 的时间，持续四到八周。也就是说，加一个人，在头两个月里，团队的净产能可能是负的。</p>
+<p><strong>交接损耗。</strong> 把一个任务从 A 交给 B，需要写说明、开会、答疑、返工。这个损耗通常在任务工作量的 20% 到 50% 之间，越是复杂的任务越高。而加人必然带来交接。</p>
+<p>把这三项加起来，就得到一个很不舒服的结论：<strong>在项目后期加人，加的人越多，净产能越可能下降。</strong> 因为后期的任务往往是耦合最紧、知识最集中的部分，而这些部分恰恰是最难交接的。</p>
+<p>真正有效的做法是"加人不加任务"：加进来的人不接新任务，而是接走老任务，让原来的人腾出手来做那些只有他们能做的事。这个做法在项目管理里叫"保护关键路径"，它比"增加资源"有效得多，但它需要管理者承认"我们不是缺人，我们是缺时间"。</p>
+<h2>五、上下文切换：被低估的最大开销</h2>
+<p>如果说排队论解释了"为什么慢"，那么上下文切换解释了"时间去哪了"。</p>
+<p>Gloria Mark 等人在 2008 年的一项研究中测量了知识工作者被打断后的恢复时间，得出的量级是二十分钟以上——也就是说，一次打断的完整成本不是那几分钟，而是"重新进入状态"的那二十分钟。</p>
+<p>把这个数字放进软件工作里，结论是残酷的：<strong>一个工程师每天如果有五次打断，理论上他就没有连续工作时间了。</strong> 而写代码这件工作，恰恰高度依赖连续的思维状态。</p>
+<p>打断的来源通常不是同事的闲聊，而是结构性的：</p>
+<ul><li>每天两个站会，各十五分钟，加上前后的切换，实际消耗一小时；</li><li>三个群，每个群每天二十条消息，其中五条需要他回应；</li><li>两个紧急工单，随时可能插入；</li><li>一次代码评审请求，需要读三百行不熟悉的代码。</li></ul>
+<p>这些都不是"浪费时间"的活动，它们都是必要的。但它们的总和，会把一天切成十几个碎片，而碎片时间里只能做碎片工作——回消息、改小 bug、开会。真正需要深度的工作（设计、重构、排查复杂问题）被推到了晚上，而晚上工作的人，第二天状态更差。</p>
+<p>这也是为什么"减少会议"这个建议在工程团队里永远受欢迎，却永远难以执行：会议是可见的，碎片化是不可见的。没有人会为"我今天没有被打断"写一份周报。</p>
+<h2>六、赶工的生产函数</h2>
+<p>把"工时"当投入、"产出"当产出，画一条曲线，会得到三段。</p>
+<p><strong>第一段：线性区。</strong> 从每周 40 小时到 50 小时，产出大致线性增长。原因不是人更高效了，而是很多人平时有 20% 的时间被碎片占掉，加班提供了连续的时间块。</p>
+<p><strong>第二段：边际递减区。</strong> 50 到 60 小时，产出增长明显放缓。原因有两个：疲劳开始影响判断力，而判断力是写代码的核心能力；同时，加班挤占了恢复时间，第二天的效率下降。</p>
+<p><strong>第三段：负产出区。</strong> 超过 60 小时并持续数周，产出开始下降。机制是：缺陷率上升 → 返工增加 → 更多时间用于修自己写的东西 → 更多加班。这是一个闭环，闭环的终点是团队崩溃或者项目砍掉。</p>
+<p>这条曲线有一个非常实际的用法：<strong>当你要决定"要不要赶工"时，先判断你现在在第几段。</strong> 如果团队已经在第三段，任何"再拼一把"的决定都会加速失败，唯一的正确动作是砍范围。</p>
+<p>而这条曲线还有一个更隐蔽的版本：<strong>赶工不会立刻降低质量，它会延后降低质量。</strong> 赶工期间写出的代码，缺陷会在两到六个月后集中暴露。所以赶工的成本从来不在当季的报表上，它在两个季度后的故障率上——而那时候，做出赶工决定的人可能已经调岗了。</p>
+<h2>七、缓冲应该放在哪里</h2>
+<p>高德拉特在《关键链》里提出了一个反直觉的做法：不要给每个任务单独留缓冲，而是把所有缓冲集中到项目末尾。</p>
+<p>理由是：如果每个任务都留 20% 的缓冲，那么每个人都会把缓冲用掉（帕金森定律），而且缓冲之间不会互相帮助——A 任务提前完成，B 任务并不能因此提前开始（因为 B 的人在等 A 的交付物，而 A 的人会立刻被派去做别的事）。结果是总缓冲被浪费，而项目照样延期。</p>
+<p>集中缓冲的做法是：每个任务按"最可能完成时间"估算，不加个人缓冲；把所有个人缓冲加总，乘以一个折扣（比如 50%），放在项目末尾作为一个共享的"项目缓冲"。任何任务超期，都从项目缓冲里扣。这样做的效果是：提前完成真的能帮到后面，而超期的代价是可见的。</p>
+<p>这个方法的本质是<strong>把隐性的、分散的、无人负责的缓冲，变成显性的、集中的、有人负责的缓冲。</strong> 它对软件项目同样适用，因为软件项目的延期，绝大多数不是因为"某个任务特别难"，而是因为"每个任务都晚了一点点，而没有人知道总共晚了多少"。</p>
+<h2>八、时间政治：日期为什么总是已经承诺</h2>
+<p>前面七节都是技术性的，这一节是政治性的，也是更真实的。</p>
+<p>在一个组织里，一个日期通常不是"估算出来的"，而是"传导下来的"。</p>
+<p>销售对客户承诺了上线时间；老板对销售承诺了资源；产品经理对老板承诺了排期；工程师被告知了日期。每一环的人都在做自己位置上正确的事，但每一环都在削减不确定性。等日期传到工程师手上时，它已经是一个"没有任何不确定性"的数字——而它对应的，是一件本质上充满不确定性的工作。</p>
+<p>这个传导链有一个必然的后果：<strong>工程师的"估算"实际上不是估算，是接受。</strong> 他不被问"需要多久"，他被通知"什么时候要"。于是他的全部专业能力，都被压缩成了"如何在给定时间内做完"——而在这个约束下，最理性的做法就是降低质量。</p>
+<p>要打破这个链条，只有一条路：<strong>把"日期"和"范围"分开谈，并且明确哪个是可以动的。</strong></p>
+<ul><li>日期固定、范围浮动：适合有外部约束的场景（监管、大促、竞品发布）。做法是先定日期，然后按优先级砍范围，砍到能装下为止。关键是"砍"必须真的发生，而不是把砍掉的部分偷偷加回来。</li><li>范围固定、日期浮动：适合内部系统、基础设施建设。做法是先把范围锁死，然后给一个区间估算，并且接受区间。</li><li>两者都固定：这不是项目，这是赌博。</li></ul>
+<p>绝大多数组织的失败，是选了第三种却假装是第一种。</p>
+<h2>九、临界点：所有工作都在紧急通道</h2>
+<p>第四章的临界点，可以用一个流程指标表达：</p>
+<p><strong>当"走例外流程的改动"超过全部改动的 30% 时，正常流程已经名存实亡。</strong></p>
+<p>为什么是 30%？因为例外流程的设计前提是"少数、特殊、有人盯着"。一旦它变成三分之一，就意味着：第一，正常流程已经无法满足业务节奏（这是流程设计的问题）；第二，例外流程的评审和监督已经无法逐个人工把关（这是风险控制的问题）；第三，团队已经习惯了"绕过"，而习惯会自我强化。</p>
+<p>这个状态的典型症状是：所有人都很忙，所有事都很急，所有的排期都在"这周必须"。而它的结局通常是可预测的：某一次例外上线引发事故，事故的处理又需要更多例外，最终团队进入"救火—补丁—再救火"的循环。上一本书第十一章的骑士资本，就是这个循环的一个极端样本。</p>
+<p>下一章开始进入"人"的部分。因为无论系统多复杂、时间多紧，最终做出每一个具体决定的，都是某个具体的人，在某个具体的处境里。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷一　堆积的物理学</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷一　·　4 章　·　约 19,490 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 4 章 · 约 19,490 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
