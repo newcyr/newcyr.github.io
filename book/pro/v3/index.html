@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷三　人的半衰期</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷三　人的半衰期</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷三 · 分卷本</div><div class="big">人的半衰期</div><p class="sub">知识和人一起折旧：单点知识、交接损耗、离职的复利、口口相传的架构，以及为什么文档写下来就死、不写也死。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 2 章　约 5,064 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷三 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">知识的半衰期</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">交接的物理学：一次交接损失多少</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>知识的半衰期</h1><div class="ch-rule"></div></div><blockquote><p>每一个系统里都有一段代码，只有一个人能解释；而那个人正在开会。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷三处理的是"人"。这不是一本管理书的常见视角，但对屎山来说，人的变量比技术变量更决定性——因为所有的代码都是人写的，而写它的人会走。</p>
+<p>这一章的核心概念是<strong>知识的半衰期</strong>：在没有额外投入的情况下，一个系统里"能被正确理解的部分"，每隔多久衰减一半。</p>
+<h2>一、知识不是均匀分布的</h2>
+<p>一个系统有十万行代码，不代表它有十万行的知识。知识的分布是极度不均匀的：</p>
+<p><strong>第一层：结构知识。</strong> 系统分成几个模块、模块之间怎么调用、数据怎么流动。这层知识通常有三到五个人掌握，因为它可以从代码和架构图上读出来。</p>
+<p><strong>第二层：逻辑知识。</strong> 每个模块内部的业务规则：为什么这个判断要加两个条件、为什么这个字段在某种情况下要置空。这层知识掌握的人少得多，而且大部分不在文档里。</p>
+<p><strong>第三层：事故知识。</strong> 系统在什么情况下会出问题、出了问题怎么救。这层知识几乎完全依赖经历——你处理过一次数据库死锁，你才知道那个报警意味着什么。</p>
+<p><strong>第四层：禁忌知识。</strong> 什么不能改、为什么不能改、改了会怎样。这层知识最稀缺，因为它往往只存在于"被坑过的人"的记忆里。</p>
+<p>四层知识的半衰期完全不同：结构知识可能五年；逻辑知识两到三年；事故知识一到两年；禁忌知识——<strong>它根本不会自然传递，只能通过事故传递。</strong></p>
+<h2>二、半衰期的公式</h2>
+<p>设一个模块的知识存量为 K0，团队年流动率为 r（每年离开的人占团队的比例），那么 t 年后的知识存量大致是：</p>
+<p>K(t) = K0 × (1 - r)^t × (1 - d)^t</p>
+<p>其中 d 是"记忆衰减率"——即使人没走，他对细节的记忆也会衰减。经验上 d 大约在 0.1 到 0.2 之间。</p>
+<p>代入 r = 0.2（一个不算高但也不低的流动率）、d = 0.15：</p>
+<p>一年后 K = 0.68 K0 三年后 K = 0.31 K0 五年后 K = 0.15 K0</p>
+<p>五年之后，系统里只有 15% 的知识还活着。而代码一行都没变。</p>
+<p>这个公式解释了一个非常常见的现象：<strong>一个系统在第三年突然变得"难改"，不是因为代码变差了，而是因为理解它的人变少了。</strong></p>
+<h2>三、单点知识：最脆弱的资产</h2>
+<p>在任何系统里，都存在一些"只有一个人知道"的部分。它们被称为单点知识，或 SPOF（Single Point of Failure）的知识版本。</p>
+<p>单点知识的危险不在于它会丢，而在于<strong>它不会被发现</strong>。因为掌握它的人通常表现得一切正常：他按时交付、他不抱怨、他解决问题很快。组织看到的是"这个人很靠谱"，看不到的是"这个系统只有他能动"。</p>
+<p>发现单点知识的方法，不是问"谁负责这个模块"（那会得到组织架构的答案），而是问三个更硬的问题：</p>
+<ol><li>上一次这个模块出线上问题，是谁处理的？只有他吗？</li><li>如果要改这个模块的一个核心逻辑，需要谁评审？只有他吗？</li><li>如果他明天休假两周，这个模块的改动会停吗？</li></ol>
+<p>三个问题里有两个答"是"，就是单点。</p>
+<h2>四、知识的三种载体</h2>
+<p>知识存在三个地方，它们的可靠性递减：人脑、代码、文档。</p>
+<p><strong>人脑</strong>最灵活，能回答"如果……会怎样"这类假设问题；但它会离职、会遗忘、会被打断。</p>
+<p><strong>代码</strong>最精确，它不会说谎；但它只记录"是什么"，不记录"为什么"，而且它的可读性随复杂度指数下降。</p>
+<p><strong>文档</strong>最可传播，复制成本为零；但它会过时，而过时的文档比没有文档更危险。</p>
+<p>成熟的做法不是"把知识都写进文档"（那不可能，也不必要），而是<strong>按知识的类型选择载体</strong>：</p>
+<ul><li>逻辑知识 → 写成测试。因为测试可执行、不会过时、改动时会报错。</li><li>决策知识 → 写成一页 ADR。因为它只在特定时刻被需要。</li><li>事故知识 → 写成 runbook。因为它会在凌晨三点被需要，而那时没人能思考。</li><li>禁忌知识 → 写成代码注释，就在那行代码旁边。因为它必须在被触碰的瞬间被看到。</li></ul>
+<p>这个分配的关键洞察是：<strong>知识的载体应该靠近它被使用的位置。</strong> 写在 wiki 里的禁忌，等于没写；写在代码旁边的禁忌，会被读到。</p>
+<h2>五、为什么"老人"不愿意分享</h2>
+<p>很多管理者抱怨：老员工不愿意带新人、不愿意写文档。这通常被归因为"态度问题"，但我见过的大多数情况是结构问题。</p>
+<p><strong>原因一：分享没有收益，只有成本。</strong> 写一份文档要两天，这两天不产生任何交付。绩效评估看交付。于是理性的人不写。</p>
+<p><strong>原因二：知识是权力。</strong> 在一个不透明的组织里，"只有我能搞定"是一种保护。分享知识等于放弃这种保护。这不是人品问题，是激励问题。</p>
+<p><strong>原因三：他自己也说不清。</strong> 前面讲过默会知识。一个做了五年的人，很多决策已经内化成直觉，他要写下来，需要先把自己拆开看一遍——这是一件很痛苦的事，而且没人给他时间。</p>
+<p>要改变，只能改变结构：<strong>把"知识传递"变成一件被计入工作量、被评价、被奖励的事。</strong> 比如把"带出一个能独立维护的人"写进晋升标准。这句话说起来容易，做起来要求组织真的承认"培养"是产出。</p>
+<h2>六、上手速度是最诚实的指标</h2>
+<p>如果要给"知识健康度"找一个单一指标，我会选<strong>上手时间</strong>：一个合格的新人，从入职到能独立完成一次中等改动，需要多久。</p>
+<p>这个数字非常诚实，因为它把所有因素都算进去了：代码可读性、文档质量、测试覆盖、环境复杂度、团队氛围、领域复杂度。</p>
+<p>行业里的经验值：一个健康的系统，上手时间是两到四周；一个有技术债的系统，两到三个月；一个屎山，六个月以上，且新人往往在第三个月离职。</p>
+<p>上手时间还有一个隐性价值：它等于"知识传递的成本"。当一个系统需要六个月才能上手，它的招聘、交接、扩张的成本都会乘以一个系数，而这个系数从不出现在任何预算表里。</p>
+<h2>七、知识的地图：给系统做一次"谁能动"的体检</h2>
+<p>有一种很实用的团队练习，成本只有两小时，产出一张图。</p>
+<p>做法：列出系统的主要模块（十到二十个），列出团队成员（五到十人），做一张矩阵。对每个格子，填三种颜色：绿（能独立改）、黄（能在指导下改）、红（不敢动）。</p>
+<p>填完之后通常会出现三种模式：</p>
+<p><strong>模式一：对角线。</strong> 每个模块只有一个人是绿，其余全是红。这是最典型的单点结构，系统在人力上极度脆弱。</p>
+<p><strong>模式二：孤岛。</strong> 大部分格子是红色，只有一个小区域全是绿。这说明团队只在一个角落里工作，其余部分是遗迹。</p>
+<p><strong>模式三：均匀但浅。</strong> 所有人对所有模块都是黄。这看起来健康，实际上意味着没有人真正掌握任何模块。这种结构在平稳期没问题，一旦出复杂故障，全员都会卡住。</p>
+<p>这张图的价值不在于好看，而在于它让"脆弱"从感觉变成了事实。它也是一种极好的预算工具：当你要申请时间做知识传递，这张图就是论据。</p>
+<h2>八、隐性知识的显性化：三种低成本手段</h2>
+<p>不是所有知识都能被写成文档。有三种成本很低、效果很好的替代手段。</p>
+<p><strong>手段一：结对。</strong> 一个人做，一个人看。它传递的不是"步骤"，而是"判断"——为什么在这里停一下、为什么这个日志值得看、为什么这个改法不安全。这些无法被写成文档，只能被观察。</p>
+<p><strong>手段二：讲解。</strong> 每周一次，一个人给团队讲一个模块，二十分钟，白板。讲的人会被迫整理自己的理解，听的人会问出他没想到的问题。这个动作的副产品是"讲解者发现自己其实没懂"——这是最有价值的部分。</p>
+<p><strong>手段三：轮值。</strong> 线上值班轮流。值班是知识传递效率最高的场景，因为它在真实压力下进行，而且带着情绪记忆。一个人处理过一次凌晨的故障，他对那个模块的理解会永久改变。</p>
+<p>这三种手段的共同点是：<strong>它们不需要写文档，但它们会让写文档变得可能。</strong> 因为人在讲过一次之后，才知道该写什么。</p>
+<h2>九、临界点：系统开始依赖"某个人在"</h2>
+<p>第一章的临界点是一个组织事实：</p>
+<p><strong>当排期开始以"某某在不在"为前提时，知识结构已经失效。</strong></p>
+<p>这个现象的表现很日常：上线要等老王回来、改这块要等小李有空、客户问题要等老张确认。它不会被写进风险登记表，因为它看起来只是协调问题。</p>
+<p>但它的本质是：<strong>系统的可用性，被人力可用性绑定了。</strong> 而人力可用性是不可控的——它会因为休假、生病、离职、调岗而波动。一个系统如果只在某人上班时可用，它的真实可用性等于那个人的出勤率。</p>
+<p>下一章讲交接。因为知识流失的具体机制，几乎全部发生在交接这个动作里——而交接，是软件行业里最被低估的一项工程活动。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>交接的物理学：一次交接损失多少</h1><div class="ch-rule"></div></div><blockquote><p>“我下周离职，这两天跟你交接一下。”</p><span class="src">—— 这句话的杀伤力，通常要在半年后才显形</span></blockquote>
+<p>交接是软件行业里最奇怪的一项活动：它承担着知识传递的全部重量，却没有流程、没有标准、没有验收，甚至没有记录。它通常以"跟着看两天"的形式发生，然后被称为"交接完成"。</p>
+<p>这一章要把交接拆开，算一算它到底损失什么。</p>
+<h2>一、交接传递的不是信息，是索引</h2>
+<p>一个常见的误解是：交接就是把人脑子里的东西讲给另一个人。如果真是这样，交接就只是一个带宽问题——讲得越详细，损失越小。</p>
+<p>但实际发生的是另一件事。<strong>交接传递的核心不是知识本身，而是索引：去哪里找、问谁能确认、哪些地方要小心。</strong></p>
+<p>原因是知识量太大。一个中等系统有几十万行代码、上百个业务规则、几年的决策历史。这些不可能在两天内讲完。所以交接必然是一次抽样：交出者凭自己的判断，选择"最重要"的部分讲。</p>
+<p>这个抽样过程会系统性地偏向两类内容：<strong>最近发生的</strong>（因为他记得清）和<strong>最有戏剧性的</strong>（因为故事好讲）。而真正重要的往往是反过来的：那些很久没出问题、因此不再被想起的稳定模块，恰恰藏着最深的坑。</p>
+<h2>二、损失的四个部分</h2>
+<p><strong>第一部分：未传递的隐性知识。</strong> 前面讲过，很多决策的理由已经内化成直觉。交出者不会讲"为什么这个字段允许为空"，因为他已经忘了这个问题的存在。</p>
+<p><strong>第二部分：传递了但没被理解。</strong> 听的人在当时点头，是因为他在跟着逻辑走；但理解需要重构，而重构需要时间。两天后他独自面对这块代码，会发现自己只记得"当时好像说要注意什么"。</p>
+<p><strong>第三部分：理解了但没被记住。</strong> 记忆有衰减曲线。交接后一个月，能回忆起的比例大约是三成；三个月后不到一成——除非中间用过。</p>
+<p><strong>第四部分：记住了但不敢用。</strong> 这是最隐蔽的一种。听的人知道"这里有个坑"，但他不知道坑的确切形状，于是他选择不碰。知识在形式上传递了，在行为上没有生效。</p>
+<p>四部分叠加，一次"两天交接"的实际传递率通常在 20% 到 30% 之间。而这个数字，几乎没有人会去测量。</p>
+<h2>三、为什么交接总是太短</h2>
+<p><strong>原因一：离职者的时间被压缩。</strong> 离职通知期通常是一个月，但真正能用来交接的时间往往只有最后一周，因为前面还要把手头的活做完。</p>
+<p><strong>原因二：接收者没有时间。</strong> 接的人通常是团队里最忙的人（因为最靠谱），他一边做自己的活一边"跟着看"，注意力是分裂的。</p>
+<p><strong>原因三：没有交接的验收标准。</strong> 谁来判断交接完成？通常是"该讲的都讲了"。这个标准无法验证，也无法拒绝。</p>
+<p><strong>原因四：组织不愿承认损失。</strong> 承认交接不充分，等于承认接下来会出问题；而承认会出问题，就得在排期里留出余量——这是最难的。</p>
+<p>这四个原因里，只有第二个是时间管理问题，其余三个都是制度问题。</p>
+<h2>四、一种更有效的交接：反向交接</h2>
+<p>传统交接是"我讲你听"。更有效的方式是<strong>反向交接：你改，我看。</strong></p>
+<p>具体做法：接收者在交出者在场的情况下，独立完成一次真实的小改动——从定位代码、改、写测试、到发布。交出者只观察、只回答提问，不动手。</p>
+<p>这个动作能在几小时内暴露绝大部分问题：他不知道代码在哪、他没找到那个配置、他不确定这个改法会不会影响别处、他漏掉了发布流程里的一步。</p>
+<p>反向交接的价值在于它是<strong>可验证的</strong>：改动能上线，说明知识传递到位；改不动，说明还差什么，而且差的部分会具体地暴露出来。</p>
+<p>它还有一个副作用：交出者会发现自己以为"很简单"的事，其实有十几个隐含步骤。这个发现本身，就是最有价值的交接内容。</p>
+<h2>五、交接清单：五件必须留下的东西</h2>
+<p>如果只能留下五样东西，我会选这五样，按重要性排序。</p>
+<ol><li><strong>一张系统地图</strong>：模块、依赖、数据流，一页纸，手画即可。</li><li><strong>一份事故清单</strong>：过去两年所有 P1/P2 事故，每条一句话：现象、原因、怎么救的。</li><li><strong>一份禁忌清单</strong>：哪些地方不能改、为什么、改了会怎样。</li><li><strong>一份发布手册</strong>：从提交到上线，每一步、每个命令、每个审批点。</li><li><strong>一份联系人清单</strong>：哪个模块该找谁，包括已经离职的人（因为他们可能还会回消息）。</li></ol>
+<p>这五样加起来不超过十页，但它们覆盖了 80% 的"交接后第一周会卡住"的场景。</p>
+<h2>六、临界点：交接完成后第一次故障</h2>
+<p>第二章的临界点是一个时间点：</p>
+<p><strong>交接后的第一次线上故障，如果处理时间超过交接前的三倍，说明知识没有真正转移。</strong></p>
+<p>这个判据很硬，但它公平：故障是知识的最真实考场。平时改改代码，可以靠猜、靠试、靠搜索；故障时不行，故障要求你知道系统的因果结构。</p>
+<p>而这个判据还有一个好处：它可以在交接后一个月内被验证，而不是等到半年后发现"新人什么都不会"。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷三　人的半衰期</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷三　·　2 章　·　约 5,064 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 2 章 · 约 5,064 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
