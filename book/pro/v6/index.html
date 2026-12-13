@@ -336,8 +336,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">卷六 · 分卷本</div><div class="big">测试的幻觉</div><p class="sub">覆盖率是一种可以伪造的安全感：假测试、脆测试、环境债务、CI 的表演，以及&quot;我们一直这么发版&quot;的代价。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 8,758 字<br>第一版　2026 年 12 月</div></div></section>
-<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷六 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">覆盖率的神话</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">假测试：那些永远通过的东西</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">环境债务：在我机器上是好的</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">CI 的表演与发布的仪式</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">事故：测试没抓到的那一类</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">卷六 · 分卷本</div><div class="big">测试的幻觉</div><p class="sub">覆盖率是一种可以伪造的安全感：假测试、脆测试、环境债务、CI 的表演，以及&quot;我们一直这么发版&quot;的代价。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 6 章　约 10,674 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷六 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">覆盖率的神话</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">假测试：那些永远通过的东西</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">环境债务：在我机器上是好的</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">CI 的表演与发布的仪式</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">事故：测试没抓到的那一类</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">六</span><span class="tt">性能：最后才被想起的那一类</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>覆盖率的神话</h1><div class="ch-rule"></div></div><blockquote><p>行覆盖率高，只说明这些行被跑过，不说明它们被验证过。</p><span class="src">—— 本章命题</span></blockquote>
 <p>卷六讲测试。在所有质量手段里，测试是最被信任的——也正因如此，它最容易被伪造。</p>
 <p>第一站是覆盖率，因为它是最常被当作 KPI 的测试指标，也是最容易骗人的。</p>
@@ -556,6 +556,50 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>第五章的临界点：</p>
 <p><strong>当每次事故后的唯一动作是"补充测试用例"，而没有一条改进涉及监控、限流、容量或演练时，这个团队在用测试安慰自己。</strong></p>
 <p>它的证据很直接：同类事故会再次发生，只是触发路径不同。因为测试补的是"这一次的路径"，而问题在结构里。</p>
+<p>而在这六类问题里，有一类几乎从来不被测试覆盖，也几乎从来不被预算覆盖：性能。下一章单独讲它。</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第六章</div><h1>性能：最后才被想起的那一类</h1><div class="ch-rule"></div></div><blockquote><p>功能错了用户会骂，性能慢了用户会走——走了的人不会骂。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷六前五章讲的是"对不对"。这一章讲"快不快"，因为它在测试体系里长期被当作二等公民。</p>
+<p>而性能之所以特殊，是因为它的失效方式和功能完全不同：<strong>功能错误是离散的（报错、不对），性能衰退是连续的（慢了一点、再慢一点），而连续的变化几乎不会触发任何警报。</strong></p>
+<h2>一、性能债的四个特征</h2>
+<p><strong>特征一：缓慢劣化。</strong> 一次查询从 20 毫秒变成 40 毫秒，没有任何人会发现。但十次优化之后，它变成了两秒。</p>
+<p><strong>特征二：规模敏感。</strong> 代码没变，数据涨了十倍，性能塌了。所以在测试环境永远测不出来。</p>
+<p><strong>特征三：长尾优先。</strong> 平均值可能只涨 10%，P99 涨了三倍。而用户感受到的是长尾——因为慢的那一次恰好是他付款的那一次。</p>
+<p><strong>特征四：有阈值。</strong> 性能不是线性的。数据库连接池满了之后，延迟会从 50 毫秒跳到 5 秒。这种跳变无法通过"逐步压测"发现，只能通过"超过阈值"发现。</p>
+<p>四个特征合起来，意味着：<strong>性能问题不会自己暴露，它只会在某一天突然暴露。</strong></p>
+<h2>二、四种性能测试及其局限</h2>
+<p><strong>类型一：基准测试（benchmark）。</strong> 测单个函数的耗时。它有用，但它测的是"孤立的代码"，不是"系统"。</p>
+<p><strong>类型二：负载测试。</strong> 模拟 N 个并发用户。它能发现吞吐上限，但发现不了"再涨 20% 会怎样"。</p>
+<p><strong>类型三：压力测试。</strong> 一直加压到崩溃，看拐点在哪。这是最有价值的一种，因为它找到的是"悬崖"而不是"平地"。</p>
+<p><strong>类型四：浸泡测试。</strong> 中等负载跑 24 小时。它专门抓内存泄漏、连接不释放、缓存膨胀——这些在短测试里完全不可见。</p>
+<p>四种测试里，最常被做的是前两种，最有价值的是后两种。因为后两种更贵、更慢、更难安排。</p>
+<h2>三、可测的性能指标</h2>
+<p>不要用"响应时间"这种笼统说法。用五个具体指标：</p>
+<ol><li><strong>P50</strong>：中位数。用户最常体验到的值。</li><li><strong>P95 / P99</strong>：长尾。付款、下单这类关键操作，要看 P99。</li><li><strong>吞吐上限</strong>：在 P99 不超过阈值的前提下，每秒能处理多少。</li><li><strong>错误率随负载的曲线</strong>：负载涨到多少开始报错。这个拐点比吞吐更有意义。</li><li><strong>资源饱和度</strong>：CPU、内存、连接池、磁盘 IO 各自的使用率。任何一个先到 100%，它就是瓶颈。</li></ol>
+<p>第五个指标是诊断的关键：<strong>性能问题的根因，永远是"某一个资源先用完了"。</strong> 找到那个资源，问题就解决一半。</p>
+<h2>四、性能预算</h2>
+<p>一个被低估的概念：<strong>给每个功能设一个性能预算。</strong></p>
+<p>做法：在需求评审时，明确这个功能允许消耗多少延迟（比如"这个页面总预算 300 毫秒，其中后端 150 毫秒"）。然后：</p>
+<ul><li>每加一个查询、一次调用、一层缓存，都要从这个预算里扣。</li><li>预算用完，就必须优化别的地方，或者砍功能。</li></ul>
+<p>这个机制的价值在于它把性能从"事后优化"变成了"事前分配"。而事前分配的成本几乎为零，事后优化的成本通常是十倍。</p>
+<h2>五、优化的一般顺序</h2>
+<p>性能优化最容易犯的错，是"猜"。而猜测几乎总是错的。正确顺序：</p>
+<p><strong>第一步：测量。</strong> 用 profiling 找出真正的时间花在哪。经验上，80% 的时间花在 20% 的代码里，而人的直觉指中的那 20%，通常不是真正的那 20%。</p>
+<p><strong>第二步：减少工作。</strong> 最快的优化是不做。缓存、减少调用次数、合并查询、去掉不必要的序列化。</p>
+<p><strong>第三步：减少次数。</strong> N+1 查询是老系统最常见的性能病。一次页面渲染发出两百次数据库查询，改成一个批量查询，性能提升两个数量级。</p>
+<p><strong>第四步：改结构。</strong> 加索引、改数据模型、加缓存层。这一步成本高，但收益也高。</p>
+<p><strong>第五步：加机器。</strong> 这是最贵、最笨、也最容易被先想到的办法。它在某些情况下是对的，但它掩盖了问题。</p>
+<p>顺序错了，就会得到"我们加了五台机器，还是慢"的结局。</p>
+<h2>六、性能与屎山的关系</h2>
+<p>性能债是技术债里最容易被"合理化"的一种。</p>
+<p>因为它的表现形式是"业务能跑，只是慢一点"。而"慢一点"在需求评审里，永远竞争不过"加一个功能"。</p>
+<p>于是形成一个稳定的结构：性能优化被无限推迟，直到某一天，慢变成了"不可用"。而那一天，通常是业务增长最快的一天——也就是最不能出事的一天。</p>
+<p>这也是为什么性能问题总是"突然"出现：<strong>它不是突然变慢，是突然超过了用户的忍耐阈值。</strong></p>
+<h2>七、临界点：没有人知道 P99 是多少</h2>
+<p>第六章的临界点：</p>
+<p><strong>当被问到"这个接口的 P99 是多少"，团队只能回答"应该挺快的"时，性能已经不在管理范围内。</strong></p>
+<p>"应该挺快"这四个字，和"应该能恢复"（卷六第三章）、"应该没影响"（卷七第六章）是同一类答案。它们的共同点是：<strong>用一个形容词，替代了一个数字。</strong></p>
+<p>而所有可以被管理的风险，都必须先变成一个数字。</p>
 </section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
@@ -577,14 +621,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
     <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
   </div>
-  <div class="ft">newcyr 著　·　卷六　·　5 章　·　约 8,758 字</div>
+  <div class="ft">newcyr 著　·　卷六　·　6 章　·　约 10,674 字</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>目 录</h3>
-    <div class="ts">CONTENTS · 5 章 · 约 8,758 字</div>
+    <div class="ts">CONTENTS · 6 章 · 约 10,674 字</div>
     <div id="tocList"></div>
   </div>
 </div>
