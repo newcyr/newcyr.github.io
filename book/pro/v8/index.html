@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷八　重构的技艺</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷八　重构的技艺</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷八 · 分卷本</div><div class="big">重构的技艺</div><p class="sub">怎么在没有停机、没有大爆炸、没有英雄的前提下把山搬走：绞杀者、抽象分支、特征开关、渐进迁移与可验证的进度。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 8,207 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷八 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">绞杀者：从边缘长出新系统</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">抽象分支与特征开关</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">数据迁移：最难的那一半</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">可验证的进度：怎么证明在变好</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">重构的政治：如何拿到预算</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>绞杀者：从边缘长出新系统</h1><div class="ch-rule"></div></div><blockquote><p>不要拆掉旧桥，先在旁边建一座新桥，然后一次挪一条车道。</p><span class="src">—— 绞杀者模式（Strangler Fig）的通俗表述</span></blockquote>
+<p>卷八讲方法。前七卷都在解释"为什么会这样"，从这里开始讲"能做什么"。</p>
+<p>第一个方法是绞杀者模式，它是所有大型重构里唯一被反复验证有效的策略。</p>
+<h2>一、基本原理</h2>
+<p>热带有一种绞杀榕：它从宿主树的枝干上发芽，向下长根，向上长叶，逐步包围宿主。等它长成，宿主已经死了，但森林里有一棵完整的树。</p>
+<p>软件里的对应做法是：</p>
+<ol><li>在旧系统旁边，创建一个新的入口（通常是路由层/网关）。</li><li>新功能在新系统里实现，通过入口分发过去。</li><li>逐步把旧系统的功能一块块搬到新系统。</li><li>当旧系统不再被调用时，关掉它。</li></ol>
+<p>关键点在于：<strong>任何时刻，系统都是可用的。</strong> 没有"切换日"，只有一条持续进行的迁移曲线。</p>
+<h2>二、五个必要组件</h2>
+<p>这个模式听起来简单，但它需要五个组件才能真正运转。</p>
+<p><strong>组件一：入口层。</strong> 所有请求先经过一层可以决定"去哪里"的入口。没有这一层，就无法逐步切流。这一层必须是稳定的、简单的，因为它会活很久。</p>
+<p><strong>组件二：双跑与比对。</strong> 新逻辑上线时，同时跑旧逻辑，比对结果。不一致就告警，而不是直接切。这是保证正确性的核心手段。</p>
+<p><strong>组件三：数据双向可用。</strong> 新系统要能读旧数据，最好还能写回，或者通过同步保持两边一致。数据是绞杀过程中最难的部分（第三章详述）。</p>
+<p><strong>组件四：可观测性。</strong> 必须能按模块看到"流量走了哪边、错误率如何"。否则你不知道迁移有没有成功。</p>
+<p><strong>组件五：下线机制。</strong> 当一块迁移完成，旧代码必须被删除。<strong>不删除的绞杀，等于在自己的系统里养了两个宿主。</strong></p>
+<h2>三、迁移顺序：从边缘开始</h2>
+<p>顺序选择决定了成败。经验上，好的顺序是：</p>
+<p><strong>第一步：只读的、低风险的边缘功能。</strong> 比如查询类接口、静态内容、报表。它们风险低，但能验证整条链路（入口、数据、监控）是否可用。</p>
+<p><strong>第二步：写操作但独立的模块。</strong> 比如通知、日志、附件。它们出错不影响核心账务。</p>
+<p><strong>第三步：核心读写。</strong> 订单、账户、库存。这一步必须有双跑和对账。</p>
+<p><strong>第四步：最后迁移"没人敢动"的部分。</strong> 这部分通常最老、最脏、最核心。它应该被放在最后，因为此时新系统已经证明了能力。</p>
+<p>反面做法是"先啃硬骨头"：团队热情最高、时间最充裕时先做最难的部分，结果第一次就卡住，项目失去信心。</p>
+<h2>四、为什么它比"重写"可靠</h2>
+<p>三个原因。</p>
+<p><strong>原因一：风险被切碎。</strong> 每次迁移一块，出错的影响面有限，回滚成本低。</p>
+<p><strong>原因二：始终有产出。</strong> 每一块迁移完成，都是可展示的成果。这解决了重写项目"两年没有成果"的组织疲劳问题。</p>
+<p><strong>原因三：知识和代码一起迁移。</strong> 在迁移一块功能时，团队被迫理解它的业务规则。这正是旧系统缺失的知识，会在迁移过程中被重新建立（卷三的价值）。</p>
+<h2>五、它最容易失败的地方</h2>
+<p>三个陷阱。</p>
+<p><strong>陷阱一：入口层变成了新的泥球。</strong> 因为所有路由逻辑都写在入口里，几年后入口变成了一堆 if。正确做法是：路由规则用配置或独立的规则表，入口层保持极薄。</p>
+<p><strong>陷阱二：双跑变成永久双跑。</strong> 双跑本应是过渡手段，但因为它"安全"，很多团队会一直保留。结果是两套逻辑永久的维护成本。</p>
+<p><strong>陷阱三：只搬不改。</strong> 把旧代码原封不动搬到新系统，得到的是一个"换了地方的老系统"。绞杀的价值不只是搬家，还包括在搬迁时重新设计。</p>
+<h2>六、一个务实的时间预期</h2>
+<p>以中等规模系统为例：一个模块（含数据、接口、页面）的完整迁移，通常需要两到六周。一个有二十个模块的系统，如果两人专职，大约需要一年到一年半。</p>
+<p>这个时间比"重写"的估算要长——但它的完成率远高于重写。<strong>在重构这件事上，完成率比速度重要得多。</strong></p>
+<h2>七、临界点：入口层开始有业务逻辑</h2>
+<p>第一章的临界点：</p>
+<p><strong>当你的路由/网关层里出现了第一个业务判断（"如果是 VIP 用户就走新服务"），绞杀者模式已经开始退化。</strong></p>
+<p>入口层的职责只有一件事：决定去哪。一旦它开始理解业务，它就会长出第二个大脑，而两个大脑迟早会打架。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>抽象分支与特征开关</h1><div class="ch-rule"></div></div><blockquote><p>让新旧两条路同时存在于主干里，而不是各自的长期分支里。</p><span class="src">—— 本章命题</span></blockquote>
+<p>大型重构有一个经典难题：改动太大，无法在一个迭代内完成，但又不能长期挂在分支上。</p>
+<p>这一章讲两种解法：抽象分支（branch by abstraction）与特征开关（feature flag）。它们解决的是同一个问题：<strong>如何让"未完成"的改动安全地存在于生产系统中。</strong></p>
+<h2>一、长期分支为什么是灾难</h2>
+<p>先说清楚问题的严重性。一个分支如果存在超过两周，会发生三件事。</p>
+<p><strong>第一，合并成本指数上升。</strong> 合并冲突的数量与分支存活时间的平方相关。四周的分支，合并往往要一两天。</p>
+<p><strong>第二，主干的信息对分支失效。</strong> 分支上的开发者看不到主干的新变化，他的设计与别人的设计在互相不知情的情况下冲突。</p>
+<p><strong>第三，测试失真。</strong> 分支上的测试只验证了"分支 + 旧主干"的组合，而真实生产是"新主干 + 分支"。</p>
+<p>所以业界的共识是：<strong>分支应该是短命的（小时到天），而不是长期的（周到月）。</strong></p>
+<h2>二、抽象分支：先加一层，再换掉里面</h2>
+<p>抽象分支的做法是：</p>
+<ol><li><strong>引入一个抽象。</strong> 比如把"发送通知"抽象成一个接口，旧实现是 <code>SmsNotifier</code>。</li><li><strong>新旧实现并存。</strong> 新实现 <code>PushNotifier</code> 也实现同一接口。</li><li><strong>切换由一处控制。</strong> 在装配层决定用哪个。</li><li><strong>逐步扩大使用范围。</strong> 从 1% 到 100%。</li><li><strong>删除旧实现。</strong> 这是最后一步，也是最常被忘掉的一步。</li></ol>
+<p>这个做法的核心是：<strong>中间的每一步，主干都是可发布、可运行的。</strong> 没有"未完成的代码"，只有"未被启用的实现"。</p>
+<h2>三、特征开关：把"发布"与"启用"分开</h2>
+<p>特征开关是抽象分支的运行时版本：代码已经部署，行为由开关决定。</p>
+<p>它的价值在于三件事：</p>
+<p><strong>价值一：可以按用户/地区/比例灰度。</strong> 这比"全量切"安全得多。</p>
+<p><strong>价值二：可以瞬间回滚。</strong> 出问题时关掉开关，不需要重新部署。</p>
+<p><strong>价值三：可以做实验。</strong> A/B 测试本质上就是开关的一个应用。</p>
+<p>但它有四种成本，必须被管理：</p>
+<p><strong>成本一：状态爆炸。</strong> 十个开关就是 1024 种组合。测试不可能覆盖，生产可能走到一种没人想过的组合。</p>
+<p><strong>成本二：僵尸开关。</strong> 功能上线一年后，开关还在，没人记得它。于是它成了一种"未知的配置"，会在某次清理时引发事故。</p>
+<p><strong>成本三：代码腐化。</strong> 每个开关都是一个 if，代码里到处是 <code>if (flag)</code>，可读性下降。</p>
+<p><strong>成本四：责任模糊。</strong> 开关由谁维护？产品还是工程？当开关导致事故，谁负责？</p>
+<h2>四、开关的纪律：四条硬规则</h2>
+<p><strong>规则一：每个开关必须有到期日。</strong> 创建时就设定"什么时候移除"，并在到期前提醒。</p>
+<p><strong>规则二：开关必须有主人。</strong> 一个开关一个负责人，不能是"团队"。</p>
+<p><strong>规则三：开关必须有默认值，且默认值必须是安全的那一个。</strong> 配置缺失时，行为应该是最保守的。</p>
+<p><strong>规则四：开关的数量要有上限。</strong> 超过上限就强制清理。这个上限可以是 50，也可以是 20，重要的是存在。</p>
+<h2>五、三种开关，三种寿命</h2>
+<p>不是所有开关都该被删除。区分三类：</p>
+<p><strong>发布开关（release flag）：</strong> 控制"新功能是否可见"。生命周期短，上线稳定后必须删除。</p>
+<p><strong>运维开关（ops flag）：</strong> 控制"某个能力是否启用"，用于降级、限流、止损。生命周期长，属于常设机制，但必须有清单和演练。</p>
+<p><strong>实验开关（experiment flag）：</strong> 控制"A/B 分组"。生命周期由实验周期决定，结束后必须归档结果并删除。</p>
+<p>混淆三者的后果很典型：把发布开关当运维开关用，于是它永远不删；把运维开关当实验开关用，于是实验结束后降级能力消失。</p>
+<h2>六、组合使用：大重构的标准打法</h2>
+<p>一个大型重构的标准流程，通常是两者结合：</p>
+<ol><li>先用抽象分支把"旧实现"隔离到一个接口后面。</li><li>用特征开关控制新旧实现的切换比例。</li><li>双跑比对，观察指标。</li><li>逐比例放大，直到 100%。</li><li>删除旧实现和开关。</li></ol>
+<p>这个流程的特点是：<strong>任何一步都可以停。</strong> 如果新实现有问题，就停在 1%，不推进；如果团队被抽调，就停在 50%，系统仍然工作。</p>
+<p>而这种"可停"的性质，是长期项目能活下来的关键——因为长期项目一定会遇到人员变动、预算削减、优先级变化。</p>
+<h2>七、临界点：开关数量超过测试能力</h2>
+<p>第二章的临界点：</p>
+<p><strong>当系统的开关组合数（2ⁿ）超过团队能验证的范围时，你已经不知道生产环境在跑哪一种配置。</strong></p>
+<p>这个状态的危险是：故障无法复现。因为你不知道当时是哪种组合。而不可复现的故障，只能靠重启或回滚来解决——那是运气，不是工程。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>数据迁移：最难的那一半</h1><div class="ch-rule"></div></div><blockquote><p>代码可以重写，数据只能迁移。</p><span class="src">—— 本章命题</span></blockquote>
+<p>所有重构项目里，代码部分通常是可控的。真正让人失败的是数据。</p>
+<p>原因很简单：代码错了可以改，可以回滚，可以重发；<strong>数据错了，它就是历史，改不回来。</strong></p>
+<h2>一、数据迁移的四个难点</h2>
+<p><strong>难点一：数据模型不同。</strong> 旧库是"一宽表"N 个字段，新模型是"主表 + 扩展表"。字段之间的映射不是一对一的，有些信息在新模型里没有位置。</p>
+<p><strong>难点二：数据质量差。</strong> 生产数据里有脏值：空串与 NULL 混用、日期格式不一、金额精度不一致、外键指向已删除记录。旧系统靠"容错代码"活着，新系统没有这些容错。</p>
+<p><strong>难点三：不能停机。</strong> 业务二十四小时运行，迁移必须在运行中完成。于是有了"双写"、"增量同步"、"切换窗口"这些复杂动作。</p>
+<p><strong>难点四：回滚不可行。</strong> 一旦新系统开始产生新数据，旧系统就无法完整接回。所以"能不能回滚"这个问题，在数据层往往有一个残酷答案：只能往前。</p>
+<h2>二、三种迁移策略</h2>
+<p><strong>策略一：停机迁移（big bang）。</strong> 停服务、导数据、切系统、起服务。</p>
+<p>优点是简单，干净，不需要双写。缺点是停机时间等于数据量除以迁移速度，大数据量下不可行。</p>
+<p><strong>策略二：双写。</strong> 应用同时写旧库和新库，读还在旧库。跑一段时间后，读切到新库，再停掉旧写。</p>
+<p>优点是几乎不停机。缺点是双写会失败、会不一致，需要补偿任务；而且应用要改代码，改代码本身就有风险。</p>
+<p><strong>策略三：变更数据捕获（CDC）。</strong> 通过数据库日志（binlog、WAL）把变更同步到新库。</p>
+<p>优点是不侵入应用。缺点是延迟、顺序、幂等都要处理，且 DDL 变更可能导致同步中断。</p>
+<p>三种策略经常组合使用：全量用导数据，增量用 CDC，切换前用双写兜底。</p>
+<h2>三、迁移的五个阶段</h2>
+<p>一个可执行的流程，五个阶段。</p>
+<p><strong>阶段一：影子库。</strong> 建新库，全量导入，不对外服务。验证数据量与结构。</p>
+<p><strong>阶段二：增量同步。</strong> 开启 CDC，让新库保持接近实时。监控延迟。</p>
+<p><strong>阶段三：影子读。</strong> 应用读旧库，同时读新库做比对。不一致就记录。这个阶段会暴露大量数据质量问题。</p>
+<p><strong>阶段四：灰度读。</strong> 部分读流量切到新库。观察错误率、延迟、业务指标。</p>
+<p><strong>阶段五：写切换。</strong> 写切到新库，旧库进入只读。保留一段时间后下线。</p>
+<p>五个阶段里，第三阶段最关键，也最容易被跳过——因为它"看起来没有产出"。而它恰恰是唯一能在影响用户之前发现问题的阶段。</p>
+<h2>四、对账：数据迁移的安全网</h2>
+<p>不管用什么策略，都必须有对账。</p>
+<p>对账的层次：</p>
+<p><strong>第一层：总量对账。</strong> 记录数、金额汇总、状态分布。用来发现"大片丢失"。</p>
+<p><strong>第二层：抽样对账。</strong> 随机抽一万条，逐字段比对。用来发现"字段级错位"。</p>
+<p><strong>第三层：业务对账。</strong> 用业务规则验证：余额不能为负、订单状态机合法、时间顺序合理。用来发现"逻辑错误"。</p>
+<p><strong>第四层：端到端对账。</strong> 用同一批请求分别打到新旧系统，比对最终状态。这是最强的一层。</p>
+<p>对账的价值不只是发现错误，它还提供了一种"可以睡觉"的信心。而重构团队最需要的，就是能睡觉。</p>
+<h2>五、数据模型演进的现实约束</h2>
+<p>很多重构想顺便"把模型设计对"。这个愿望合理，但它极大增加了风险。</p>
+<p>因为模型一变，所有的迁移脚本、对账逻辑、业务代码都要跟着变。而且旧数据里的历史语义，往往无法映射到新模型。</p>
+<p>务实的原则是：<strong>先 1:1 搬迁，再逐步演进。</strong></p>
+<p>第一步只做"结构搬家"，字段照抄，语义不变。等系统稳定、团队熟悉之后，再做模型重构。</p>
+<p>这个顺序看起来慢，但它把"迁移风险"和"设计风险"分开了。而这两个风险叠加时，失败率极高。</p>
+<h2>六、最容易被忽略的三件事</h2>
+<p><strong>第一件：审计与合规数据。</strong> 历史版本、操作日志、审批记录通常被迁移遗漏，因为它们"不重要"。但监管检查时，它们最重要。</p>
+<p><strong>第二件：报表与下游。</strong> 数据仓库、BI 报表、对账文件往往直连旧库。切库时它们会静默失败，然后在月底出报表时爆发。</p>
+<p><strong>第三件：时序与自增。</strong> 自增 ID、时间戳、序列，在新系统里可能重新生成，导致排序错乱、分页重复、缓存穿透。</p>
+<p>这三件事的共同点是：<strong>它们不在主流程上，因此不在测试范围里。</strong></p>
+<h2>七、临界点：对账差异无法解释</h2>
+<p>第三章的临界点：</p>
+<p><strong>当对账出现差异，而团队只能说"可能是同步延迟"时，迁移已经失去了控制。</strong></p>
+<p>"可能是延迟"是一个危险的说法，因为它把"未知"包装成了"已知"。真正的处理方式是：每条差异都要有归属——是延迟、是映射错误、是源数据脏、还是业务规则不同。不能归属的差异，必须在切换前清零。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>可验证的进度：怎么证明在变好</h1><div class="ch-rule"></div></div><blockquote><p>"重构快完成了"——这句话在项目管理的语言里，等于"我不知道还有多久"。</p><span class="src">—— 本章命题</span></blockquote>
+<p>重构项目最容易死在一个地方：<strong>无法证明自己在前进。</strong></p>
+<p>因为重构的产出是"代码变简单了"，而这件事在任何报表上都显示为零。于是三个月后，管理层会问："你们到底做了什么？" 而团队只能回答"我们清理了很多技术债"。这个答案无法说服任何人。</p>
+<p>这一章讲怎么让进度可验证。</p>
+<h2>一、为什么"模块数"不是进度</h2>
+<p>常见的伪进度指标：</p>
+<ul><li><strong>代码行数减少。</strong> 删代码是好事，但行数可以被轻易操纵（压缩、合并、删注释）。</li><li><strong>文件数减少。</strong> 同上。</li><li><strong>"已完成模块数"。</strong> 谁定义完成？通常是"我觉得改完了"。</li><li><strong>工时投入。</strong> 这是成本，不是进度。</li></ul>
+<p>这四个指标的问题是：它们测量的是"活动"，不是"能力变化"。</p>
+<h2>二、四种可验证的进度</h2>
+<p><strong>第一种：耦合半径 R 的下降。</strong> 第一章定义的 R（一次中等需求要改的模块数）。重构前测一次，三个月后测一次。这是最直接的"可维护性"证据。</p>
+<p><strong>第二种：变更前置时间的下降。</strong> 一个典型需求从提交到上线的时间。重构的收益之一就是让这个数字变小。</p>
+<p><strong>第三种：测试覆盖的"有效"范围。</strong> 不是覆盖率，而是"核心流程有没有自动化验证"。可以用"新增了多少条会红的测试"来衡量。</p>
+<p><strong>第四种：删除量。</strong> 删掉了多少行代码、多少个配置项、多少个开关、多少个服务。这是唯一一个"只增不减"的反向指标，也最能反映真实进展。</p>
+<p>第四个指标特别重要，因为它是唯一无法被伪造的：<strong>你可以新增代码来假装重构，但你无法通过新增来减少删除量。</strong></p>
+<h2>三、把重构做成可交付的切片</h2>
+<p>管理层之所以焦虑，是因为重构的成果不可见。解决办法是让每个切片都有可见产出。</p>
+<p>一个切片应该满足三个条件：</p>
+<ol><li><strong>它本身有业务价值</strong>（哪怕很小）。比如"这个查询从 3 秒变 0.3 秒"。</li><li><strong>它可独立上线</strong>，不依赖后续切片。</li><li><strong>它可回滚</strong>。</li></ol>
+<p>按这三个条件设计切片，重构就从"一个两年的大项目"变成了"一系列两周的小项目"。而后者在组织里能活下来。</p>
+<h2>四、用"事故与缺陷"作为证据</h2>
+<p>有一个被低估的论证方式：用数据说话，而不是用感受。</p>
+<p>重构前后对比三组数据：</p>
+<ul><li>同一模块的线上缺陷密度（每千行每月的缺陷数）。</li><li>同一模块的故障恢复时间。</li><li>同一模块的改动回滚率。</li></ul>
+<p>如果重构有效，这三个数字都会下降。而它们都是业务方能听懂的语言——因为它们直接对应"用户受影响的程度"。</p>
+<h2>五、重构的"验收标准"应该长什么样</h2>
+<p>一个可执行的验收清单，五条：</p>
+<ol><li>目标模块的耦合半径从 X 降到 Y（Y &lt; X/2）。</li><li>该模块的核心流程有自动化测试，且能在十分钟内跑完。</li><li>旧实现被删除（不是被注释，不是被隐藏）。</li><li>文档记录了"为什么这样设计"（一页即可）。</li><li>一位没参与重构的工程师能在一小时内完成一次该模块的中等改动。</li></ol>
+<p>第五条是最硬的验收标准，因为它是"能力"的直接测量，而不是"活动"的计数。</p>
+<h2>六、当进度真的停滞时怎么说</h2>
+<p>诚实是长期唯一的策略，但诚实需要被组织成可执行的形式。</p>
+<p>一个可用的说法是：</p>
+<p>"我们在第 3 步遇到了意外：旧代码里有一段逻辑，没有任何人知道它的业务含义。我们花了两周才确认它被一个下游报表依赖。现在需要决定：是先保留它（继续前进），还是先理解它（暂停两周）。我们建议先保留，并加监控，等报表迁移时一起处理。"</p>
+<p>这段话的结构是：<strong>事实 + 影响 + 选项 + 建议</strong>。它不掩饰问题，也不把问题抛给对方。它是工程沟通的标准形态。</p>
+<h2>七、临界点：进度只能靠"感觉"描述</h2>
+<p>第四章的临界点：</p>
+<p><strong>当被问到"重构进展如何"，团队只能用"差不多了""快好了""大概七成"来回答时，这个项目已经无法被管理。</strong></p>
+<p>不可管理的项目，最终一定会被砍掉——不是因为失败，而是因为无法证明它在成功。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>重构的政治：如何拿到预算</h1><div class="ch-rule"></div></div><blockquote><p>你说服不了任何人相信一座没有塌的房子需要加固。</p><span class="src">—— 本章命题</span></blockquote>
+<p>技术方案讲完了，这一章讲一个更现实的问题：<strong>怎么让组织愿意为它付钱。</strong></p>
+<p>很多工程师讨厌这个话题，认为"做对的事不需要解释"。但现实是：重构的钱总是被排在功能后面，而排不上的项目会消失。</p>
+<h2>一、重构在预算表上的三个劣势</h2>
+<p><strong>劣势一：收益是"避免的损失"。</strong> 一个没有发生的故障，在财报上是零。而一个新增的功能，在财报上是收入。</p>
+<p><strong>劣势二：收益是分散的。</strong> 重构让整个团队变快，但没有一个具体的业务方能指着它说"这是我的业绩"。</p>
+<p><strong>劣势三：成本是集中的。</strong> 要停两个迭代，要占三个人，这些成本明确地落在一个部门头上。</p>
+<p>这三个劣势叠加，形成一种结构性歧视：<strong>重构永远竞争不过功能，除非发生事故。</strong></p>
+<h2>二、三条有效的论证路径</h2>
+<p><strong>路径一：把它翻译成业务指标。</strong> 不要说"耦合度太高"，说"这个功能我们改一次要三周，竞争对手改一次要一周"。不要说"技术债太高"，说"上个月因为系统问题损失了 X 小时可用时间，折合 Y 单业务"。</p>
+<p>翻译的关键是：<strong>找到对方已经在意的数字，把你的问题挂上去。</strong></p>
+<p><strong>路径二：把它做成"功能的一部分"。</strong> 不要把重构单独立项，而是把它嵌入到下一个大功能里："要做这个新功能，必须先把这个模块拆开，否则做不了。" 这条路径在政治上最容易通过，因为它不占用独立的预算。</p>
+<p>它也有代价：重构的节奏被功能牵着走，可能不够彻底。</p>
+<p><strong>路径三：用最小可行的证据。</strong> 不要申请"六个月的重构"，申请"两周，只改一个模块，然后我们看数据"。用两周做出一个可测量的改善（比如改动时间从三天变半天），用这个结果去申请下一个两周。</p>
+<p>这条路径的成功率最高，因为它把"信仰问题"变成了"实验问题"。</p>
+<h2>三、如何和三类人沟通</h2>
+<p><strong>对业务负责人：</strong> 讲交付速度和稳定性。他关心的是"能不能按时上线"和"用户会不会骂"。用"改动周期"和"故障时长"这两个指标说话。</p>
+<p><strong>对财务/管理层：</strong> 讲成本和风险。把技术债折算成人力成本（"我们每年有 30% 的工时在处理历史问题"）和风险敞口（"核心系统没有备份方案"）。</p>
+<p><strong>对工程团队：</strong> 讲痛点和成长。工程师愿意做重构，往往不是因为 ROI，而是因为"这块代码让我每天很难受"。承认这一点，并用它来动员。</p>
+<p>三类人的语言不同，但指向同一件事：<strong>让系统的状态变得可见。</strong> 而可见，是所有决策的前提。</p>
+<h2>四、一个反直觉的策略：先修最痛的一处</h2>
+<p>很多重构计划失败，是因为它们试图"全面改善"。而全面改善意味着：</p>
+<ul><li>范围大，无法快速见效；</li><li>涉及多，协调成本高；</li><li>见效慢，中途容易被砍。</li></ul>
+<p>更有效的策略是：<strong>选一个所有人都痛的模块，把它彻底修好。</strong></p>
+<p>选的标准有三个：痛感强（天天有人抱怨）、边界清楚（能独立改）、可测量（改完能对比）。</p>
+<p>修好之后，你会得到三样东西：一个可展示的成果、一组可对比的数据、一群愿意相信的人。这三样是后续所有预算的来源。</p>
+<h2>五、什么时候应该放弃</h2>
+<p>必须说清楚：不是所有重构都值得争取。</p>
+<p>三种情况应该放弃：</p>
+<p><strong>情况一：这个系统要下线了。</strong> 如果它还有一年寿命，重构是浪费。应该做的是"最小维护"——只修致命问题，其他不管。</p>
+<p><strong>情况二：组织没有能力承接。</strong> 如果团队连测试都没有、发布都靠手工，那么重构会把它压垮。应该先做基础能力建设。</p>
+<p><strong>情况三：问题是产品问题，不是技术问题。</strong> 如果系统难用是因为需求混乱，重构代码不会解决任何事。</p>
+<p>判断这三种情况，需要诚实。而诚实的判断，比努力更重要。</p>
+<h2>六、临界点：重构预算只能靠事故争取</h2>
+<p>第五章的临界点：</p>
+<p><strong>当每一次技术投入的获批，都以一次严重事故为前提时，这个组织已经形成了"用事故换预算"的循环。</strong></p>
+<p>这个循环是有害的，因为它奖励"等到出事"，而不是"提前预防"。而它的终点是可预测的：事故越来越大，直到某一次撑不过去。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷八　重构的技艺</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷八　·　5 章　·　约 8,207 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 8,207 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
