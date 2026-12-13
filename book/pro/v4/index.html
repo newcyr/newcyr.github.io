@@ -710,7 +710,10 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
   }
 
-  function go(n, animate){
+  var desiredCh = null;   /* 目标章节：重排后仍回到它，避免跳页落错位置 */
+
+  function go(n, animate, keepCh){
+    if(!keepCh) desiredCh = null;
     var d = n > page ? 1 : (n < page ? -1 : 0);
     page = Math.max(0, Math.min(pages - 1, n));
     render(animate && d !== 0, d);
@@ -720,7 +723,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function goChapter(c, animate){
     if(chStarts[c] == null) return;
-    go(chStarts[c], animate !== false);
+    desiredCh = c;
+    go(chStarts[c], animate !== false, true);
     if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
     else location.hash = '' + (c + 1);
   }
@@ -767,11 +771,11 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
   });
   document.getElementById('btnFsUp').addEventListener('click', function(){
     fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
-    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false, true);
   });
   document.getElementById('btnFsDown').addEventListener('click', function(){
     fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
-    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false, true);
   });
   document.getElementById('btnTheme').addEventListener('click', function(){
     theme = (theme === 'light') ? 'dark' : 'light';
@@ -844,7 +848,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     setTimeout(function(){
       paginate();
       var h = parseInt((location.hash || '').replace('#',''), 10);
-      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      if(h && chStarts[h - 1] != null){ desiredCh = h - 1; go(chStarts[h - 1], false, true); }
       else {
         var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
         go(Math.round(r * (pages - 1)), false);
@@ -860,7 +864,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function bootJump(){
     paginate();
-    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    if(h0 && chStarts[h0 - 1] != null){ desiredCh = h0 - 1; go(chStarts[h0 - 1], false, true); return true; }
     return false;
   }
 
@@ -870,11 +874,11 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
   /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
   var repagTimer = null, lastW = 0;
   function repaginate(){
-    var c = currentChapter();
+    var c = desiredCh != null ? desiredCh : currentChapter();
     var ratio = pages > 1 ? page / (pages - 1) : 0;
     paginate();
-    if(c != null && chStarts[c] != null) go(chStarts[c], false);
-    else go(Math.round(ratio * (pages - 1)), false);
+    if(c != null && chStarts[c] != null) go(chStarts[c], false, true);
+    else go(Math.round(ratio * (pages - 1)), false, true);
     lastW = pageW;
   }
   function scheduleRepag(){
