@@ -317,8 +317,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">WORLD · EXCELLENT</div><div class="big">Clear</div><p class="sub">A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.</p><div class="orn"></div><div class="meta"><b>newcyr</b><br>6 chapters &nbsp;·&nbsp; 7,072 words<br>First edition &nbsp;December 2026</div></div></section>
-<section class="chapter front"><div class="toc-h">Contents</div><div class="toc-sub">CLEAR &nbsp;·&nbsp; WORLD — EXCELLENT</div><a class="toc-item" data-ch="0"><span class="tno">I</span><span class="tt">Why Clarity Is a Technology</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">One</span><span class="tt">The Most Expensive Word in the Language</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">Two</span><span class="tt">Fog Is Not Depth</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">Three</span><span class="tt">The Load Budget</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">Four</span><span class="tt">Reading Is Work</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">Five</span><span class="tt">The Curse of Knowledge</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">WORLD · EXCELLENT</div><div class="big">Clear</div><p class="sub">A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.</p><div class="orn"></div><div class="meta"><b>newcyr</b><br>8 chapters &nbsp;·&nbsp; 9,372 words<br>First edition &nbsp;December 2026</div></div></section>
+<section class="chapter front"><div class="toc-h">Contents</div><div class="toc-sub">CLEAR &nbsp;·&nbsp; WORLD — EXCELLENT</div><a class="toc-item" data-ch="0"><span class="tno">I</span><span class="tt">Why Clarity Is a Technology</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">One</span><span class="tt">The Most Expensive Word in the Language</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">Two</span><span class="tt">Fog Is Not Depth</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">Three</span><span class="tt">The Load Budget</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">Four</span><span class="tt">Reading Is Work</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">Five</span><span class="tt">The Curse of Knowledge</span><span class="tpg"></span></a><a class="toc-item" data-ch="6"><span class="tno">Six</span><span class="tt">Jargon as Camouflage</span><span class="tpg"></span></a><a class="toc-item" data-ch="7"><span class="tno">Seven</span><span class="tt">What Committees Do to Sentences</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">PREFACE</div><h1>Why Clarity Is a Technology</h1><div class="ch-rule"></div></div><blockquote><p>The world does not reward the clearest sentence. It rewards the sentence that survives contact with other people.</p></blockquote>
 <p>There is a particular kind of tired that comes from reading something twice and still not knowing what it said. Not because the words were rare. Because the words were arranged in a way that refused to admit anyone. You read the paragraph, you understood each sentence, and at the end you could not say what the point was. So you read it again, slower, and it still would not open.</p>
 <p>That tiredness is the subject of this book.</p>
@@ -546,6 +546,77 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>At that point every review is a ritual of mutual reassurance. The artifact passes, and then fails in the hands of the person it was actually for. This is not a review process. It is a ceremony, and the cost of the ceremony is the fog it certifies.</p>
 <p>Part II begins here. If Part I was about what fog costs, Part II is about the machinery that produces it — and the first machine is language itself, used as a membership badge.</p>
 </section>
+<section class="chapter" id="ch6" data-ch="6"><div class="ch-open"><div class="ch-no">CHAPTER SIX</div><h1>Jargon as Camouflage</h1><div class="ch-rule"></div></div><blockquote><p>Every profession builds a wall out of nouns, and then calls the wall competence.</p></blockquote>
+<p>In 1946, George Orwell published an essay that has been quoted to death and still has not been absorbed. Its argument, stripped of its examples, is this: <strong>vague language is not a failure of thought; it is often a substitute for it.</strong> Bad prose, he wrote, is frequently written because the writer has either nothing to say or something to hide, and the fog does the hiding.</p>
+<p>He was talking about political writing. The mechanism transfers perfectly to engineering, medicine, law, finance, and the modern corporation, because all of them have developed a private vocabulary that does double duty: it compresses real expertise, and it obscures the absence of it.</p>
+<h2>Two functions of a specialist word</h2>
+<p>Take the word "idempotent." It is a real concept with real content: an operation you can repeat without changing the outcome beyond the first application. In a room of people who need to reason about retries, it compresses a paragraph into a word, and that is genuine efficiency.</p>
+<p>But idempotent also functions as a shibboleth. Used in a design review, it signals membership: <em>I know the vocabulary, therefore I am one of you.</em> Used in a document read by a product manager, it can hide a decision — specifically, the decision about what happens when a retry occurs twice.</p>
+<p>The same word is both a compression and a curtain. Which one it is depends entirely on whether the reader shares the vocabulary. And since the writer usually cannot tell, the curtain goes up by default.</p>
+<h2>The four ways jargon hides</h2>
+<p><strong>Hiding one: the unexamined decision.</strong> "We'll handle it at the orchestration layer." This sounds like a plan. It is a deferral. The noun "orchestration layer" is doing the work of a decision that has not been made — and it will not be made until someone tries to implement it.</p>
+<p><strong>Hiding two: the transferred risk.</strong> "This is a known limitation." Known to whom? Written where? Handled how? The phrase converts a live risk into a settled fact by grammatical means alone, with no work done.</p>
+<p><strong>Hiding three: the borrowed authority.</strong> "Industry best practice." This is a claim of consensus with no cited consensus. Sometimes true, sometimes not; almost never checkable. It ends discussion without providing evidence, which is precisely the property that makes it useful in meetings and useless in engineering.</p>
+<p><strong>Hiding four: the complexity claim.</strong> "It's a distributed systems problem." True of many things, and it usually means "I do not want to explain which part." The label describes the category; it does not locate the failure.</p>
+<p>In each case the jargon is not false. It is <em>unfalsifiable in the context where it is used</em>, which is the operational definition of camouflage.</p>
+<h2>The test that separates compression from curtain</h2>
+<p>Here is a test you can run on any specialist term in a draft, in about ten seconds.</p>
+<p><strong>Ask: can the sentence be rewritten as a checkable statement without the term?</strong></p>
+<ul><li>"The endpoint is idempotent" → "Calling this twice produces the same result as calling it once; we enforce this by keying writes on request id." Checkable: you can go look at the write path.</li><li>"We handle it at the orchestration layer" → "We have not decided how to handle it." Also checkable, and revealing.</li><li>"That's industry best practice" → "Two companies we know do this; here is why it fits us." Checkable, and usually weaker than the original sounded.</li></ul>
+<p>If the term can be replaced by a checkable statement, it was compression, and the checkable statement is the better artifact — you can keep the term, but the statement should exist somewhere.</p>
+<p>If the term cannot be replaced without exposing a gap, it was a curtain. The gap is now the agenda item.</p>
+<p>Notice that this test does not ask you to ban jargon. Banning jargon produces the opposite failure: long-winded prose that avoids precision because it is afraid of looking elitist. The goal is <strong>a term plus a definition, at the point of first use</strong> — one clause, once, and then the term is free to be used forever.</p>
+<h2>The glossary that works</h2>
+<p>Most glossaries fail because they are written as dictionaries: word, definition, alphabetized, forty pages, never read. The glossary that works is written as a <strong>trap list</strong>, and it has four fields:</p>
+<ol><li><strong>Term.</strong> The word as it is actually used in the code or documents.</li><li><strong>What it means here.</strong> One sentence. Not the general definition — the local one.</li><li><strong>What people mistakenly think it means.</strong> This is the field that earns its keep, because it is the field that records an actual past misunderstanding.</li><li><strong>Where the two collide.</strong> A pointer to the module, table, or doc where the confusion causes damage.</li></ol>
+<p>Twenty entries of this kind are worth more than two hundred alphabetical definitions, because each one is attached to a real failure. The glossary becomes a record of the organization's language accidents, which is the only kind of documentation people consult voluntarily.</p>
+<h2>The register problem</h2>
+<p>There is a second-order fog that specialists rarely notice: <strong>register mismatch.</strong> The same fact, stated at the wrong altitude, is as opaque as the wrong vocabulary.</p>
+<p>Consider three versions of one fact:</p>
+<ul><li><strong>Executive register.</strong> "Retry behavior is now bounded, so a downstream outage can no longer amplify load on our side." (Decision-relevant.)</li><li><strong>Engineering register.</strong> "The client caps retries at three with exponential backoff starting at 200 ms, and the circuit breaker opens after five consecutive failures." (Implementation-relevant.)</li><li><strong>Incident register.</strong> "If you see this alert, do not restart the queue; the retries will drain in about four minutes." (Action-relevant.)</li></ul>
+<p>All three are clear. None is clear in the wrong room. A document that mixes them without signalling does not read as thorough; it reads as noise, because the reader cannot tell which sentence they are supposed to act on.</p>
+<p>The practical rule: <strong>pick one register per document, and put the other two in clearly-marked annexes.</strong> One page for the decision, one page for the implementation, one page for the operator. Three pages that each serve one reader beat ten pages that serve none.</p>
+<h2>Where jargon is legitimate</h2>
+<p>I want to close this chapter by defending the thing I have been attacking, because the attack is easy and the defense is necessary.</p>
+<p>Jargon is legitimate when <strong>three conditions hold</strong>: the audience shares the vocabulary, the term compresses something that would otherwise take a paragraph, and the term has a stable referent in this context.</p>
+<p>Under those conditions, jargon is not fog; it is bandwidth. A surgical handover between two surgeons should be in the compressed register. So should a design discussion between two engineers who have both read the same spec.</p>
+<p>The failure is not the vocabulary. The failure is using it <strong>across a boundary without translation</strong> — in the document the new hire reads, in the message the on-call operator receives, in the status update the executive skims.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When a team's private vocabulary appears in artifacts that outsiders are expected to act on, the vocabulary has changed from a tool into a toll.</strong></p>
+<p>The toll is charged in the currency of questions that people are unwilling to ask. And a question that is not asked is not free; it is simply deferred to the moment when acting on a misunderstanding becomes expensive.</p>
+<p>The next chapter moves from words to groups — because the strangest thing about fog is that it gets <em>worse</em> when intelligent people write together.</p>
+</section>
+<section class="chapter" id="ch7" data-ch="7"><div class="ch-open"><div class="ch-no">CHAPTER SEVEN</div><h1>What Committees Do to Sentences</h1><div class="ch-rule"></div></div><blockquote><p>A document written by nine people is written by none of them, and read by fewer.</p></blockquote>
+<p>Here is a fact that surprises almost nobody who has worked in a large organization, and that ought to surprise everybody: <strong>a document usually gets less clear as more people edit it.</strong></p>
+<p>The individual drafts are often fine. Each editor is competent. And yet, after four rounds of review and two approvals, the final text has no verbs, no claims, and no owner. What happened?</p>
+<p>What happened is that a process optimized for <em>objection avoidance</em> was applied to a medium whose only job is <em>transmission</em>. Those two objectives are in direct conflict, and the process wins, because the process has the calendar.</p>
+<h2>The mechanics of collective fog</h2>
+<p>Five mechanisms, all rational, all corrosive.</p>
+<p><strong>Mechanism one: the additive edit.</strong> Reviewers rarely delete. Adding a caveat is safe; removing someone's sentence is a political act. So each round adds. After five rounds a paragraph contains its original claim plus fourteen qualifications, and the claim is no longer legible. This is the same law as the codebase in Part IV: <strong>structure decays by addition because addition is the low-risk move.</strong></p>
+<p><strong>Mechanism two: the lowest-common-denominator noun.</strong> When two reviewers disagree about a verb, the resolution is usually a noun that both can accept. "We will migrate" versus "we will rebuild" becomes "a migration strategy will be developed." The disagreement is not resolved; it is hidden inside a noun that sounds like agreement. This is the single most reliable generator of corporate prose.</p>
+<p><strong>Mechanism three: the passive compromise.</strong> "The team was informed" avoids saying who informed them, which avoids assigning blame, which avoids a fight. In a document whose purpose is accountability, this is a catastrophic trade: clarity is traded for harmony, and the harmony is temporary while the ambiguity is permanent.</p>
+<p><strong>Mechanism four: hedge inflation.</strong> Each reviewer adds a "likely," a "generally," a "subject to." Individually defensible. Collectively they remove the claim's edges, and a claim without edges cannot be tested. An untestable claim cannot be wrong, which is why it survives review — and why it cannot be acted on.</p>
+<p><strong>Mechanism five: the appendix reflex.</strong> Uncertainty is moved to an appendix rather than resolved. The appendix grows; the main document becomes a summary of a summary; and eventually nobody reads either, because the reader cannot tell which one is authoritative.</p>
+<h2>The signature of a committee document</h2>
+<p>You can identify one in the first thirty seconds, by four tells.</p>
+<ol><li><strong>No sentence contains a decision.</strong> Everything is "will be," "should be considered," "is being reviewed." Nothing has happened and nothing will.</li><li><strong>Every paragraph is a list of considerations.</strong> There are four factors, then six, then eleven. Nothing ranks them.</li><li><strong>The actor has vanished.</strong> The document does not say who will do the thing, because saying so would create an obligation.</li><li><strong>The word "alignment" appears.</strong> It is the linguistic trace of a disagreement that was never resolved, only postponed.</li></ol>
+<p>None of these are grammatical errors. Each is a political artifact. Which means the fix is not editorial but procedural.</p>
+<h2>Three procedures that fix it</h2>
+<p><strong>Procedure one: one owner, many reviewers.</strong> A document has exactly one person who is allowed to accept or reject edits, and who is accountable for the text reading as one voice. Reviewers comment; the owner rewrites. This preserves the value of review (catching errors) while preventing the damage (flattening voice). The rule is short enough to put on a wall: <strong>many readers, one writer.</strong></p>
+<p><strong>Procedure two: the decision sentence.</strong> Every document must contain, in its first five lines, a sentence of the form: <em>"We will X, because Y, and the main risk is Z."</em> If the group cannot produce that sentence, the document is not ready to be written — it is a memo about an unresolved disagreement, and should be labeled as such. Forcing the sentence early is the single highest-leverage intervention I know, because it makes the absence of a decision visible at the moment when it is cheap to fix.</p>
+<p><strong>Procedure three: disagreement goes in the text, not in the hedges.</strong> If two reviewers disagree, the resolution is not a compromise noun. It is a labeled paragraph: <em>"Option A (favored by finance) costs 40% less; Option B (favored by engineering) removes the single point of failure. Neither has been decided; the decision is scheduled for the 14th."</em> This is uglier and far more useful. It preserves the disagreement where a future reader can find it, instead of burying it in "considerations."</p>
+<h2>Why this is hard to adopt</h2>
+<p>Because the process exists to protect individuals, and every one of these procedures transfers risk back to a person.</p>
+<p>The additive edit protects the reviewer from having been wrong. The passive voice protects the author from having promised. The hedge protects everyone from having been certain. These are not irrational behaviors; they are insurance premiums.</p>
+<p>Which means the reform will not stick if it is framed as a writing standard. It sticks only if the organization changes what it rewards: if a document that names a decision and an owner is treated as <em>better</em> than one that names neither, and if the person who wrote it is not punished disproportionately when the decision turns out badly.</p>
+<h2>A small ritual worth copying</h2>
+<p>One team I know ends every design review with a single question, asked out loud by the chair: <strong>"What did we decide, who owns it, and by when?"</strong> The answers go into the document under a heading, <em>Decision</em>, in three lines, before anyone leaves the room. If the answer is "we didn't decide," that is also recorded, with the date of the next attempt.</p>
+<p>It takes ninety seconds. It has done more for the clarity of that team's documents than any style guide, because it attaches the document to a consequence. Text that will be checked against reality tends to be written in a way that can be checked.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When a document's approval process requires more people than its readership, the document is no longer a communication; it is a liability transfer.</strong></p>
+<p>At that point the text is optimized for the people who sign it, not the people who use it, and every round of review makes it safer to approve and harder to act on. The fog is not a side effect of the process. It is the product.</p>
+<p>The next chapter follows the same trajectory into time: what happens to a document that was true when it was written, in an organization that keeps changing.</p>
+</section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
     <div class="zone r" id="zoneR"><div class="arw">›</div></div>
@@ -566,14 +637,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.</p>
     <div class="go" id="btnStart">Start reading →</div>
   </div>
-  <div class="ft">newcyr &nbsp;·&nbsp; 6 chapters &nbsp;·&nbsp; 7,072 words</div>
+  <div class="ft">newcyr &nbsp;·&nbsp; 8 chapters &nbsp;·&nbsp; 9,372 words</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>Contents</h3>
-    <div class="ts">6 CHAPTERS · 7,072 WORDS</div>
+    <div class="ts">8 CHAPTERS · 9,372 WORDS</div>
     <div id="tocList"></div>
   </div>
 </div>
@@ -665,7 +736,10 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
   }
 
-  function go(n, animate){
+  var desiredCh = null;   /* 目标章节：重排后仍回到它，避免跳页落错位置 */
+
+  function go(n, animate, keepCh){
+    if(!keepCh) desiredCh = null;
     var d = n > page ? 1 : (n < page ? -1 : 0);
     page = Math.max(0, Math.min(pages - 1, n));
     render(animate && d !== 0, d);
@@ -675,7 +749,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function goChapter(c, animate){
     if(chStarts[c] == null) return;
-    go(chStarts[c], animate !== false);
+    desiredCh = c;
+    go(chStarts[c], animate !== false, true);
     if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
     else location.hash = '' + (c + 1);
   }
@@ -722,11 +797,11 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
   });
   document.getElementById('btnFsUp').addEventListener('click', function(){
     fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
-    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false, true);
   });
   document.getElementById('btnFsDown').addEventListener('click', function(){
     fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
-    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false, true);
   });
   document.getElementById('btnTheme').addEventListener('click', function(){
     theme = (theme === 'light') ? 'dark' : 'light';
@@ -799,7 +874,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     setTimeout(function(){
       paginate();
       var h = parseInt((location.hash || '').replace('#',''), 10);
-      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      if(h && chStarts[h - 1] != null){ desiredCh = h - 1; go(chStarts[h - 1], false, true); }
       else {
         var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
         go(Math.round(r * (pages - 1)), false);
@@ -815,7 +890,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function bootJump(){
     paginate();
-    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    if(h0 && chStarts[h0 - 1] != null){ desiredCh = h0 - 1; go(chStarts[h0 - 1], false, true); return true; }
     return false;
   }
 
@@ -825,11 +900,11 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
   /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
   var repagTimer = null, lastW = 0;
   function repaginate(){
-    var c = currentChapter();
+    var c = desiredCh != null ? desiredCh : currentChapter();
     var ratio = pages > 1 ? page / (pages - 1) : 0;
     paginate();
-    if(c != null && chStarts[c] != null) go(chStarts[c], false);
-    else go(Math.round(ratio * (pages - 1)), false);
+    if(c != null && chStarts[c] != null) go(chStarts[c], false, true);
+    else go(Math.round(ratio * (pages - 1)), false, true);
     lastW = pageW;
   }
   function scheduleRepag(){
