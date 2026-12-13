@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷五　架构的病理学</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷五　架构的病理学</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷五 · 分卷本</div><div class="big">架构的病理学</div><p class="sub">单体、分层、微服务、事件驱动：每一种架构都有自己的腐烂方式，以及抽象泄漏、边界错位与框架税的账单。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,507 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷五 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">单体：一种被误解的形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">分层与抽象泄漏</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">微服务的分布式泥球</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">事件驱动与最终一致的代价</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">框架税与依赖地狱</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>单体：一种被误解的形状</h1><div class="ch-rule"></div></div><blockquote><p>单体不是一种架构缺陷，它是"没有划分"这个状态的默认结果。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷五讲架构的病理。第一站是单体，因为它最常被误解——既被当成万恶之源，也被当成无所谓的默认选项。这两种态度都不对。</p>
+<p>正确的说法是：<strong>单体本身是中性的。它的好坏完全取决于内部的划分质量。</strong> 一个划分良好的单体，比十个划分糟糕的微服务更容易维护。</p>
+<h2>一、"单体"其实指三件不同的事</h2>
+<p>讨论常常混乱，因为同一个词指三样东西。</p>
+<p><strong>形态一：部署单体。</strong> 所有代码打包成一个产物、部署一次、扩缩一次。这是最中性的定义。</p>
+<p><strong>形态二：数据库单体。</strong> 所有模块共享一个数据库，可以直接 join、直接读别人的表。这是耦合的真正来源，比部署形态重要得多。</p>
+<p><strong>形态三：认知单体。</strong> 没有清晰的模块边界，任何改动都可能在任意位置生效。这才是"屎山"的本体。</p>
+<p>三者经常同时出现，但可以分离。一个部署单体可以有清晰的模块边界和独立的 schema；一个微服务架构也可以是完全的认知单体（每个服务都是一团乱麻，只是分散在十个仓库里）。</p>
+<p>所以"要不要拆微服务"这个问题，如果不先区分这三种形态，就无法回答。</p>
+<h2>二、单体的真实优势</h2>
+<p>单体的优势常被轻描淡写，但它们非常硬。</p>
+<p><strong>优势一：调用是免费的。</strong> 一个函数调用是纳秒级，一次网络调用是毫秒级。这个差距不是优化能弥补的，它是物理的。</p>
+<p><strong>优势二：事务是简单的。</strong> 一个数据库事务能保证的一致性，在分布式系统里要用两阶段提交、Saga、补偿、对账来模拟，而每种方案都有失败模式。</p>
+<p><strong>优势三：重构是安全的。</strong> 在一个单体里改一个函数签名，编译器会告诉你所有调用点；在微服务里改一个接口，你要靠搜索、靠文档、靠祈祷。</p>
+<p><strong>优势四：调试是直接的。</strong> 一个 stack trace 能告诉你全部因果；分布式系统里，你要靠 trace id 拼出一条跨五个服务的链路，而链路往往断在某个没打日志的地方。</p>
+<p>这四条加起来，意味着：<strong>在业务复杂度还不高的阶段，单体是压倒性的正确选择。</strong> 过早拆分是这个行业最常见的错误之一。</p>
+<h2>三、单体如何烂掉</h2>
+<p>单体的腐烂有一条典型路径，四个阶段。</p>
+<p><strong>阶段一：共享工具类。</strong> 一开始有个 <code>utils</code>，放一些通用函数。它很方便，于是所有模块都依赖它。</p>
+<p><strong>阶段二：跨模块直连。</strong> 模块 A 需要模块 B 的数据，最省事的做法是直接查 B 的表或用 B 的内部类。理由是"我们是一个应用，何必那么麻烦"。</p>
+<p><strong>阶段三：循环依赖。</strong> A 依赖 B，B 又依赖 A。开始时是一两个方法，后来是一片。循环依赖一旦形成，任何模块都无法被独立理解或替换。</p>
+<p><strong>阶段四：无法启动。</strong> 因为依赖太密，任何改动都要求全量测试、全量部署。团队的应对是减少改动频率，而减少改动频率又加速了知识流失。</p>
+<p>到第四阶段，单体就成了"禁区"。注意：<strong>它不是被拆坏的，它是被"图方便"一点点焊死的。</strong></p>
+<h2>四、一个健康的单体长什么样</h2>
+<p>健康的单体有五个特征，都可以检查。</p>
+<ol><li><strong>模块之间有明确的接口层。</strong> 跨模块调用必须经过公开的接口，不能直接读对方的内部结构。</li><li><strong>每个模块拥有自己的数据。</strong> 表可以放在同一个库里，但归属明确，禁止跨模块 join。</li><li><strong>依赖是单向的。</strong> 存在一个依赖图，且没有环。这一点可以用工具自动检查。</li><li><strong>可以按模块独立测试。</strong> 修改一个模块，只需要跑它自己的测试集。</li><li><strong>构建是增量的。</strong> 改一个模块不需要重编译全部。</li></ol>
+<p>这五条都不需要拆服务，只需要纪律。而它们的收益是：<strong>当业务真的需要拆分时，拆分是可行的</strong>——因为边界已经存在，只是部署还在一起。</p>
+<h2>五、什么时候必须拆</h2>
+<p>拆分有真实的触发条件，不是"感觉太大了"。</p>
+<p><strong>条件一：独立的扩缩需求。</strong> 某个模块的负载是其他模块的十倍，混在一起会导致资源浪费或互相影响。</p>
+<p><strong>条件二：独立的发布节奏。</strong> 某个模块每周发五次，另一个每季度发一次。绑在一起会让快的等慢的。</p>
+<p><strong>条件三：独立的技术栈需求。</strong> 某个模块需要 GPU、需要特定语言、需要不同的运行时。</p>
+<p><strong>条件四：独立的合规边界。</strong> 数据不能共享、部署必须隔离。</p>
+<p><strong>条件五：团队规模超过单体的沟通容量。</strong> 这一条最常被误用。正确的判据不是"人多了"，而是"多个团队要改同一个模块"。</p>
+<p>五个条件里，有任何一个成立且持续，拆分就有正当理由。一个都不成立时拆分，得到的是"分布式单体"——最差的一种形态。</p>
+<h2>六、分布式单体：最坏的世界</h2>
+<p>拆了服务，但保留了单体的耦合方式，得到的就是分布式单体。</p>
+<p>特征：</p>
+<ul><li>服务 A 要读服务 B 的数据库（通过共享库或直连）。</li><li>一次业务操作要同步调用五个服务，任何一环失败整体失败。</li><li>所有服务必须一起发布，因为接口是紧耦合的。</li><li>出问题时无法定位，因为没有端到端追踪。</li></ul>
+<p>它的成本比单体高得多（网络、运维、部署复杂度），收益为零（没有独立性）。<strong>这是架构演进中最常见的一种失败，而它的成因几乎总是"拆的时候只拆了部署，没拆边界"。</strong></p>
+<h2>七、临界点：没人敢重启</h2>
+<p>第一章的临界点很具体：</p>
+<p><strong>当"重启这个应用"变成一件需要提前通知、选择时间窗、准备回滚方案的事时，单体已经失去了它最大的优势。</strong></p>
+<p>单体的核心优势是"简单可控"。如果它连重启都不敢，那它既没有微服务的弹性，也没有单体的简洁——它只剩下了体积。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>分层与抽象泄漏</h1><div class="ch-rule"></div></div><blockquote><p>所有非平凡的抽象都是会漏的。</p><span class="src">—— 乔尔·斯波尔斯基，2002</span></blockquote>
+<p>这一章讲抽象的代价。卷二第二章已经说过"抽象不降熵，只重排熵"，这里要具体到架构层面：分层如何腐化，抽象如何泄漏。</p>
+<h2>一、分层的初衷与代价</h2>
+<p>分层的初衷是把变化隔离：改 UI 不影响业务，改业务不影响存储。</p>
+<p>代价是三次转换：每一层都要把数据换成自己理解的形状，再传给下一层。这三件事必然发生：</p>
+<p><strong>转换代码。</strong> DTO、VO、Entity、Model、Payload——同一个概念在四五个地方有四五种表示，而它们之间的映射代码占了代码库相当比例，且最容易出错。</p>
+<p><strong>信息丢失。</strong> 每一层只传它认为下一层需要的字段。当下层需要更多信息时，只能改接口，或者回查一次。</p>
+<p><strong>调试路径变长。</strong> 一个 bug 可能在四个层之间来回穿，而每一层看起来都是"正确"的。</p>
+<p>分层的收益是真实的，但它的代价会随层数超线性增长。三层以内通常是赚的，五层以上通常开始亏。</p>
+<h2>二、层是怎么塌的</h2>
+<p><strong>塌法一：跨越式调用。</strong> 控制器直接调 DAO，因为它快。第一次是应急，第二次成为惯例，第三次成为规范。</p>
+<p><strong>塌法二：业务逻辑下沉。</strong> 为了让"上层不用管"，业务规则被放进 DAO 或存储过程。于是业务逻辑分散在数据库里，无法测试、无法版本化。</p>
+<p><strong>塌法三：层变成目录。</strong> 层名还在，但每一层里什么都有。<code>service</code> 层里放了 SQL，<code>dao</code> 层里写了业务判断。层从"职责"退化成"文件夹"。</p>
+<p>三种塌法的共同原因是：<strong>分层的规则无法被自动验证。</strong> 没有工具能阻止你从 controller 里直接 <code>new</code> 一个 DAO，于是这条规则只能靠人守，而人守不住。</p>
+<h2>三、抽象泄漏的具体形态</h2>
+<p>抽象泄漏的经典定义是：抽象试图隐藏的细节，在某种情况下会冒出来影响使用者。</p>
+<p>软件里有四种常见的泄漏。</p>
+<p><strong>泄漏一：性能。</strong> 一个 <code>list.get(i)</code> 在数组上是 O(1)，在链表上是 O(n)，但接口长得一样。使用者以为便宜，实际很贵。这是最经典的泄漏。</p>
+<p><strong>泄漏二：失败模式。</strong> 一个 RPC 调用看起来像本地函数调用，但它会超时、会重复、会乱序。本地函数不会。接口隐藏了这个差别，于是使用者写出没有幂等的重试。</p>
+<p><strong>泄漏三：事务边界。</strong> 一个方法看起来是原子的，但它的内部可能提交了三次。使用者在外层包了一个事务，以为能回滚，实际上前两次已经落库。</p>
+<p><strong>泄漏四：顺序与并发。</strong> 一个集合看起来是线程安全的，实际上只在单次操作上安全。使用者做了"检查再写入"，而这个组合不是原子的。</p>
+<p>这四种泄漏有一个共同点：<strong>它们在正常路径上不出现，在压力或异常时出现。</strong> 所以它们无法被单元测试发现，只能在生产环境被发现。</p>
+<h2>四、如何减少泄漏的伤害</h2>
+<p><strong>方法一：让泄漏显性。</strong> 不好的做法是隐藏细节，好的做法是"显式暴露代价"。比如把方法命名为 <code>findById_可能触发全表扫描</code>（夸张），或者在文档里写明复杂度。更实用的做法是：所有可能慢的操作，都在名字或类型上带标记。</p>
+<p><strong>方法二：用类型表达约束。</strong> 用 <code>NonEmptyList</code> 而不是 <code>List</code>，用 <code>Validated</code> 而不是 <code>boolean</code>。类型能承载一部分契约，而契约越明确，泄漏越少。</p>
+<p><strong>方法三：在边界处做防腐。</strong> 与外部系统交互时，不要在业务代码里直接用外部模型，而是转成自己的模型。这样外部变化被隔离在一处。这就是"防腐层"，它的成本是一层映射，收益是隔离。</p>
+<h2>五、过度抽象：另一种病</h2>
+<p>抽象的失败有两种：不足和过度。过度抽象更隐蔽，因为它看起来"很专业"。</p>
+<p>典型症状：</p>
+<ul><li>一个接口只有一个实现，且永远不会有第二个。</li><li>一个工厂只生产一种产品。</li><li>一个"框架"只服务一个页面。</li><li>为了"以后可能换数据库"，写了一套 Repository 抽象，而实际换数据库的概率低于 5%。</li></ul>
+<p>过度抽象的成本：多一层间接（读代码要跳三次）、多一层配置（行为由配置决定，而配置文件没有类型检查）、多一层心智负担（新人要学一套自制的框架）。</p>
+<p>判断标准很简单：<strong>如果去掉这层抽象，代码会更短更清楚，那它就是过度的。</strong> 而"以后可能要换"不是理由，因为"以后"通常不会来，而抽象的成本每天都在付。</p>
+<h2>六、临界点：没人能说出一次请求经过了哪些层</h2>
+<p>第二章的临界点：</p>
+<p><strong>当被问到"这个请求从入口到数据库经过了哪些环节"，团队里没有人能完整回答时，分层已经从结构退化成了迷宫。</strong></p>
+<p>这个状态下的典型现象是：加一个日志要改五个地方，改一个字段要动三层映射，排查问题要靠"打印大法"逐层加输出。这些都不是能力问题，是结构已经超出了人的追踪能力。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>微服务的分布式泥球</h1><div class="ch-rule"></div></div><blockquote><p>把一块石头打碎成一百块，得到的是一百块石头，不是沙子。</p><span class="src">—— 本章命题</span></blockquote>
+<p>上一章讲了单体可以很健康。这一章讲反面：微服务可以很不健康，而且它的不健康比单体更难修复。</p>
+<h2>一、"泥球"的定义</h2>
+<p>大泥球（Big Ball of Mud）的经典定义是：一个缺乏可辨识架构的系统，它的结构由无数次局部修改累积而成。</p>
+<p>分布式泥球是它的升级版：<strong>结构上被切成很多服务，但服务之间的依赖关系是一团乱麻，没有任何可理解的边界。</strong></p>
+<p>它的特征是：</p>
+<ul><li>服务数量多，但没有一张能看懂的依赖图。</li><li>一次业务请求要跨越七八个服务，其中一些调用是循环的。</li><li>没有服务能独立部署，因为改动总是牵动别处。</li><li>没有人能说出"这个服务到底负责什么"。</li></ul>
+<h2>二、它是怎么形成的</h2>
+<p>形成路径非常稳定，几乎是行业模板。</p>
+<p><strong>第一步：按技术分层拆。</strong> 拆成用户服务、订单服务、商品服务、支付服务——听起来是按领域，实际上是按名词。真正的问题在于：一个"下单"操作要同时改四个服务。</p>
+<p><strong>第二步：共享数据库。</strong> 为了"避免数据重复"，几个服务共用一个库。于是服务边界在数据层被彻底打穿，任何 schema 变更都要协调所有服务。</p>
+<p><strong>第三步：同步调用链。</strong> A 调 B，B 调 C，C 调 D。链越长，可用性越低（可用性是各环节的乘积），延迟越高（是各环节之和）。一个 99.9% 的链，串五个就变成 99.5%。</p>
+<p><strong>第四步：为了解决问题再加一层。</strong> 调用链太长 → 加一个聚合服务（BFF）。数据不一致 → 加一个同步任务。定位困难 → 加一个链路追踪，但大部分服务没接。</p>
+<p><strong>第五步：冻结。</strong> 服务数量到了一定规模，没有人敢动依赖关系，因为改动的影响无法评估。系统进入"只能加服务，不能改服务"的状态。</p>
+<p>五步走完，你得到了微服务的所有成本（网络、部署、运维、一致性）和单体的所有问题（耦合、不可独立变更），外加一个更难排查的故障模型。</p>
+<h2>三、四个数学事实</h2>
+<p>微服务不是审美问题，它有四个可以用算术说明的代价。</p>
+<p><strong>事实一：可用性是乘积。</strong> 五个 99.9% 的服务串起来，整体可用性 99.5%——每月宕机 3.6 小时。要维持 99.9%，每个环节要做到 99.98%。</p>
+<p><strong>事实二：延迟是加和。</strong> 每个环节多 5 毫秒，十个环节就是 50 毫秒。而 P99 的叠加比均值更糟，因为长尾会互相放大。</p>
+<p><strong>事实三：一致性需要补偿。</strong> 分布式事务的每一种方案（2PC、Saga、TCC、对账）都在用复杂度换一致性。而复杂度的成本，通常在三到五年后才被完整支付。</p>
+<p><strong>事实四：运维成本随服务数线性增长。</strong> 每个服务都需要监控、日志、告警、部署流水线、依赖升级、安全补丁。服务从 5 个到 50 个，运维工作量涨十倍，而业务价值不变。</p>
+<p>这四条不是反对微服务，而是要求：<strong>拆分必须换回足够的收益，否则就是净亏损。</strong></p>
+<h2>四、什么时候拆分是赚的</h2>
+<p>用上一章的五个触发条件来判断。在此基础上，我再加一条实用的检验：</p>
+<p><strong>如果一个服务不能独立部署、独立扩缩、独立演化技术栈，它就不是一个服务，而是一个"远程模块"。</strong></p>
+<p>远程模块的唯一效果是把函数调用变成网络调用——成本上升，收益为零。这是分布式泥球的基本单元。</p>
+<p>反过来，一个真正的服务应该满足：它的团队可以说"我们这周要发布三次"，而不需要和任何人协调。做不到这一点，拆分就没有完成。</p>
+<h2>五、边界怎么找</h2>
+<p>这是最难的部分。领域驱动设计给的答案是限界上下文（Bounded Context）：一个上下文内，每个术语有唯一的含义。</p>
+<p>实践中的三种找法：</p>
+<p><strong>找法一：跟着变化走。</strong> 哪些东西总是一起变？一起变的东西应该在同一个边界内。这是最可靠的方法，因为它是从历史数据推出来的，不是从想象推出来的。</p>
+<p><strong>找法二：跟着数据所有权走。</strong> 哪张表只有一个服务写？如果一张表有多个写入方，那这些写入方要么应该合并，要么应该通过一个服务代理。</p>
+<p><strong>找法三：跟着团队走。</strong> 康威定律的反向应用：先定团队边界，再定服务边界。但要小心，团队边界会变，服务边界变得慢。</p>
+<p>三种找法经常冲突。冲突时，优先选"一起变"的那个，因为它最接近真实。</p>
+<h2>六、如果已经是一座分布式泥球</h2>
+<p>现实是，很多团队面对的不是"要不要拆"，而是"已经拆坏了怎么办"。</p>
+<p>四条可行的路：</p>
+<p><strong>第一，先画图。</strong> 用调用链数据自动生成依赖图。大多数团队从未真正看过自己的依赖图，看到之后通常会震惊。</p>
+<p><strong>第二，合并明显该合并的。</strong> 那些互相调用十几次、共享数据库、总是一起发布的服务，合并回一个进程。<strong>合并是被严重低估的动作</strong>，因为它违反"拆分才是进步"的叙事。</p>
+<p><strong>第三，切断共享数据库。</strong> 这是最难但收益最大的一步。每个服务拥有自己的数据，跨服务查询通过接口或数据副本。</p>
+<p><strong>第四，接受一部分永久混乱。</strong> 有些地方不值得修。识别出它们，加上隔离层和监控，然后不再投入。完美主义在这个领域是负债。</p>
+<h2>七、临界点：没人敢改依赖关系</h2>
+<p>第三章的临界点：</p>
+<p><strong>当新增一个服务不需要审批，但删除一个服务需要开三次会时，分布式泥球已经形成。</strong></p>
+<p>这个不对称说明：系统的复杂度只增不减，而每一次增加都在增加未来的删除成本。它和卷二讲的"棘轮"是同一个机制，只是作用在服务拓扑上。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>事件驱动与最终一致的代价</h1><div class="ch-rule"></div></div><blockquote><p>"最终会一致"——问题是最终是多久，以及不一致的时候业务在做什么。</p><span class="src">—— 本章命题</span></blockquote>
+<p>事件驱动架构（EDA）在近十年被大量宣传，理由是"解耦"和"可扩展"。这两个理由都是真的，代价也是真的。这一章把代价算清楚。</p>
+<h2>一、从"调用"到"广播"的转变</h2>
+<p>同步调用：A 需要 B 做事，就调用 B，等结果。 事件驱动：A 做完了，广播一个"事情发生了"，谁关心谁处理。</p>
+<p>这个转变在结构上带来三个变化。</p>
+<p><strong>变化一：A 不再知道谁在听。</strong> 这是解耦的核心收益——加新的消费者不需要改 A。</p>
+<p><strong>变化二：A 不再知道事情什么时候完成。</strong> 这是代价的核心——A 无法保证后续动作成功。</p>
+<p><strong>变化三：系统从一个"图"变成一个"流"。</strong> 因果关系从显式调用变成隐式的时间顺序，理解系统需要读事件日志，而不是读代码。</p>
+<h2>二、最终一致的四种不确定</h2>
+<p>"最终一致"这四个字里，"最终"是模糊的，而模糊的地方就是事故的藏身处。</p>
+<p><strong>不确定一：多久？</strong> 一百毫秒和一小时都叫"最终"。如果业务方以为是前者，实际是后者，用户会看到"付款成功但订单未生成"。</p>
+<p><strong>不确定二：不一致时系统做什么？</strong> 大多数系统的答案是"什么都不做"——于是用户看到一个中间态，而这个中间态在业务上是非法的（比如扣了钱没订单）。</p>
+<p><strong>不确定三：事件丢失怎么办？</strong> 消息队列的"至少一次"意味着重复，"至多一次"意味着丢失。业务必须自己处理这两种情况，而大多数代码没有。</p>
+<p><strong>不确定四：顺序。</strong> 同一个实体的两个事件可能乱序到达。如果状态机不幂等，乱序会产生错误状态。</p>
+<p>这四个不确定，如果没有在业务层被显式处理，就会变成"偶发的、无法复现的脏数据"。</p>
+<h2>三、事件驱动的三笔隐形成本</h2>
+<p><strong>成本一：可观测性成本。</strong> 同步系统里，一个 stack trace 说明因果。事件系统里，因果是一条跨越多个消费者、多个时间点的时间线，要靠 trace id、事件日志、相关性分析来重建。这套基础设施的成本，通常被低估三到五倍。</p>
+<p><strong>成本二：变更成本。</strong> 事件的 schema 一旦发布就很难改，因为消费者可能有很多，且有些是你不知道的。这与"解耦"的初衷形成悖论：<strong>越解耦，越难改事件，于是越不敢改。</strong></p>
+<p><strong>成本三：测试成本。</strong> 同步逻辑可以用单元测试覆盖；事件流的行为依赖时间、顺序、重试，只能靠集成测试和混沌测试。而这套测试的维护成本很高。</p>
+<p>三笔成本加起来，就是那句话的真实含义："事件驱动适合复杂系统"——不是因为它简单，而是因为复杂系统已经付不起同步耦合的代价了。</p>
+<h2>四、什么时候该用事件</h2>
+<p>四个明确的正例：</p>
+<p><strong>正例一：多个消费者关心同一件事。</strong> 订单创建后，库存、积分、通知、报表都要处理。用事件比用四个同步调用好。</p>
+<p><strong>正例二：消费者可以慢。</strong> 发短信慢了不影响下单。</p>
+<p><strong>正例三：需要削峰。</strong> 突发流量先进队列，后端按能力消费。</p>
+<p><strong>正例四：需要审计。</strong> 事件日志本身就是审计记录。</p>
+<p>四个明确的反例：</p>
+<p><strong>反例一：需要立即结果。</strong> 用户点了"支付"，需要立刻知道成功与否。这应该是同步的。</p>
+<p><strong>反例二：只有一个消费者。</strong> 一个事件只有一个听众，那就是一次调用，只是包装成了事件。</p>
+<p><strong>反例三：强一致要求。</strong> 账户余额扣减、库存锁定，需要即时一致，事件驱动会让问题复杂十倍。</p>
+<p><strong>反例四：团队没有可观测性能力。</strong> 上了事件总线，但没有 trace、没有死信队列监控、没有重放工具，那就是给自己埋雷。</p>
+<h2>五、一致性的三条工程实践</h2>
+<p>如果已经用了事件，三条实践能显著降低风险。</p>
+<p><strong>实践一：事件必须幂等可消费。</strong> 消费者用业务主键做去重，或者用"版本号+条件更新"。这条是底线，没有它，重试必然产生脏数据。</p>
+<p><strong>实践二：必须有死信队列和重放。</strong> 消费失败的消息不能丢，要能人工检查、修复后重放。没有重放能力的系统，一次消费故障就是永久数据丢失。</p>
+<p><strong>实践三：不一致要有兜底。</strong> 定期对账。不管架构多优雅，账要能对上。对账是最朴素也最可靠的一致性保障，它不依赖任何架构假设。</p>
+<p>这三条实践的共同点是：<strong>它们都在假设"事件会出问题"。</strong> 而正是这个假设，让系统在出问题时还能活。</p>
+<h2>六、临界点：没人能回答"这笔订单现在到哪了"</h2>
+<p>第四章的临界点：</p>
+<p><strong>当用户问"我的订单现在是什么状态"，而回答需要查三个系统、等两个补偿任务跑完、还要人工确认时，最终一致已经变成了"最终不知道"。</strong></p>
+<p>状态不可查询，是分布式系统最伤用户的一种病。它不宕机、不报错，只是让人无法确认。而无法确认的信任损失，往往比宕机更大。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>框架税与依赖地狱</h1><div class="ch-rule"></div></div><blockquote><p>我们用了二十七个包，来避免写四十行代码。</p><span class="src">—— 本章命题</span></blockquote>
+<p>每一个现代项目都站在一堆依赖上。依赖是效率的来源，也是屎山的一种新形态——它的特殊之处在于：<strong>这些代码不是你写的，但你要为它负责。</strong></p>
+<h2>一、依赖的三个成本</h2>
+<p><strong>成本一：体积与启动。</strong> 每个依赖都带来代码、配置、初始化逻辑。一个典型的前端项目 node_modules 可以上万个子包，一个后端项目引入框架全家桶后启动时间从两秒变三十秒。</p>
+<p><strong>成本二：升级压力。</strong> 依赖会发布新版本，新版本会带来破坏性变更、安全补丁、或者仅仅是为了跟随。你不升级，安全扫描会报；你升级，可能有三处编译不过。</p>
+<p><strong>成本三：认知负担。</strong> 一个新人要理解系统，不仅要读你的代码，还要理解五个框架的约定。而框架的约定通常以"魔法"的形式存在（注解、约定优于配置、隐式注入），这恰恰是最难读的部分。</p>
+<p>这三种成本，可以统称为"框架税"。它是必要支出，但税率可以管理。</p>
+<h2>二、依赖地狱的四种形态</h2>
+<p><strong>形态一：版本冲突。</strong> 两个库依赖同一个底层库的不同版本，而包管理器只能选一个。</p>
+<p><strong>形态二：传递依赖爆炸。</strong> 你只装了 A，A 依赖 B、C，B 依赖 D……最终装了三百个包，而你只认识其中十个。</p>
+<p><strong>形态三：锁定。</strong> 某个关键功能只有一个库能实现，而那个库维护者已经两年没更新。</p>
+<p><strong>形态四：供应链风险。</strong> 依赖本身可能被投毒、被弃用、被收购后改协议。2021 年 Log4j 事件就是最著名的例子（卷七会详细讲）：一个日志库的漏洞，影响了全球大量系统。</p>
+<h2>三、"left-pad 时刻"的教训</h2>
+<p>2016 年，一个只有十一行的 npm 包被作者撤下，导致大量项目的构建失败。这件事的教训不是"作者不该撤包"，而是三条结构性事实：</p>
+<p><strong>事实一：现代软件的依赖深度，远超人们的认知。</strong> 很少有人在事件发生前知道自己间接依赖了这个包。</p>
+<p><strong>事实二：关键路径上的微小依赖，风险不成比例。</strong> 十一行代码可以让成千上万个项目停摆，因为它处在所有人的构建路径上。</p>
+<p><strong>事实三：生态的治理是缺失的。</strong> 公共包仓库没有"关键基础设施"的概念，也就没有相应的稳定性保障。</p>
+<p>这三条事实的工程含义是：<strong>你必须知道自己依赖了什么，以及哪些是关键的。</strong> 这不是偏执，这是基本的风险管理。</p>
+<h2>四、如何管理依赖</h2>
+<p>六条可执行的规则。</p>
+<p><strong>规则一：限制直接依赖的数量。</strong> 每增加一个依赖，问三个问题：它解决什么、能不能自己写五十行、它的维护状态如何。</p>
+<p><strong>规则二：锁定版本，定期升级。</strong> 用 lock 文件保证可重现；用自动化工具定期提 PR 升级。不升级的依赖会累积成一个无法跨越的鸿沟。</p>
+<p><strong>规则三：知道你的传递依赖。</strong> 至少要知道关键路径上有哪些。工具可以生成依赖树，一年看一次。</p>
+<p><strong>规则四：给关键依赖做备份方案。</strong> 如果这个库明天消失，我们怎么办？答案可以是"fork 一份"、"换一个"、"自己实现"。写下来，哪怕只是一句话。</p>
+<p><strong>规则五：隔离框架。</strong> 框架的 API 不要散布在业务代码里。用一个薄封装层挡一下，这样换框架时改动集中。</p>
+<p><strong>规则六：定期删除。</strong> 依赖会自然增长，必须有反向动作。每季度检查一次"哪些依赖已经没人用了"。</p>
+<h2>五、框架税是否值得</h2>
+<p>一个诚实的判断框架：<strong>框架的价值 = 它替你写的代码量 × 使用频率 - 它的学习成本 - 它的升级成本。</strong></p>
+<p>按这个公式：</p>
+<ul><li>一个 Web 框架，替你处理路由、序列化、中间件、安全，使用频率高，通常值得。</li><li>一个 ORM，替你处理映射，但它会隐藏 SQL 的代价（第四章讲的抽象泄漏），使用频率高但要注意边界。</li><li>一个"企业级"全家桶，替你处理了二十个你可能永远用不到的功能，学习成本高，通常不值得。</li><li>一个只有三个 star 的工具库，替你省了五十行代码，但它的升级和维护全靠你，通常不值得。</li></ul>
+<p>这个公式不精确，但它能挡住大部分"因为流行所以用"的决策。</p>
+<h2>六、临界点：没人敢升级</h2>
+<p>第五章的临界点：</p>
+<p><strong>当"升级依赖"变成一个需要专门排期、专门测试、还可能失败回滚的项目时，你已经被依赖锁定了。</strong></p>
+<p>这个状态的标志是：lock 文件两年没动、框架版本落后两个大版本、所有人都知道该升但没人敢动。它和前面讲的"没人敢改"是同一种病，只是病位在供应链上。</p>
+<p>卷五到这里结束。它讲了四种架构病理：单体僵化、分层塌陷、分布式泥球、依赖锁定。它们的共同点是：<strong>架构不会因为设计不好而烂，它是因为没人维护边界而烂。</strong></p>
+<p>卷六转向一个更具体的东西：测试。因为在所有的"质量保证"手段里，测试是最被信任、也最容易被伪造的。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷五　架构的病理学</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷五　·　5 章　·　约 9,507 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 9,507 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
