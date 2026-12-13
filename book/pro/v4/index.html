@@ -336,8 +336,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">卷四 · 分卷本</div><div class="big">组织的重力</div><p class="sub">KPI 如何塑造代码、部门墙如何变成接口、预算周期如何决定架构、外包与招标怎样把技术选择变成合同条款。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,744 字<br>第一版　2026 年 12 月</div></div></section>
-<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷四 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">KPI 如何塑造代码形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">部门墙即接口：康威定律的账单</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">预算周期与技术选择</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">审批链：每一道签字都在增加熵</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">组织的记忆：为什么同一个错误会重复</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">卷四 · 分卷本</div><div class="big">组织的重力</div><p class="sub">KPI 如何塑造代码、部门墙如何变成接口、预算周期如何决定架构、外包与招标怎样把技术选择变成合同条款。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 6 章　约 11,021 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷四 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">KPI 如何塑造代码形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">部门墙即接口：康威定律的账单</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">预算周期与技术选择</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">审批链：每一道签字都在增加熵</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">组织的记忆：为什么同一个错误会重复</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">六</span><span class="tt">项目制：为什么项目结束时系统最差</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>KPI 如何塑造代码形状</h1><div class="ch-rule"></div></div><blockquote><p>代码的形状，是考核表的影子。</p><span class="src">—— 本章命题</span></blockquote>
 <p>卷四讨论组织。首先要讲的不是"管理不善"，而是一个更中性的命题：<strong>组织结构会以可预测的方式，在代码里留下自己的形状。</strong></p>
 <p>这一章讲 KPI——不是控诉考核制度，而是把它当成一种"设计约束"，看它如何具体地决定代码长什么样。</p>
@@ -552,8 +552,44 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>第五章的临界点很简单：</p>
 <p><strong>当一次事故的复盘报告，在发布后的一个月内没有被任何人打开过，这个组织就没有记忆。</strong></p>
 <p>而一个没有记忆的组织，注定会把每一座屎山重新堆一遍——只是换了一批人，换了一套技术名词。</p>
-<p>卷四到这里结束。它讲了组织如何通过指标、边界、预算、审批、记忆这五个通道，把自身的形状压进代码里。</p>
-<p>卷五开始处理技术本身：架构。不是讲"好的架构长什么样"，而是讲"每一种架构怎么烂"。</p>
+<p>记忆之外，还有一个更硬的组织形式没有讲：项目。因为大多数系统不是被"维护坏"的，是在"结项"那一刻被判定为完成的。</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第六章</div><h1>项目制：为什么项目结束时系统最差</h1><div class="ch-rule"></div></div><blockquote><p>项目有终点，系统没有。而所有的账都记在终点那一天。</p><span class="src">—— 本章命题</span></blockquote>
+<p>这一章讲一种最普遍、最少被质疑的组织形式：项目制。它解释了为什么很多系统在"成功交付"之后立刻开始腐化。</p>
+<h2>一、项目制的三个隐含假设</h2>
+<p><strong>假设一：工作有明确的终点。</strong> 立项、开发、验收、结项。这个结构对建筑、对制造是成立的，对软件是虚构的——软件没有"完成"，只有"当前版本"。</p>
+<p><strong>假设二：资源是临时的。</strong> 项目组由各部门抽调，结束后解散。这个结构保证了灵活性，但它同时保证了知识的解体。</p>
+<p><strong>假设三：成功可以被单点判定。</strong> 验收通过即为成功。而验收标准通常写在项目开始时，它衡量的是"有没有做出需求里的东西"，不是"这个东西能不能活五年"。</p>
+<p>三个假设在项目周期内是自洽的，在系统生命周期内是错的。而软件的成本，91% 在生命周期里。</p>
+<h2>二、项目末期的四种行为</h2>
+<p>项目的最后一个月，是代码质量最差的时期。这不是道德问题，是激励结构问题。</p>
+<p><strong>行为一：压缩测试。</strong> 测试是唯一"看起来可以砍"的环节，因为它不产出功能。</p>
+<p><strong>行为二：绕过流程。</strong> 为了在结项日前上线，走特殊通道：手工改数据、临时配置、跳过评审。</p>
+<p><strong>行为三：硬编码。</strong> 为了赶上演示，把本应配置的东西写死。"上线后再改"——这句话在项目结束后没有人负责。</p>
+<p><strong>行为四：不留文档。</strong> 时间不够，文档被排在最后，最后被删。</p>
+<p>这四种行为在项目验收时不会暴露。它们会在结项后的第三到第六个月，以故障、延期、无法维护的形式集中兑现。</p>
+<h2>三、项目解散时的知识断裂</h2>
+<p>项目结束，团队解散。这是知识损失最剧烈的一刻，比单个员工离职严重得多。</p>
+<p>因为：</p>
+<ul><li>整个团队同时失去上下文，没有人能回答"当时为什么这样设计"。</li><li>交接对象是"运维"或"下一个项目组"，他们不在设计现场。</li><li>所有的沟通记录（会议、群聊、白板）随项目归档，不再被检索。</li></ul>
+<p>于是系统进入"孤儿状态"：还在运行，但已经没有主人。</p>
+<h2>四、产品制：一个不完美的替代</h2>
+<p>替代方案通常叫"产品制"：一个稳定的团队，长期负责一个系统，持续迭代。</p>
+<p>它的好处是明显的：知识不散、责任明确、可以规划长期改进。</p>
+<p>它的代价也很真实：</p>
+<ul><li>团队容易被"绑定"，人的成长受限。</li><li>长期团队容易形成自己的文化壁垒。</li><li>资源调度不灵活，业务变化时反应慢。</li></ul>
+<p>所以现实中常见的是混合模式：核心系统用产品制，边缘系统用项目制。这个组合不优雅，但它符合成本。</p>
+<h2>五、如果必须用项目制，怎么减少伤害</h2>
+<p>五条具体做法。</p>
+<p><strong>做法一：把"运维期"写进项目预算。</strong> 项目不是交付即结束，而是"交付 + 六个月陪跑"。陪跑期内原团队必须留下至少两人。</p>
+<p><strong>做法二：把"可维护性"写进验收标准。</strong> 具体的判据：外部工程师能在两小时内完成一次中等改动。</p>
+<p><strong>做法三：结项前必须做一次"删除演练"。</strong> 删掉一个不再需要的功能，验证流程是否支持减法。</p>
+<p><strong>做法四：交接必须有接收者签字。</strong> 没有签字，项目不算结项。</p>
+<p><strong>做法五：把技术债登记册作为交付物之一。</strong> 不是为了好看，而是为了让下一任知道地雷在哪。</p>
+<h2>六、临界点：结项会上没有人提"以后怎么维护"</h2>
+<p>第六章的临界点：</p>
+<p><strong>当项目结项会议的议程里，没有一项叫"后续维护责任与预算"时，这个项目已经为未来的腐烂做好了准备。</strong></p>
+<p>这不是悲观，这是统计。没有维护预算的系统，只能用不维护的方式运行。</p>
 </section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
@@ -575,14 +611,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
     <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
   </div>
-  <div class="ft">newcyr 著　·　卷四　·　5 章　·　约 9,744 字</div>
+  <div class="ft">newcyr 著　·　卷四　·　6 章　·　约 11,021 字</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>目 录</h3>
-    <div class="ts">CONTENTS · 5 章 · 约 9,744 字</div>
+    <div class="ts">CONTENTS · 6 章 · 约 11,021 字</div>
     <div id="tocList"></div>
   </div>
 </div>
@@ -613,9 +649,13 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function paginate(){
     flow.style.transition = 'none';
-    flow.style.transform = 'translateX(0)';
-    var w = Math.round(flow.clientWidth);
+    flow.style.transform = 'translate3d(0,0,0)';
+    /* 用小数宽度，避免整数取整在多列分页中逐页累积横向偏移 */
+    var rect = flow.getBoundingClientRect();
+    var w = rect.width || flow.clientWidth;
+    if(!w || w < 40) w = flow.clientWidth || 40;
     if(w < 40) w = 40;
+    w = Math.round(w * 1000) / 1000;
     pageW = w;
     flow.style.columnWidth = w + 'px';
     void flow.offsetHeight;
@@ -655,7 +695,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function render(animate, dir){
     page = Math.max(0, Math.min(pages - 1, page));
-    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    flow.style.transform = 'translate3d(' + (-page * pageW).toFixed(3) + 'px,0,0)';
     pgCur.textContent = page + 1;
     progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
     if(animate && dir){
@@ -826,6 +866,30 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   window.addEventListener('load', function(){ bootJump(); });
   setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
+  var repagTimer = null, lastW = 0;
+  function repaginate(){
+    var c = currentChapter();
+    var ratio = pages > 1 ? page / (pages - 1) : 0;
+    paginate();
+    if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    else go(Math.round(ratio * (pages - 1)), false);
+    lastW = pageW;
+  }
+  function scheduleRepag(){
+    clearTimeout(repagTimer);
+    repagTimer = setTimeout(repaginate, 160);
+  }
+  window.addEventListener('resize', function(){
+    var nw = flow.getBoundingClientRect().width;
+    if(Math.abs(nw - lastW) < 0.5) return;
+    scheduleRepag();
+  });
+  window.addEventListener('orientationchange', scheduleRepag);
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ scheduleRepag(); });
+  }
 
   window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
 })();
