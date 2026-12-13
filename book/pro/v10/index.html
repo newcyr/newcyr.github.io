@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷十　与山共存</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷十　与山共存</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷十 · 分卷本</div><div class="big">与山共存</div><p class="sub">终卷：制度、审计、工程文化、代际交接。山不会消失，但可以停止生长——以及一个关于我们为何总在重复的结语。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 6,852 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷十 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">制度：让债务可见</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">审计与体检：给系统做定期检查</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">工程文化的可操作性</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">代际交接：把山交给下一代</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">结语：我们为什么重复</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>制度：让债务可见</h1><div class="ch-rule"></div></div><blockquote><p>看不见的债，不会被偿还。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷十讲共处。第一个前提是：<strong>你必须知道自己的山有多高。</strong></p>
+<p>这一章讲如何把"技术债"从一句抱怨，变成一个进入管理视野的对象。</p>
+<h2>一、为什么大多数团队不知道自己的债有多少</h2>
+<p>三个原因。</p>
+<p><strong>第一，债不是财务科目。</strong> 它不在资产负债表上，不在预算里，不在任何一张报表里。它只存在于工程师的抱怨中。</p>
+<p><strong>第二，债的代价是分散的。</strong> 它表现为"这个需求多花了三天"、"这个故障多花了四小时"，而这些都会归因到具体的需求或故障，不会被累计。</p>
+<p><strong>第三，债的载体是人。</strong> 只要还有几个老人能兜住，组织就感觉不到它的存在。等到感觉不到变成感觉到，往往已经很晚。</p>
+<h2>二、四种让债可见的做法</h2>
+<p><strong>做法一：技术债登记册。</strong> 一张表，每条债写六项：位置、影响、利息（每年多花多少工时）、本金（修复需要多少工时）、风险等级、负责人。</p>
+<p>关键在"利息"和"本金"两列，因为它们把技术问题翻译成了财务语言。一张有一百条债、合计年利息三千人日的表，比任何 PPT 都有说服力。</p>
+<p><strong>做法二：变更成本追踪。</strong> 记录每类需求的平均交付周期。当某个模块的交付周期持续高于其他模块两倍以上，它就是热点。</p>
+<p><strong>做法三：故障归因表。</strong> 每次故障记录一句"根因类别"：代码缺陷、环境、配置、依赖、容量、流程。半年后统计，会看到结构性的模式。</p>
+<p><strong>做法四：工程师体感调查。</strong> 每季度一次匿名问卷，三个问题：哪个模块你最不愿改？为什么？如果给你两周，你会修哪里？</p>
+<p>第四个做法最不正式，但它往往最准。因为它捕捉的是"日常工作里的摩擦"，而摩擦是债的真实形态。</p>
+<h2>三、登记册怎么用，才不会变成形式</h2>
+<p>技术债登记册最常见的死法是：建起来，填了三十条，然后没人再看。</p>
+<p>避免它的三条规则：</p>
+<p><strong>规则一：只登记"有影响"的债。</strong> 不要登记"代码风格不统一"这种。门槛是：它是否导致了实际的延期、故障或人力浪费。</p>
+<p><strong>规则二：每条债必须有"触发条件"。</strong> 什么情况下必须处理它。比如"当下季度有跨模块需求时"。这让它从"待办"变成"预案"。</p>
+<p><strong>规则三：每季度复盘一次，删掉不再成立的债。</strong> 债会过期：系统下线了、业务变了、模块被替换了。不清理的登记册会变成垃圾场。</p>
+<h2>四、把债接入决策流程</h2>
+<p>登记册如果不能影响决策，它就是文档艺术。三种接入方式：</p>
+<p><strong>接入一：需求评估。</strong> 每个需求评估时，查一下它是否触碰高风险债。如果是，把"处理该债"作为需求的一部分。</p>
+<p><strong>接入二：容量规划。</strong> 每季度预留固定比例的产能（比如 15%）用于还债。这个比例要写进计划，而不是"有空就做"。</p>
+<p><strong>接入三：风险上报。</strong> 高风险的债进入管理层风险清单，和业务风险并列。这一步最难，但它决定了技术债能不能获得真正的资源。</p>
+<h2>五、一个可用的"债务仪表盘"</h2>
+<p>四个数字，每月更新一次：</p>
+<ol><li><strong>山高指数 HI</strong>（第一章的公式），按核心模块计算，看趋势。</li><li><strong>年利息</strong>：所有债的年度额外工时之和，折算成人力。</li><li><strong>热点数</strong>：交付周期超过均值两倍的模块数量。</li><li><strong>单点知识数</strong>：只有一个人能维护的模块数量。</li></ol>
+<p>四个数字都不需要精确，它们需要的是"可见"和"趋势"。一个能持续看到这四个数字的组织，已经超过了绝大多数同行。</p>
+<h2>六、临界点：登记册没人打开</h2>
+<p>第一章的临界点：</p>
+<p><strong>当技术债登记册上一次更新时间超过一个季度，它已经从管理工具退化成了文档遗迹。</strong></p>
+<p>而遗迹的命运只有两个：被遗忘，或者在某次清理中被删除。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>审计与体检：给系统做定期检查</h1><div class="ch-rule"></div></div><blockquote><p>人会体检，系统不会——直到它倒下。</p><span class="src">—— 本章命题</span></blockquote>
+<p>上一章讲"让债可见"，这一章讲"定期去看"。因为可见是被动的（需要有人填表），而审计是主动的（有人来查）。</p>
+<h2>一、体检的四个项目</h2>
+<p>一次系统体检，四个项目，各半天到一天。</p>
+<p><strong>项目一：依赖与结构。</strong> 画出模块依赖图，检查三件事：有没有环、有没有跨层调用、有没有"所有模块都依赖它"的巨石模块。</p>
+<p><strong>项目二：测试与发布。</strong> 检查：核心流程有没有自动化测试、全量测试跑多久、发布要几步、回滚要多久、上次演练是什么时候。</p>
+<p><strong>项目三：数据与备份。</strong> 检查：备份是否真的能恢复（演练过几次）、有没有过期数据、有没有无人认领的表、敏感数据是否加密。</p>
+<p><strong>项目四：知识与人员。</strong> 检查：每个模块有几个人能动、最近半年谁改过它、有没有模块半年没人碰但仍在服务。</p>
+<p>四个项目都不需要工具，只是需要有人认真看一遍。</p>
+<h2>二、审计的三条原则</h2>
+<p><strong>原则一：不做评分排名。</strong> 一旦评分，团队会优化评分，而不是优化系统。审计的结果应该是"发现清单"，不是"成绩单"。</p>
+<p><strong>原则二：审计者不能是维护者。</strong> 自己查自己会形成盲区。可以跨团队互查，成本低、效果好。</p>
+<p><strong>原则三：每次审计必须产出"三件事"。</strong> 三件立即要做的事（一周内）、三件本季度要做的事、三件接受不做的事。第三项最重要，因为它承认了资源有限。</p>
+<h2>三、频率与成本</h2>
+<p>合理的频率：核心系统每半年一次，边缘系统每年一次。</p>
+<p>成本估算：一次体检，两到三人，三到五天，产出一份十页以内的报告。这个成本对任何组织都可承受。</p>
+<p>真正的成本不是体检，而是"体检之后不修"。所以体检前要先确认：有没有承接改进项的机制。没有的话，不如不查——因为查出来不修，只会消耗信任。</p>
+<h2>四、几种便宜好用的探针</h2>
+<p>除了正式体检，有三种低成本的"日常探针"。</p>
+<p><strong>探针一：新人上手。</strong> 记录新人第一次独立改动的耗时。这是最诚实的系统健康度指标。</p>
+<p><strong>探针二：故障演练。</strong> 每季度挑一个非核心依赖，故意让它失败，看系统反应。这是最便宜的能力检验。</p>
+<p><strong>探针三：删除实验。</strong> 挑一段"看起来没人用"的代码，注释掉，观察两周。如果没人报障，它就是死代码。（在测试环境做，或加开关。）</p>
+<p>三种探针的共同点是：它们都通过"制造一点小扰动"来获得信息，而不是靠问卷和自评。</p>
+<h2>五、审计报告怎么写</h2>
+<p>一份有用的报告，结构只有四段：</p>
+<ol><li><strong>事实</strong>：我们查了什么，怎么查的。</li><li><strong>发现</strong>：分三类——立即风险、结构性风险、可接受现状。</li><li><strong>建议</strong>：每条建议带成本估算（人日）和收益描述。</li><li><strong>不做什么</strong>：明确列出我们建议接受的风险，以及理由。</li></ol>
+<p>第四段是这份报告的专业性所在。因为一份"什么都该修"的报告，等于没有优先级。</p>
+<h2>六、临界点：审计报告只有一页结论</h2>
+<p>第二章的临界点：</p>
+<p><strong>当审计报告的结论只有"整体健康，建议持续优化"时，这次审计没有发生。</strong></p>
+<p>真正的审计一定会让人不舒服，因为它必然会发现一些"大家都知道但没人说"的东西。如果报告让人舒服，那它只是礼貌。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>工程文化的可操作性</h1><div class="ch-rule"></div></div><blockquote><p>文化不是墙上那句话，是"出事的时候，谁会先被骂"。</p><span class="src">—— 本章命题</span></blockquote>
+<p>"工程文化"是一个被滥用的词。它经常被用来解释一切，也因此什么也解释不了。</p>
+<p>这一章尝试把它拆成可操作的东西：三条可以观察、可以改变的结构。</p>
+<h2>一、文化 = 三个默认值</h2>
+<p>一个团队的文化，体现在三个默认值上：</p>
+<p><strong>默认值一：当时间不够时，先砍什么？</strong> 砍测试、砍范围、砍质量，还是砍日期？这个选择每个月都在发生，而它比任何价值观宣示都真实。</p>
+<p><strong>默认值二：当有人指出问题时，会发生什么？</strong> 是被感谢，还是被质疑"你是不是不想干"？这决定了问题会不会被提前暴露。</p>
+<p><strong>默认值三：当事故发生，第一反应是什么？</strong> 是找责任人，还是找机制漏洞？这决定了下次事故会不会被隐瞒。</p>
+<p>三个默认值，决定了这个团队会积累什么样的债。</p>
+<h2>二、把文化变成机制</h2>
+<p>文化无法靠说教改变，只能靠机制塑造。四个具体机制：</p>
+<p><strong>机制一：复盘的非惩罚原则。</strong> 明确规定：复盘不追责个人，只找机制。这条规则必须由最高层反复确认，否则第一次追责就会摧毁所有信任。</p>
+<p><strong>机制二：技术决策的书面化。</strong> 每个重要决策写一页纸（卷二的 ADR）。这不是为了文档，是为了让决策可讨论——而可讨论是文化的前提。</p>
+<p><strong>机制三：质量预算。</strong> 每个项目预留固定比例的时间用于测试与清理。它的意义不是那些时间本身，而是"质量是有预算的"这个共识。</p>
+<p><strong>机制四：停止权。</strong> 明确谁有权因质量原因叫停上线，且这个权力不能被绩效惩罚。没有停止权的质量要求，都是空话。</p>
+<h2>三、三种有毒的文化信号</h2>
+<p><strong>信号一："我们这里一直很忙。"</strong> 长期高负荷意味着没有余量，而没有余量的团队无法做任何改进。它会陷入"越忙越烂，越烂越忙"的循环。</p>
+<p><strong>信号二："这个问题你去找某某。"</strong> 如果所有问题都指向同一个人，说明知识结构有问题，而不是他能力强。</p>
+<p><strong>信号三："先上线，回头再优化。"</strong> 这句话本身没错，但如果"回头"从来没有发生过一次，它就是在说谎。</p>
+<h2>四、个人的位置</h2>
+<p>在一个不理想的组织里，个人能做什么？三条务实的建议。</p>
+<p><strong>建议一：在你的模块里建立小气候。</strong> 你无法改变整个组织，但你可以让你负责的模块有测试、有文档、有边界。小气候会扩散，因为它产出更好。</p>
+<p><strong>建议二：把"不"说得有依据。</strong> 拒绝不需要态度强硬，只需要引用事实："这个改动会影响三个下游，需要一周做验证。"有依据的拒绝会被接受，情绪化的拒绝会结仇。</p>
+<p><strong>建议三：留下痕迹。</strong> 每一次重要决策，写一句话。哪怕只是提交信息里的一句"因为 X，所以选 Y，若 Z 变化则应重估"。这些痕迹会在你离开后继续工作。</p>
+<h2>五、文化的度量</h2>
+<p>文化也可以被粗测。四个问题，匿名回答：</p>
+<ol><li>你上一次因为质量问题叫停上线，是什么时候？</li><li>你最近一次指出问题，得到的反应是什么？</li><li>如果明天系统出大故障，你担心的第一件事是技术还是责任？</li><li>你愿意把这座系统推荐给朋友去维护吗？</li></ol>
+<p>第四个问题是借用的"净推荐值"思路，它异常有效：<strong>愿意推荐，说明这个系统还在人的能力范围内；不愿意，说明它已经超出了。</strong></p>
+<h2>六、临界点：没人愿意接手</h2>
+<p>第三章的临界点：</p>
+<p><strong>当团队内部开始私下说"千万别接那个系统"时，文化已经完成了它的判决。</strong></p>
+<p>这个判决比任何指标都准，因为它是所有日常经验的总和。而它的后果也很直接：那个系统会进入"无人接手—无人维护—更无人接手"的循环。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>代际交接：把山交给下一代</h1><div class="ch-rule"></div></div><blockquote><p>每座山都有两任主人：造它的人，和修它的人。</p><span class="src">—— 本章命题</span></blockquote>
+<p>所有系统最终都会换手。这一章讲换手这件事，以及怎么让它不变成灾难。</p>
+<h2>一、交接的三层内容</h2>
+<p>第一层是代码。这一层最容易，因为它在仓库里。</p>
+<p>第二层是决策。为什么这样设计、否决了什么、当时的约束是什么。这一层需要文档，或者需要人。</p>
+<p>第三层是关系。谁知道什么、该找谁确认、哪些流程可以走捷径、哪些人不能得罪。这一层几乎从不被记录，但它决定了"能不能办成事"。</p>
+<p>大多数交接只做了第一层，偶尔做第二层，第三层永远靠运气。</p>
+<h2>二、为什么交接总是失败</h2>
+<p><strong>原因一：交接发生在离职通知期内。</strong> 那是一个人的注意力最分散、最不愿投入的时期。</p>
+<p><strong>原因二：接收者没有时间。</strong> 他一边接新系统，一边做旧工作。</p>
+<p><strong>原因三：没有验收。</strong> "交接完了"这句话无法验证，所以它总是被宣布为完成。</p>
+<p><strong>原因四：交接的动机是错的。</strong> 交出者想尽快结束，接收者想尽快独立。双方都不愿意把时间花在"深挖细节"上。</p>
+<h2>三、让交接可验收的四个动作</h2>
+<p><strong>动作一：反向交接。</strong> 接收者独立完成一次真实改动（卷三第二章）。这是唯一能验证的方式。</p>
+<p><strong>动作二：口述考试。</strong> 接收者向第三方解释"这个系统的三个主要风险"，第三方判断是否到位。这听起来不正式，但它能暴露理解深度。</p>
+<p><strong>动作三：故障演练。</strong> 在接收者值班期间，人为制造一次可控故障，看他能不能定位与恢复。</p>
+<p><strong>动作四：清单签字。</strong> 交出者与接收者共同确认五份材料：系统地图、事故清单、禁忌清单、发布手册、联系人清单。</p>
+<p>四个动作做完，交接才算完成。而它们加起来大约需要两周的专注时间——这个投入，与一次交接失败的代价相比，微不足道。</p>
+<h2>四、组织层面的制度</h2>
+<p>个人努力不够，需要制度。三条：</p>
+<p><strong>制度一：交接是岗位职责，不是额外贡献。</strong> 写进岗位说明，计入绩效。</p>
+<p><strong>制度二：任何核心模块至少两人能维护。</strong> 不满足的模块，不能承接新的关键需求。这条规则很硬，但它把"知识冗余"变成了交付前置条件。</p>
+<p><strong>制度三：离职前的交接质量，影响离职流程。</strong> 不是惩罚，而是"交接未完成，离职手续延后"。这一条在很多公司存在，但很少被执行。</p>
+<h2>五、代际的隐喻</h2>
+<p>软件系统的寿命，经常超过人的任期。一个系统活十五年，会经历四到五任负责人。每一任都会带来自己的偏好，都会留下一层结构。</p>
+<p>于是系统变成地层：最底层是初建者的选择，中间是几次迁移的痕迹，最上层是最近一年的赶工。而每一层的地质年代，都可以通过代码风格、命名习惯、注释语言辨认出来。</p>
+<p>这就是"考古遗址"型屎山（第一章的八亚型之一）的真实成因。它不是一次失败，它是多次成功叠加的结果。</p>
+<p>理解这一点，会带来一种不同的态度：<strong>你不是在修一个坏东西，你是在接手一段历史。</strong> 而历史不能被否定，只能被理解和继续。</p>
+<h2>六、给"下一代"的三句话</h2>
+<p><strong>第一句：先理解，再评判。</strong> 那些看起来愚蠢的设计，多半有当时的理由。找到理由，比骂它有用。</p>
+<p><strong>第二句：不要试图一次清空历史。</strong> 你的任务是让它再活五年，不是让它回到出厂状态。</p>
+<p><strong>第三句：留下你的痕迹。</strong> 你会是下一任眼中的"前人"。写清楚你为什么这么做，这是你唯一能对未来的贡献。</p>
+<h2>七、临界点：交接没有接收者</h2>
+<p>第四章的临界点：</p>
+<p><strong>当一个模块被宣布"交接完成"，但没有人能说出接手者的名字时，这个模块已经进入无人区。</strong></p>
+<p>无人区的系统不会立刻坏，它只是慢慢地变得不可理解、不可修改、不可替代——直到某一天，有人不得不动它。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>结语：我们为什么重复</h1><div class="ch-rule"></div></div><blockquote><p>每一代人都以为自己会写出不一样的东西。</p><span class="src">—— 本卷命题</span></blockquote>
+<p>十卷写到这里，该收尾了。</p>
+<p>前面五十章讲了很多机制：可测量性、复杂度、债、排队、需求、人、组织、架构、测试、案例、重构、重写、共处。它们各自成立，但它们没能回答一个最简单的问题：</p>
+<p><strong>既然所有人都知道屎山是坏的，为什么大家还在持续制造它？</strong></p>
+<p>这一章尝试回答。</p>
+<h2>一、五个结构性原因</h2>
+<p><strong>原因一：局部最优的加总不是全局最优。</strong> 每一次赶工、每一次"顺便"、每一次跳过测试，在当时都是理性的。而系统的总体性质，由这些局部决定的加总决定。没有任何人做错了，结果却是错的。</p>
+<p><strong>原因二：收益与成本的时间错配。</strong> 制造债的收益在当下（按时上线），成本在未来（三年后的维护）。而决策者在这个组织里的时间，往往短于这个周期。</p>
+<p><strong>原因三：可测量性偏差。</strong> 功能可以数，债不能。凡是不能被数的，在资源分配里就会输。</p>
+<p><strong>原因四：知识的不可传递性。</strong> 每一代工程师都要重新学习同样的教训，因为教训存在于经验里，不在文档里。而经验的传递效率极低。</p>
+<p><strong>原因五：复杂度的不可逆性。</strong> 熵增是默认，减熵需要做功。而组织天然倾向于不做功。</p>
+<p>这五条里，没有一条可以通过"提高个人素质"解决。它们都是结构问题，需要结构解法。</p>
+<h2>二、结构解法只有三条</h2>
+<p><strong>解法一：让债进入账本。</strong> 不可见的成本不会竞争过可见的收益。所以必须测量、登记、折算、上报。这是本书反复出现的建议，因为它是所有其他措施的前提。</p>
+<p><strong>解法二：把质量变成前置条件，而不是愿望。</strong> 不是"我们应该写测试"，而是"没有测试的模块不能接入核心流程"。前置条件的价值在于它不需要每次都说服人。</p>
+<p><strong>解法三：缩短反馈循环。</strong> 所有的改进——自动化测试、灰度发布、监控、复盘——本质上都是在缩短"做错"到"知道错了"的时间。反馈越快，系统自我纠正的能力越强。</p>
+<p>三条解法都不新，都很难，都需要多年持续。而它们的共同点是：<strong>它们不依赖英雄。</strong></p>
+<h2>三、这本书想说的三句话</h2>
+<p><strong>第一句：屎山不是无能的结果，是理性的沉积。</strong></p>
+<p>如果把每一个决定放回它的情境里，绝大多数都是合理的。山是无数个"当时只能这样"堆起来的。理解这一点，能让人从道德批判转向结构分析——而只有结构分析才能带来改变。</p>
+<p><strong>第二句：屎山可以被测量，因此可以被管理。</strong></p>
+<p>R、K、E、T，HI 指数，八种亚型，债的利息与本金，排队与利用率，意图存活率，上手时间。这些量不精确，但它们把"感觉"变成了"可以讨论的数字"。而可以讨论，就可以被决策。</p>
+<p><strong>第三句：与山共处，不等于向山投降。</strong></p>
+<p>共处意味着：承认它不会消失，但仍然持续做减法；接受它有一部分永远修不好，但仍然把能修的部分修好；不指望一次革命，但坚持每一次小的偿还。</p>
+<p>这本书里最反复出现的一句话是：<strong>删除是唯一的负项。</strong> 它是全部建议的浓缩——在一个只会增加的系统里，任何减少都是胜利。</p>
+<h2>四、最后一点观察</h2>
+<p>写这本书的过程中，我反复想到一个画面：一座山，很多人往上堆石头，偶尔有人往下搬。堆的人多，搬的人少，所以山一直在长。</p>
+<p>但搬石头的人并不是白费力气。因为如果没有他们，这座山早就塌了——塌下来会砸到所有人，包括堆石头的人。</p>
+<p>所以搬石头这件事，从来不是理想主义，它是必需品。只是它的必要性，在塌之前不可见。</p>
+<p>而这，大概就是所有工程工作的处境：<strong>你做得好，什么都不会发生；你做得不好，所有事都会发生。</strong></p>
+<h2>五、致读者</h2>
+<p>如果你是一位工程师，希望这本书让你在下次说"这块别动"之前，多想一秒：有没有一种方式，能让它变成"这块可以动"。</p>
+<p>如果你是一位管理者，希望这本书让你在看排期表时，多问一句：我们这季度为"未来还能改"这件事，留了多少时间。</p>
+<p>如果你只是好奇，希望这本书让你在下次用到某个卡顿的系统时，能想象出它背后那些具体的人、具体的夜晚、具体的妥协。</p>
+<p>山不是自然形成的。它是一块一块搬上去的。而每一块，都曾经是某个人当天最好的选择。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷十　与山共存</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷十　·　5 章　·　约 6,852 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 6,852 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
