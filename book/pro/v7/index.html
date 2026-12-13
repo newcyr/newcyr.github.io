@@ -336,8 +336,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">卷七 · 分卷本</div><div class="big">著名废墟</div><p class="sub">案例卷：从 COBOL 银行到 737 MAX 的飞控软件，从骑士资本的四十五分钟到 Log4j 的一行日志，逐个拆开看。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,309 字<br>第一版　2026 年 12 月</div></div></section>
-<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷七 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">时间胶囊：COBOL 与金融核心</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">四十五分钟：骑士资本的一天</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">一行日志：Log4j 与依赖的脆弱性</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">一次重写：Netscape 与它的回声</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">交付的悬崖：一次国家级上线</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">卷七 · 分卷本</div><div class="big">著名废墟</div><p class="sub">案例卷：从 COBOL 银行到 737 MAX 的飞控软件，从骑士资本的四十五分钟到 Log4j 的一行日志，逐个拆开看。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 7 章　约 12,948 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷七 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">时间胶囊：COBOL 与金融核心</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">四十五分钟：骑士资本的一天</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">一行日志：Log4j 与依赖的脆弱性</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">一次重写：Netscape 与它的回声</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">交付的悬崖：一次国家级上线</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">六</span><span class="tt">一个没打的补丁：Equifax 与七十六天</span><span class="tpg"></span></a><a class="toc-item" data-ch="6"><span class="tno">七</span><span class="tt">软件包住了硬件：737 MAX 与 MCAS</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>时间胶囊：COBOL 与金融核心</h1><div class="ch-rule"></div></div><blockquote><p>一套为 1959 年的机器写的语言，今天还在处理你的工资。</p><span class="src">—— 本章命题</span></blockquote>
 <p>卷七是案例卷。前六卷讲机制，这一卷看真实发生过的事——只用公开报道过的资料，不做推测。</p>
 <p>第一个案例是 COBOL。它特殊的地方在于：它不是一次事故，而是一种持续了六十年的状态。</p>
@@ -539,8 +539,87 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>第五章的临界点：</p>
 <p><strong>当一次上线的计划里，没有一页写"如果失败，怎么退回去"，这次上线就已经把公司押上了赌桌。</strong></p>
 <p>回滚方案的存在，不保证成功，但它保证了失败是可承受的。而没有回滚的上线，等于把"技术风险"直接转换成了"生存风险"。</p>
-<p>卷七到这里结束。五个案例，五种废墟：时间的（COBOL）、纪律的（骑士资本）、供应链的（Log4j）、野心的（Netscape）、交付的（HealthCare.gov）。</p>
-<p>卷八开始讲建设：怎么把山搬走。</p>
+<p>五个案例，五种废墟：时间的（COBOL）、纪律的（骑士资本）、供应链的（Log4j）、野心的（Netscape）、交付的（HealthCare.gov）。</p>
+<p>但还有两种更常见，也更难看的：一种是一个没打的补丁，一种是一段包住了硬件的软件。</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第六章</div><h1>一个没打的补丁：Equifax 与七十六天</h1><div class="ch-rule"></div></div><blockquote><p>漏洞被公开的那一天，补丁就已经存在了。问题在于没有人打。</p><span class="src">—— 2017 年的公开事件</span></blockquote>
+<p>卷七的第六个案例，讲一种最普通的失败：不是架构错、不是重写崩、不是上线炸，而是<strong>一个已知的补丁，没有被及时应用。</strong></p>
+<p>它之所以重要，因为它几乎是每个组织都在重复的模式，只是没有上新闻。</p>
+<h2>一、事实（公开报道口径）</h2>
+<p>2017 年 9 月，美国信用评估机构 Equifax 公开了一起大规模数据泄露。公开报道称受影响人数约 1.43 亿（后续官方口径有微调），泄露内容包括姓名、社会安全号、出生日期、地址，以及部分驾照号与信用卡号。</p>
+<p>根因指向一个开源组件的已知漏洞：Apache Struts 2 的一个远程代码执行漏洞（CVE-2017-5638）。该漏洞在 2017 年 3 月被公开，同年 3 月官方已发布修补版本。</p>
+<p>而据公开的调查与听证材料，受害系统直到 7 月仍未完成修补。入侵发生在 5 月到 7 月之间，被发现是在 7 月 29 日，公开披露是 9 月 7 日。</p>
+<h2>二、第二个原因：一个过期的证书</h2>
+<p>这个案例最值得记住的细节，不是补丁没打，而是：<strong>入侵持续了两个多月没有被发现。</strong></p>
+<p>公开调查提到一个技术原因：用于检测网络流量的设备，其 TLS 证书已经过期约十个月。证书过期导致该设备无法正常解密并检查流量，于是攻击流量长期"隐形"。</p>
+<p>这个细节的讽刺之处在于：<strong>证书过期是一个最基础、最容易监控的问题。</strong> 而它恰好发生在一家以"数据"为核心业务的公司。</p>
+<p>它说明了一件事：<strong>监控系统的失效，往往不是因为它不够先进，而是因为它自己坏了没人知道。</strong></p>
+<h2>三、因果链拆解</h2>
+<p>把这件事拆成五环，和骑士资本的结构几乎一样。</p>
+<p><strong>第一环：资产清单不全。</strong> 不知道自己有多少系统在用某个组件。这是卷五第五章讲的"依赖不可见"。</p>
+<p><strong>第二环：补丁流程靠人。</strong> 漏洞公告发出后，需要有人判断"我们是否受影响"，然后有人去推动升级。这两个"有人"都没有名字。</p>
+<p><strong>第三环：变更被排期挤压。</strong> 打补丁意味着停机、测试、发布。它在业务需求的队列里排在后面。</p>
+<p><strong>第四环：检测手段失效。</strong> 证书过期，流量检查停了，没有人发现。</p>
+<p><strong>第五环：响应迟缓。</strong> 从发现入侵到公开披露，中间隔了四十天。这四十天里，公司需要判断范围、通知监管、准备公关——而这段时间，用户完全不知道。</p>
+<p>五环里，任何一环被堵住，损失都会小得多。</p>
+<h2>四、为什么"打补丁"这么难</h2>
+<p>外行常问：装个补丁有那么难吗？难在四个地方。</p>
+<p><strong>难点一：不知道要打哪个。</strong> 一个中等系统有几百个依赖，间接依赖更多。漏洞公告说的是"某个库的某个版本"，而你要回答"我们哪些服务用了它"。</p>
+<p><strong>难点二：打了可能坏。</strong> 补丁会带来行为变化。老系统没有测试（卷八第七章），所以没人敢确认"打了不会炸"。</p>
+<p><strong>难点三：要停机。</strong> 有些补丁需要重启，而重启在老系统里是一件需要排期的事（卷五第一章的临界点）。</p>
+<p><strong>难点四：没有责任人。</strong> "谁负责打补丁"这个问题，在大多数组织里没有明确答案。它属于"大家都该管，所以没人管"。</p>
+<p>四个难点加起来，形成了一个稳定的拖延结构。而拖延的代价，平时为零，出事时为全部。</p>
+<h2>五、可以立刻做的五件事</h2>
+<p><strong>第一件：建立组件清单。</strong> 每个服务跑一次依赖树，汇总成一张表。这张表不需要实时，每月更新一次即可。</p>
+<p><strong>第二件：订阅漏洞情报。</strong> 让"有新漏洞"成为一个主动推送，而不是等人转发新闻。</p>
+<p><strong>第三件：把补丁变成常规发布的一部分。</strong> 不要等到漏洞才升，而是每月固定升级一次。频率稳定，风险就稳定。</p>
+<p><strong>第四件：监控自己的监控。</strong> 证书到期、探针存活、日志是否在写入——这些"元监控"必须存在。它们是最便宜的一道保险。</p>
+<p><strong>第五件：给"安全修补"一个预算科目。</strong> 没有科目的工作，在资源分配时永远排在最后。</p>
+<h2>六、这个案例的真正教训</h2>
+<p>它不教训"要重视安全"，因为所有人都在说这句话。</p>
+<p>它教训的是：<strong>安全不是一个态度，是一组可以被检查的流程。</strong></p>
+<p>可以被检查的流程长这样：我们有清单吗？清单多久更新？漏洞公告来了，谁在 24 小时内判断影响？补丁多久能上线？监控自己有没有坏？</p>
+<p>五个问题都能回答"是"，风险就可控；有一个答"不知道"，风险就不可控。</p>
+<h2>七、临界点：漏洞公告后 24 小时无人认领</h2>
+<p>第六章的临界点：</p>
+<p><strong>当一条影响你所用组件的漏洞公告发出 24 小时，组织里没有任何一个人认领"我们是否受影响"这个问题时，你已经处在 Equifax 的位置上，只是还没有被发现。</strong></p>
+<p>而这个"还没有被发现"，平均能持续多久？公开案例给出的答案让人不安：两个多月。</p>
+</section>
+<section class="chapter" id="ch6" data-ch="6"><div class="ch-open"><div class="ch-no">第七章</div><h1>软件包住了硬件：737 MAX 与 MCAS</h1><div class="ch-rule"></div></div><blockquote><p>当一个软件修改被用来替代一个硬件改动，它就不再只是软件问题。</p><span class="src">—— 2018–2019 年的公开调查材料</span></blockquote>
+<p>这是本书唯一一个涉及人身安全的案例。它之所以必须被写进来，因为它把"技术债"的后果推到了极限：<strong>当软件被用来掩盖一个物理设计的妥协，软件的缺陷就不再是缺陷，而是风险。</strong></p>
+<h2>一、背景（公开资料）</h2>
+<p>波音 737 是一个服役几十年的机型。为了与竞品竞争燃油效率，波音在 737 上换装了更大直径的发动机。而 737 的机体离地高度较低，发动机安装位置被迫前移、上移，这在气动上会导致某些飞行状态下机头有上仰趋势。</p>
+<p>公开调查材料显示，波音为此加入了一个软件功能：机动特性增强系统（MCAS）。它的作用是在特定条件下自动向下调整水平尾翼，抑制上仰。</p>
+<p>关键的技术细节：在早期版本中，MCAS 的判断依赖于<strong>单个迎角传感器</strong>的输入。如果该传感器给出错误数据，MCAS 可能反复触发，与飞行员的操作对抗。</p>
+<p>2018 年 10 月，狮航 610 航班坠毁；2019 年 3 月，埃塞俄比亚航空 302 航班坠毁。两起事故共造成 346 人遇难。两起事故的初步调查都指向 MCAS 与迎角数据问题。</p>
+<p>随后全球范围内的 737 MAX 停飞，持续约二十个月。波音修改了 MCAS 的逻辑（改为多传感器输入、限制权限、增加飞行员提示），并经历了漫长的重新认证。</p>
+<h2>二、这个案例里的"屎山"是什么</h2>
+<p>不是代码写得乱。公开资料没有显示代码质量问题。</p>
+<p>它是另外三样东西：</p>
+<p><strong>第一样：用软件弥补硬件的妥协。</strong> 发动机位置的物理限制没有解决，用软件"抵消"它。这在工程上是常见做法，但它改变了风险的性质：从"结构风险"变成"软件风险"，而软件风险的可见性更低。</p>
+<p><strong>第二样：单点输入。</strong> 一个决定飞行姿态的自动系统，依赖一个传感器。这是架构上的单点故障，而且它被"冗余"这个词误导了——飞机有两个迎角传感器，但 MCAS 只读其中一个。</p>
+<p><strong>第三样：隐藏的权限。</strong> 公开调查指出，MCAS 在早期版本中的权限范围与飞行员手册中的描述不一致，且该系统在手册中未被充分说明。也就是说，飞行员不知道有个系统在和他抢操纵杆。</p>
+<p>第三样是最"屎山"的一点：<strong>系统里存在一段用户不知道、但会影响用户的功能。</strong> 这不是代码缺陷，这是知识与披露的缺陷——正是卷三与卷二讨论的东西。</p>
+<h2>三、为什么会这样</h2>
+<p>三个结构性原因，全部是组织问题。</p>
+<p><strong>原因一：认证外包与信任。</strong> 公开报道提到，FAA 将部分认证工作委托给制造商自身的员工完成（ODA 机制）。这在资源有限时是合理的，但它把"检查者"和"被检查者"变成了同一个人。</p>
+<p><strong>原因二：与既有型号的差异被最小化。</strong> 为了减少飞行员改装培训成本，波音强调 737 MAX 与旧 737 的相似性。这个商业考虑直接影响了系统设计与文档披露——一个"看起来一样"的飞机，不能有一个"明显不同"的行为。</p>
+<p><strong>原因三：竞品压力下的时间表。</strong> 整个项目的节奏由市场窗口决定。而安全分析的深度，与时间表直接冲突。</p>
+<p>三个原因都不是"某人恶意"，它们都是"在约束下的合理选择"。而这正是本书的核心命题：<strong>屎山不需要坏人。</strong></p>
+<h2>四、可以带走的四条工程原则</h2>
+<p><strong>原则一：不要用一个单点去支撑一个关键决策。</strong> 如果一个错误输入能导致系统做出危险动作，那这个输入必须有独立冗余，而不是"同一类传感器的第二个"。</p>
+<p><strong>原则二：自动系统的权限必须显式。</strong> 用户必须知道系统能做什么、什么时候会介入、怎么退出。隐藏的自动化，是最危险的一种自动化。</p>
+<p><strong>原则三：不要把"行为差异"包装成"没有差异"。</strong> 培训成本与安全成本的权衡，必须被显式讨论，而不是被营销语言掩盖。</p>
+<p><strong>原则四：检查者不能是被检查者。</strong> 这条原则适用于所有审计场景，包括本书前面讲的代码评审、安全审计、复盘。</p>
+<h2>五、与前面案例的共同结构</h2>
+<p>把七个案例并排看，会看到同一个骨架：</p>
+<ul><li>都有一个<strong>未被验证的假设</strong>（旧代码不会跑、补丁会打、单传感器够用、集成测试能过）。</li><li>都有一个<strong>放大的机制</strong>（高速下单、全球依赖、自动配平、全量并发）。</li><li>都缺一个<strong>刹车</strong>（人工停止、证书监控、权限限制、回滚方案）。</li></ul>
+<p>三次重复，不是巧合。它是"复杂系统失效"的标准形状。</p>
+<h2>六、临界点：系统的行为超出文档</h2>
+<p>第七章的临界点：</p>
+<p><strong>当一个系统的实际行为，超出了它的文档所描述的范围，而这个差距没有被任何人标记为风险时，这个系统已经不受控。</strong></p>
+<p>不受控不等于失效。它可以正常运行很多年，然后在某个特定条件下，做出文档里没有写的事。而那一次，通常就是事故。</p>
+<p>卷七到这里结束。七个案例，七种废墟。它们讲的其实是同一件事：<strong>事故不是从代码里长出来的，是从决策的缝隙里长出来的。</strong></p>
 </section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
@@ -562,14 +641,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
     <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
   </div>
-  <div class="ft">newcyr 著　·　卷七　·　5 章　·　约 9,309 字</div>
+  <div class="ft">newcyr 著　·　卷七　·　7 章　·　约 12,948 字</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>目 录</h3>
-    <div class="ts">CONTENTS · 5 章 · 约 9,309 字</div>
+    <div class="ts">CONTENTS · 7 章 · 约 12,948 字</div>
     <div id="tocList"></div>
   </div>
 </div>
