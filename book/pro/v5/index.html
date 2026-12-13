@@ -336,8 +336,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">卷五 · 分卷本</div><div class="big">架构的病理学</div><p class="sub">单体、分层、微服务、事件驱动：每一种架构都有自己的腐烂方式，以及抽象泄漏、边界错位与框架税的账单。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,507 字<br>第一版　2026 年 12 月</div></div></section>
-<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷五 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">单体：一种被误解的形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">分层与抽象泄漏</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">微服务的分布式泥球</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">事件驱动与最终一致的代价</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">框架税与依赖地狱</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">卷五 · 分卷本</div><div class="big">架构的病理学</div><p class="sub">单体、分层、微服务、事件驱动：每一种架构都有自己的腐烂方式，以及抽象泄漏、边界错位与框架税的账单。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 6 章　约 10,972 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷五 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">单体：一种被误解的形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">分层与抽象泄漏</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">微服务的分布式泥球</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">事件驱动与最终一致的代价</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">框架税与依赖地狱</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">六</span><span class="tt">数据库：最硬的那块石头</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>单体：一种被误解的形状</h1><div class="ch-rule"></div></div><blockquote><p>单体不是一种架构缺陷，它是"没有划分"这个状态的默认结果。</p><span class="src">—— 本章命题</span></blockquote>
 <p>卷五讲架构的病理。第一站是单体，因为它最常被误解——既被当成万恶之源，也被当成无所谓的默认选项。这两种态度都不对。</p>
 <p>正确的说法是：<strong>单体本身是中性的。它的好坏完全取决于内部的划分质量。</strong> 一个划分良好的单体，比十个划分糟糕的微服务更容易维护。</p>
@@ -547,6 +547,40 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>卷五到这里结束。它讲了四种架构病理：单体僵化、分层塌陷、分布式泥球、依赖锁定。它们的共同点是：<strong>架构不会因为设计不好而烂，它是因为没人维护边界而烂。</strong></p>
 <p>卷六转向一个更具体的东西：测试。因为在所有的"质量保证"手段里，测试是最被信任、也最容易被伪造的。</p>
 </section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第六章</div><h1>数据库：最硬的那块石头</h1><div class="ch-rule"></div></div><blockquote><p>代码可以重写，数据只能迁移。这是屎山里唯一不可回收的部分。</p><span class="src">—— 本章命题</span></blockquote>
+<p>前面五章讲的是代码架构。这一章讲数据库，因为它是整个系统里<strong>最难改、最贵改、也最容易被当成理所当然</strong>的部分。</p>
+<p>一个反直觉的判断：<strong>大多数老系统的真正遗产不是代码，是数据模型。</strong> 代码可以删了重写，数据模型一旦承载了十年的业务，就只能一层层加字段、加表、加索引，永远不能推倒。</p>
+<h2>一、数据模型为什么只增不减</h2>
+<p>因为它是<strong>唯一有法律与业务连续性约束的部分</strong>。</p>
+<p>代码错了可以回滚。数据错了不能回滚——你无法告诉用户"上周的订单我们记错了，重来一遍"。所以数据层的一切变更，都必须是增量式、向后兼容的。</p>
+<p>于是形成一条铁律：<strong>字段只能加，不能删；表只能加，不能合并；含义只能扩展，不能修改。</strong></p>
+<p>十年之后，一张用户表里躺着 87 个字段，其中 30 个永远为 NULL，20 个只有某个已下线的渠道会写，5 个名字里带着 <code>old_</code>、<code>bak_</code>、<code>v2_</code>。</p>
+<p>这就是数据层的山。它的高度不体现在行数，体现在<strong>字段的墓碑数</strong>。</p>
+<h2>二、四种典型的数据债</h2>
+<p><strong>第一种：语义漂移。</strong> 一个叫 <code>status</code> 的字段，最初表示"订单状态"，后来被复用表示"审核状态"，再后来被复用表示"支付渠道"。三个团队各自按自己的理解写代码，同一个值在三个地方有三个含义。</p>
+<p>语义漂移是最危险的一种，因为它不报错。它只是让所有人对同一份数据有不同理解。</p>
+<p><strong>第二种：隐式约束。</strong> 数据库里没有外键，但业务代码依赖"用户表里的 id 一定在权限表里存在"。这个约束只存在于某个人的脑子里。一旦有人批量导入数据，约束就破了。</p>
+<p><strong>第三种：口径分裂。</strong> 同一个指标有两个计算方式，报表用 A，风控用 B，两个数对不上，每次开会都要解释半小时。</p>
+<p><strong>第四种：历史包袱表。</strong> 为了某次活动建的临时表，活动结束后没人清理，十年后还有人往里写数据，因为"不知道谁在用"。</p>
+<h2>三、迁移为什么这么难</h2>
+<p>数据迁移的难度不在技术，在<strong>不可逆性</strong>与<strong>不可验证性</strong>。</p>
+<p><strong>不可逆性</strong>：迁移脚本跑了一半失败，数据处于中间状态。回滚脚本往往不存在，或者存在但从未被测过。</p>
+<p><strong>不可验证性</strong>：你怎么证明迁移后的数据"和原来一样"？行数一样不代表内容一样，内容一样不代表顺序一样，顺序一样不代表索引一样。</p>
+<p>所以成熟的迁移流程，核心不是"怎么迁"，而是"怎么证明迁对了"。</p>
+<p>一个可用的验证方法：</p>
+<ol><li><strong>双写</strong>：新旧两套同时写，比对结果。</li><li><strong>抽样比对</strong>：随机抽 10 万条，逐字段比对。</li><li><strong>总量校验</strong>：行数、金额汇总、关键指标汇总必须完全相等。</li><li><strong>影子读</strong>：新系统读、旧系统读，比对返回结果。</li><li><strong>灰度切流</strong>：1% → 10% → 50% → 100%，每一档观察足够长时间。</li></ol>
+<p>这五步加起来，能把"迁移"从一次赌博变成一次工程。</p>
+<h2>四、什么时候该动数据</h2>
+<p>三个信号，出现任意一个，说明数据层必须处理了：</p>
+<p><strong>信号一：加字段要一周。</strong> 因为要改三处代码、两个服务、一个报表。这说明模型已经和代码深度耦合。</p>
+<p><strong>信号二：同一个查询在三个地方写。</strong> 说明没有统一的数据访问层。</p>
+<p><strong>信号三：没人敢跑全量统计。</strong> 因为跑了会拖垮库。说明数据量与索引结构已经失配。</p>
+<p>处理方式不是"重设计"，而是"先隔离"：把读流量拆出去（只读副本）、把报表拆出去（离线数仓）、把写入收拢（单一写入路径）。这三件事做完，数据层才有资格谈演进。</p>
+<h2>五、临界点：没有人能画出 ER 图</h2>
+<p>第六章的临界点：</p>
+<p><strong>当团队里没有任何一个人能画出当前数据库的完整关系图时，数据层已经失控。</strong></p>
+<p>失控的数据层不会立刻出事。它只是在每一次需求到来时，让工期加长一点点。而这"一点点"，就是复利。</p>
+</section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
     <div class="zone r" id="zoneR"><div class="arw">›</div></div>
@@ -567,14 +601,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
     <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
   </div>
-  <div class="ft">newcyr 著　·　卷五　·　5 章　·　约 9,507 字</div>
+  <div class="ft">newcyr 著　·　卷五　·　6 章　·　约 10,972 字</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>目 录</h3>
-    <div class="ts">CONTENTS · 5 章 · 约 9,507 字</div>
+    <div class="ts">CONTENTS · 6 章 · 约 10,972 字</div>
     <div id="tocList"></div>
   </div>
 </div>
