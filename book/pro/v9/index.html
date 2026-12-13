@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷九　重写的诱惑</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷九　重写的诱惑</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷九 · 分卷本</div><div class="big">重写的诱惑</div><p class="sub">第二系统效应、并行运行的真相、切换日的时间表，以及为什么&quot;推倒重来&quot;在统计上是一种高风险的赌博。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 6,936 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷九 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">第二系统效应</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">并行运行的真相</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">切换日</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">重写的统计学</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">什么时候重写是对的</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>第二系统效应</h1><div class="ch-rule"></div></div><blockquote><p>第二套系统总是最危险的，因为它是聪明人设计的。</p><span class="src">—— 弗雷德里克·布鲁克斯《人月神话》，1975</span></blockquote>
+<p>布鲁克斯在《人月神话》里提出过一个观察：一个系统最危险的时候，是它的第二个版本。因为第一版受限于"不知道能不能做"，第二版受限于"什么都想加"。</p>
+<p>这一章讲这个效应在屎山演化里的位置——它解释了为什么很多"干净的重写"会在三年后变成一座更高的山。</p>
+<h2>一、效应的机制</h2>
+<p>第一版是被约束逼出来的：工期紧、人手少、需求模糊。所以它往往笨拙但简单。</p>
+<p>第二版是在"我们懂了"的自信下做的。于是每一处都想做对：更通用、更优雅、更完整、更可扩展。</p>
+<p>结果是：<strong>第二版把所有"这次终于可以做好"的愿望，变成了设计复杂度。</strong></p>
+<p>而复杂度一旦进入设计，它就不再是"功能的复杂度"，而是"设计的复杂度"——后者更难删，因为它被写进了抽象层。</p>
+<h2>二、四个具体的膨胀源</h2>
+<p><strong>膨胀源一：通用化。</strong> 第一版只支持一种支付方式，第二版想支持"任何支付方式"。于是有了插件系统、注册中心、适配层，而实际用到的还是那一种。</p>
+<p><strong>膨胀源二：可配置化。</strong> 第一版写死了一些规则，第二版想把它们都变成配置。于是配置项从 5 个变成 80 个，而其中 60 个从未被改过。</p>
+<p><strong>膨胀源三：架构完整。</strong> 第一版是个单体，第二版想做"分层 + 事件 + 微服务 + CQRS"。每一层都合理，合起来没人能读懂一次请求。</p>
+<p><strong>膨胀源四：框架自研。</strong> 第二版常伴随"我们写一个自己的框架"。而自研框架的维护成本，往往超过它节省的开发量。</p>
+<h2>三、为什么聪明人更容易犯</h2>
+<p>这是一个反直觉但稳定的观察：<strong>能力越强的团队，第二系统效应越严重。</strong></p>
+<p>因为他们"能想到更多可能性"，也更相信自己能驾驭复杂度。而复杂度不是线性的：多加一个抽象，所有使用它的地方都要多理解一层。</p>
+<p>布鲁克斯的原话大意是：第二系统效应让设计者把"上次因为时间不够而没做的事"全部塞进去，结果系统臃肿不堪。</p>
+<p>用本书的语言说：<strong>第一版的债是"欠的功能"，第二版的债是"多出来的结构"。</strong></p>
+<h2>四、如何抵抗</h2>
+<p>四条具体做法。</p>
+<p><strong>做法一：把"不做"写进设计文档。</strong> 每个抽象层的存在，都要有一句"如果没有它会怎样"。写不出代价，就不该加。</p>
+<p><strong>做法二：延后通用化。</strong> 同一个逻辑出现第三次时再抽象。这条规则（rule of three）是老生常谈，但它的价值在于它把抽象的成本推后到了"证据充分"之后。</p>
+<p><strong>做法三：宁可重复，不要错误的抽象。</strong> 错误的抽象比重复贵得多，因为重复可以被合并，错误的抽象会扩散。</p>
+<p><strong>做法四：给第二版设一个"复杂度预算"。</strong> 比如"模块数不超过第一版的 1.5 倍"、"配置项不超过 30 个"。预算的作用不是精确，而是让超支变成需要解释的事。</p>
+<h2>五、一个更残酷的观察</h2>
+<p>第二系统效应最残酷的地方在于：<strong>它往往在成功的重写之后发生。</strong></p>
+<p>失败的重写会被中止，问题暴露得很早。成功的重写会上线、会获得赞誉，然后团队带着"我们能重写"的信心去做下一轮，而下一轮的膨胀没有被任何事故约束。</p>
+<p>所以真正的风险窗口，不是重写本身，而是重写成功之后的那一年。</p>
+<h2>六、临界点：没人能列出全部能力</h2>
+<p>第一章的临界点：</p>
+<p><strong>当团队无法在一页纸上列出系统提供的全部能力（而不是全部功能）时，第二系统效应已经发生。</strong></p>
+<p>"能力"这个词很关键：不是功能列表，而是"这个系统能做什么、不能做什么、在什么约束下做"。答不出来，说明设计已经超出了理解。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>并行运行的真相</h1><div class="ch-rule"></div></div><blockquote><p>双跑不是保险，是把风险乘以二。</p><span class="src">—— 本章命题</span></blockquote>
+<p>重写的标准建议是"新旧并行运行一段时间"。这个建议是对的，但它的成本被严重低估。</p>
+<p>这一章讲并行运行到底贵在哪，以及什么时候它值得。</p>
+<h2>一、并行运行的四种成本</h2>
+<p><strong>成本一：双份维护。</strong> 旧系统仍然要修 bug、要发版、要应付业务需求。而新系统要开发、要修 bug、要跟旧系统的变化。人力是同一批人。</p>
+<p><strong>成本二：同步逻辑。</strong> 为了让两边数据一致，需要双写、同步、补偿、对账。这套东西本身就是一个分布式系统，而它没有任何业务价值。</p>
+<p><strong>成本三：认知分裂。</strong> 团队需要同时理解两套实现。任何一次讨论都会变成"旧系统怎么做的、新系统怎么做的、我们该改哪个"。</p>
+<p><strong>成本四：责任模糊。</strong> 出了问题时，第一件事是判断"这是旧系统的 bug 还是新系统的 bug"。这个判断往往比修复更慢。</p>
+<p>四种成本加起来，并行运行的阶段通常是整个项目里最累的一段，也是最容易出人的一段。</p>
+<h2>二、双跑与比对的正确用法</h2>
+<p>并行运行的核心价值不是"两份都能服务"，而是<strong>比对</strong>。</p>
+<p>比对有三种形态：</p>
+<p><strong>形态一：影子流量。</strong> 把真实请求复制一份发给新系统，只观察不返回。用来验证新系统的行为。</p>
+<p><strong>形态二：结果比对。</strong> 两边都算，比较结果。不一致就记录。这是发现逻辑差异最有效的方式。</p>
+<p><strong>形态三：状态对账。</strong> 定期比较两边的数据状态。用来发现"写入路径不同"导致的分叉。</p>
+<p>这三种形态的成本递增，价值也递增。多数团队只做第一种，因为它是"只看不改"，风险最低；而第二、第三种才是真正能提前发现问题的。</p>
+<h2>三、什么时候并行是浪费</h2>
+<p>三种情况不适合并行。</p>
+<p><strong>情况一：新系统只服务新业务。</strong> 如果新系统从第一天起就只接手新数据，那么它不需要与旧系统比对。这种情况用"分库分流量"即可。</p>
+<p><strong>情况二：旧系统即将下线，且不再有变化。</strong> 如果旧系统冻结，同步成本会大幅下降。</p>
+<p><strong>情况三：业务量小、影响面小。</strong> 内部工具、低频功能，直接切换的风险可能低于并行维护的成本。</p>
+<p>判断标准是：<strong>并行的成本，是否小于"切错一次"的损失。</strong> 如果切错只是十分钟的修复，那么并行是过度设计。</p>
+<h2>四、缩短并行的三个方法</h2>
+<p>并行应该被设计成"短而密"，而不是"长而松"。</p>
+<p><strong>方法一：缩小并行单元。</strong> 不要"整个系统并行"，而是"一个模块并行"。模块越小，并行期越短。</p>
+<p><strong>方法二：设明确的退出条件。</strong> 并行期结束时必须满足：比对差异为零（或全部有归属）、关键指标不劣化、回滚方案已验证。没有这三条，并行期就不该结束；但有了这三条，它必须结束。</p>
+<p><strong>方法三：给并行期设一个硬截止日。</strong> 没有截止日的并行，会变成永久双轨。而永久双轨的组织，最终会失去对"哪套是主"的共识。</p>
+<h2>五、切换的三种形态</h2>
+<p><strong>形态一：一次性切换。</strong> 所有流量在一个窗口内切过去。风险集中，但干净。</p>
+<p><strong>形态二：按比例切换。</strong> 1% → 10% → 50% → 100%。风险可控，但需要路由能力。</p>
+<p><strong>形态三：按业务/租户切换。</strong> 一部分客户先切。风险可控，但需要数据隔离能力。</p>
+<p>大多数组织最终选第二种，因为它对架构要求适中。</p>
+<h2>六、临界点：并行超过六个月</h2>
+<p>第二章的临界点：</p>
+<p><strong>当新旧系统并行超过六个月，且没有任何一方被下线时，你已经不是在迁移，而是在维护两个产品。</strong></p>
+<p>这个状态会消耗掉团队全部的余量，而它带来的收益（"安全"）是虚假的——因为两套系统长期并存后，没有人再敢关掉任何一套。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>切换日</h1><div class="ch-rule"></div></div><blockquote><p>计划里最危险的一行，是"切换"。</p><span class="src">—— 本章命题</span></blockquote>
+<p>所有重构最终都要面对一个时刻：把流量从旧系统切到新系统。这一章讲怎么把这一天变成"一次操作"，而不是"一次赌博"。</p>
+<h2>一、切换前的六个检查项</h2>
+<p><strong>检查一：数据等价。</strong> 抽样对账零差异，或差异全部有归属。</p>
+<p><strong>检查二：功能等价。</strong> 所有在用功能在新系统里有对应实现。这一条最容易漏，因为"在用功能"从来没有被完整列出过。建议用访问日志反推：过去三个月每个接口的调用量。</p>
+<p><strong>检查三：性能等价。</strong> 新系统在目标负载下的 P99 不高于旧系统。注意要比 P99，不比均值。</p>
+<p><strong>检查四：回滚可行。</strong> 回滚方案被真实验证过，而不只是写在文档里。特别是数据回滚：如果新库已经写入数据，能不能回？</p>
+<p><strong>检查五：监控到位。</strong> 关键业务指标（不是技术指标）有实时看板。因为切换出问题时，最先变的往往是业务指标。</p>
+<p><strong>检查六：人到位。</strong> 谁决策、谁执行、谁能叫停。三个角色必须有名字，且不能是同一个人。</p>
+<h2>二、切换日的三种组织形态</h2>
+<p><strong>形态一：作战室。</strong> 所有相关人在一个房间（或一个语音频道），看着同一块屏幕。</p>
+<p>优点是决策快。缺点是容易形成群体压力，没人敢说"停"。</p>
+<p><strong>形态二：值班制。</strong> 一个人主操作，一个人在旁观察，其余人待命。</p>
+<p>优点是责任清晰。缺点是信息不共享。</p>
+<p><strong>形态三：自动化。</strong> 切换由脚本完成，人只负责按下按钮并观察。</p>
+<p>这是最理想的状态，但它要求前面所有检查项都已经自动化。多数团队达不到，所以实际是"半自动 + 作战室"。</p>
+<h2>三、切换后的第一个小时</h2>
+<p>切换后的一小时，是事故最容易发生的时间。三个动作。</p>
+<p><strong>动作一：盯业务指标，不盯技术指标。</strong> CPU 正常但订单量为零，说明有业务逻辑错误。</p>
+<p><strong>动作二：看长尾。</strong> 均值正常但 P99 暴涨，说明有少量请求走了异常路径。</p>
+<p><strong>动作三：保留旧系统可回切。</strong> 至少保留几小时到几天。这段时间旧系统应该只读，但数据要能接回。</p>
+<h2>四、叫停的机制</h2>
+<p>叫停机制是切换日最重要的一项设计，也是最容易被忽略的。</p>
+<p>它需要三个要素：</p>
+<p><strong>要素一：一个明确的阈值。</strong> 不是"感觉不对就叫停"，而是"订单失败率超过 2% 且持续 5 分钟"。阈值必须事先定，因为当天人的判断会被情绪影响。</p>
+<p><strong>要素二：一个有权叫停的人。</strong> 这个人不能是项目经理（他有进度压力），最好是技术负责人或值班 SRE。</p>
+<p><strong>要素三：叫停不需要解释。</strong> 叫停的人不需要在当下论证自己的判断，事后复盘再说。这一条能极大降低叫停的心理成本。</p>
+<h2>五、切换失败的三种典型原因</h2>
+<p><strong>原因一：漏了"没人记得的功能"。</strong> 某个客户的特殊流程、某个下游的对账文件、某个只有财务在用的报表。</p>
+<p><strong>原因二：数据的时间维度被忽略。</strong> 新系统按"当前状态"设计，而旧系统里有很多"历史状态的查询"。切换后这些查询返回错误结果。</p>
+<p><strong>原因三：权限模型不同。</strong> 旧系统的权限是隐式的（谁能看什么由部门决定），新系统是显式的（角色-权限）。切换后一批人突然看不了数据。</p>
+<p>这三种都不是技术难题，它们都是"知识缺口"。而知识缺口只能靠"提前访谈 + 日志分析"来补。</p>
+<h2>六、把切换变成常态</h2>
+<p>最高级的做法，是让"切换"这件事经常发生，以至于它不再是事件。</p>
+<p>方法：<strong>定期把一小部分流量切到新系统再切回来。</strong> 这在灰度发布里叫"流量演练"。它的价值是让所有环节（路由、监控、回滚、沟通）保持可用。</p>
+<p>一个一年只切换一次的系统，它的切换能力是生锈的。而一个每周都在小比例切换的系统，切换只是日常。</p>
+<h2>七、临界点：切换日不能选在周一</h2>
+<p>第三章的临界点：</p>
+<p><strong>当团队讨论"切换日应该选周几"超过十分钟，且理由是"出事了好找人"时，这次切换的风险已经高到不该进行。</strong></p>
+<p>因为一个可承受风险的切换，不需要挑日子。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>重写的统计学</h1><div class="ch-rule"></div></div><blockquote><p>我们记得成功的重写，因为失败的从不写博客。</p><span class="src">—— 本章命题</span></blockquote>
+<p>这一章试图回答一个经验问题：重写的成功率到底有多高？</p>
+<p>诚实的答案是：<strong>没有可靠的统计。</strong> 因为失败的项目不会被公开，成功的项目不会被记入数据库。但我们可以用四个可观察的偏差来逼近。</p>
+<h2>一、生存者偏差</h2>
+<p>你读到的重写案例，几乎都是成功的。原因很简单：失败的项目不会写复盘文章，写了的也不会被传播。</p>
+<p>所以"某某公司重写成功"这类证据，无法用来估计基础概率。它只是一个存在性证明：重写可以成功。</p>
+<h2>二、四个可观察的偏差</h2>
+<p><strong>偏差一：公开案例偏向大公司。</strong> 大公司有资源做长期项目，也有公关团队讲这个故事。中小公司的重写失败，不会留下痕迹。</p>
+<p><strong>偏差二：时间窗口被忽略。</strong> 成功案例通常强调"我们做成了"，很少强调"我们花了多久"。而时间是重写失败的主要变量。</p>
+<p><strong>偏差三：范围被重新定义。</strong> 很多"重写成功"其实是"重写了一个子集，其余部分保持原样"。这在工程上是聪明的，但它不是人们想象中的"推倒重来"。</p>
+<p><strong>偏差四：成本被低估。</strong> 重写的成本通常只算开发，不算并行维护、不算机会成本（这两年里没做的新功能）。</p>
+<h2>三、一个更实用的提问方式</h2>
+<p>不要问"重写成功率高不高"，问四个具体问题：</p>
+<ol><li><strong>我们能不能在旧系统继续运行的前提下，分块替换？</strong> 能，就不要整体重写。</li><li><strong>我们有没有等价性验证手段？</strong> 没有，重写就是赌博。</li><li><strong>旧系统的隐性知识，能不能在重写期间被重新发现？</strong> 不能，那些知识会永久丢失。</li><li><strong>如果重写失败，我们能不能回到旧系统？</strong> 不能，就不要开始。</li></ol>
+<p>四个问题里有两个"不能"，重写就不该做。</p>
+<h2>四、为什么工程师偏爱重写</h2>
+<p>这是一个必须诚实面对的心理事实：<strong>重写让人感觉良好。</strong></p>
+<p>原因有四：</p>
+<ul><li>旧代码让人厌恶，因为它代表了过去的妥协。</li><li>新代码给人掌控感，因为它完全由自己设计。</li><li>重写有明确的"从零开始"的仪式感。</li><li>重写的困难是"可见的困难"（写代码），而维护的困难是"不可见的困难"（理解、妥协、权衡）。</li></ul>
+<p>第四点最关键：<strong>维护工作要求人做大量不产生成就感的判断，而重写只要求人写代码。</strong></p>
+<p>这也是为什么"重写 vs 重构"的讨论经常不理性——它不是技术判断，是情绪判断。</p>
+<h2>五、可用的替代方案</h2>
+<p>如果不能重写，还有什么？</p>
+<p><strong>方案一：绞杀者（卷八第一章）。</strong> 分块替换，风险最小。</p>
+<p><strong>方案二：局部外科手术。</strong> 只重写最痛的那个模块，其余保留。这是性价比最高的方案。</p>
+<p><strong>方案三：外包重构。</strong> 把某个模块整体交给另一支团队重做，用接口隔离。风险可控，但要注意知识传递（卷三）。</p>
+<p><strong>方案四：接受它。</strong> 有些系统就该被"维护到死"，因为它还有三年寿命，而重写要两年。这种判断需要勇气，因为它看起来像放弃。</p>
+<h2>六、一个决策表</h2>
+<p>把判断压缩成一张表，五行：</p>
+<p>| 条件 | 倾向 | |---|---| | 系统寿命 &gt; 5 年，且业务会持续变化 | 值得投入重构/重写 | | 系统寿命 &lt; 2 年 | 只做最小维护 | | 有等价性验证手段 | 可以重写 | | 无验证手段、且不可停机 | 只能绞杀 | | 关键知识集中在 ≤2 人 | 先解决知识问题 |</p>
+<p>这张表不精确，但它能挡住大部分冲动决策。</p>
+<h2>七、临界点：重写的理由是"旧代码太丑"</h2>
+<p>第四章的临界点：</p>
+<p><strong>当重写的首要理由是"代码太丑"而不是"无法满足业务"时，这个决定大概率是情绪驱动的。</strong></p>
+<p>"丑"是一个美学判断，它不构成工程理由。真正的工程理由是：改不动、测不了、撑不住、留不住人。这四条才是可以量化的。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>什么时候重写是对的</h1><div class="ch-rule"></div></div><blockquote><p>重写不是错误，无条件重写才是。</p><span class="src">—— 本章命题</span></blockquote>
+<p>前四章讲了重写的风险。这一章讲反面：在什么条件下，重写不仅是对的，而且是唯一的选择。</p>
+<h2>一、五个正当条件</h2>
+<p><strong>条件一：旧系统的核心假设已经失效。</strong> 比如系统假设"单机、单租户、同步处理"，而业务已经变成"多租户、跨地域、异步"。这种失效无法通过重构修补，因为假设渗透在每一处。</p>
+<p><strong>条件二：技术栈已经无法支撑。</strong> 依赖的运行时不再有安全更新、招不到人、无法在目标环境运行。这时维护成本会指数上升。</p>
+<p><strong>条件三：规模跨过了数量级。</strong> 数据量或并发量增长一百倍，而架构是为千分之一设计的。修补的复杂度可能超过重写。</p>
+<p><strong>条件四：旧系统无法被理解。</strong> 这里的关键不是"代码丑"，而是"没有人能解释核心逻辑"，且重建理解的成本高于重写。</p>
+<p><strong>条件五：有明确的等价性验证手段。</strong> 这是最重要的前置条件。没有它，任何重写都是赌博。</p>
+<p>五个条件里，第五个是"必要条件"，其余四个是"充分理由"。</p>
+<h2>二、重写的正确形态</h2>
+<p>如果决定重写，用正确的形态做：</p>
+<p><strong>形态一：重写核心，保留边缘。</strong> 不必全部重写。把最关键、最痛的部分重写，边缘部分通过接口接入。</p>
+<p><strong>形态二：重写 + 迁移，而不是重写 + 切换。</strong> 数据先迁，新系统先读，再写，最后切。每一步可验证。</p>
+<p><strong>形态三：重写时保留旧系统作为"参考实现"。</strong> 遇到不确定的业务规则，跑旧系统看结果，而不是靠猜。这是最便宜的知识来源。</p>
+<p><strong>形态四：重写的第一版必须"功能等价"，不追求"更好"。</strong> 任何"顺便改进"都会引入新的不确定性。</p>
+<h2>三、一个成功的重写应该长什么样</h2>
+<p>用可观察的特征描述：</p>
+<ul><li>它有明确的里程碑，每个里程碑都有可运行的产物。</li><li>它在第一年就有部分流量。</li><li>它有一个持续运行的比对机制。</li><li>它的范围被明确限制，且有"不做"清单。</li><li>它在结束时，旧系统是被删除的，不是被"保留备用"的。</li></ul>
+<p>最后一条尤其重要：<strong>没有删除旧系统的重写，不算完成。</strong></p>
+<h2>四、失败的重写有哪些共同点</h2>
+<p>反过来看，失败的重写几乎都有这些特征：</p>
+<ul><li>目标是"做一个更好的系统"，而不是"替换一个具体的系统"。</li><li>没有中间产物，只有"完成"和"未完成"。</li><li>没有等价性验证，靠人工测试。</li><li>范围持续扩大（第二系统效应）。</li><li>没有明确的下线计划。</li></ul>
+<p>这五条里，第二条最致命：<strong>一个长期没有可运行产物的项目，在组织里活不过十八个月。</strong></p>
+<h2>五、给决策者的三句话</h2>
+<p><strong>第一句：重写是把"维护的长期成本"换成"建设的一次性成本 + 切换的风险"。</strong> 这笔交易有时划算，有时不划算，取决于系统还要活多久。</p>
+<p><strong>第二句：重写最大的成本不是开发，是并行期的双重维护。</strong> 预算时要把这部分算进去，通常是开发成本的一半到一倍。</p>
+<p><strong>第三句：重写的成功率，主要取决于"能不能验证等价"，而不是"团队有多强"。</strong> 这是最反直觉、也最实用的一条。</p>
+<h2>六、临界点：重写没有"删除日"</h2>
+<p>第五章的临界点：</p>
+<p><strong>当重写计划里没有"旧系统删除日"这一项时，它就不是重写，而是"再建一套"。</strong></p>
+<p>再建一套的结果是可预测的：两套系统长期并存，数据不一致，维护成本翻倍，而没有任何一方敢下线。这是本书开头讲的那种"最坏结局"——不是失败，而是永久的两难。</p>
+<p>卷九到这里结束。它讲了一个判断：重写是一把手术刀，不是锤子。用对了救命，用错了致命。</p>
+<p>卷十是最后一卷。它不再讲"怎么修"，而讲"怎么共处"——因为绝大多数人面对的，不是一座可以被搬走的山，而是一座必须住一辈子的山。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷九　重写的诱惑</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷九　·　5 章　·　约 6,936 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 6,936 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
