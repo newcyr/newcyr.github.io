@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clear — A Reader</title>
+<meta name="description" content="A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.72;
+  --gut: 58px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:Inter,"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:11.5px;letter-spacing:.28em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:16px;font-weight:600;
+}
+h1{font-size:1.66em;margin:0 0 22px;letter-spacing:-.01em;line-height:1.24}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.06em;margin:2.1em 0 .8em;letter-spacing:.01em;break-after:avoid;font-weight:700}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:.98em;margin:1.5em 0 .55em;color:var(--ink-soft);break-after:avoid;font-style:italic;font-weight:600}
+p{margin:0 0 .95em;text-indent:0;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.4em 0;padding:.15em 0 .15em 1.2em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.3em;line-height:1.2;letter-spacing:-.01em;margin:0 0 .55em}
+.half .sub{font-size:1.0em;color:var(--ink-soft);line-height:1.72;margin:0 0 2.2em;max-width:27em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.6em;margin:0 0 6px;letter-spacing:-.01em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:7px 3.4em 7px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">Clear</div>
+  <div class="sp"></div>
+  <div class="btn" id="btnToc">☰ Contents</div>
+  <div class="btn icon" id="btnFsDown" title="Smaller text">A−</div>
+  <div class="btn icon" id="btnFsUp" title="Larger text">A+</div>
+  <div class="btn icon" id="btnTheme" title="Paper tone">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">WORLD · EXCELLENT</div><div class="big">Clear</div><p class="sub">A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.</p><div class="orn"></div><div class="meta"><b>newcyr</b><br>6 chapters &nbsp;·&nbsp; 7,072 words<br>First edition &nbsp;December 2026</div></div></section>
+<section class="chapter front"><div class="toc-h">Contents</div><div class="toc-sub">CLEAR &nbsp;·&nbsp; WORLD — EXCELLENT</div><a class="toc-item" data-ch="0"><span class="tno">I</span><span class="tt">Why Clarity Is a Technology</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">One</span><span class="tt">The Most Expensive Word in the Language</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">Two</span><span class="tt">Fog Is Not Depth</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">Three</span><span class="tt">The Load Budget</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">Four</span><span class="tt">Reading Is Work</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">Five</span><span class="tt">The Curse of Knowledge</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">PREFACE</div><h1>Why Clarity Is a Technology</h1><div class="ch-rule"></div></div><blockquote><p>The world does not reward the clearest sentence. It rewards the sentence that survives contact with other people.</p></blockquote>
+<p>There is a particular kind of tired that comes from reading something twice and still not knowing what it said. Not because the words were rare. Because the words were arranged in a way that refused to admit anyone. You read the paragraph, you understood each sentence, and at the end you could not say what the point was. So you read it again, slower, and it still would not open.</p>
+<p>That tiredness is the subject of this book.</p>
+<h2>The claim, stated plainly</h2>
+<p>I want to argue for something that sounds modest and turns out to be enormous: <strong>clarity is not a cosmetic property of writing. It is a property of systems.</strong> A sentence, a specification, a function name, an alert, a chart, a contract, an incident report — each of these is a piece of machinery whose job is to move a thought from one head into another with as little loss as possible. When that machinery works, nobody notices. When it fails, the failure is billed to somebody else, later, under a different name.</p>
+<p>The billing is what makes this worth a book. Fog is not free. It is paid for in rework, in meetings, in support tickets, in outages that take four hours to diagnose because the log line said "error" and nothing else. The cost is real, it is large, and — this is the crucial part — <strong>it is almost never attributed to the fog.</strong> It is attributed to the engineer who "should have known," the team that "dropped the ball," the vendor who "misled us." The fog itself walks away clean.</p>
+<h2>What this book is not</h2>
+<p>It is not a style guide. There are good ones; you should use one; this is not it.</p>
+<p>It is not an argument that everything should be simple. Most interesting things are not simple, and pretending otherwise produces a different and worse kind of fog — the fog of a smooth sentence that has been sanded until it no longer touches the ground.</p>
+<p>It is not a plea for shorter. Length is a symptom, not a disease. A four-page memo can be perfectly clear; a two-line message can be pure mud. The variable that matters is not how much you say but <strong>how much work the reader has to do to reconstruct what you meant.</strong></p>
+<h2>The shape of the argument</h2>
+<p>The book has four parts.</p>
+<p><strong>Part I</strong> takes the cost seriously and tries to put a number on it — not a precise number, but a defensible one. What does fog actually consume? Attention, decisions, time, trust. I will argue that all four can be budgeted, and that a budget changes behavior in a way that exhortation never does.</p>
+<p><strong>Part II</strong> explains how fog is manufactured. Not by careless people — by careful people, working under constraints, in groups, over time. The mechanisms are structural: the curse of knowledge, jargon as social membership, the grammar of committees, and the slow rot of documents that were true when written.</p>
+<p><strong>Part III</strong> is instruments. Five tools, each small enough to use tomorrow: the one-sentence test, structure before prose, numbers that argue rather than decorate, honest charts, and the discipline of naming.</p>
+<p><strong>Part IV</strong> moves from sentences to systems: code, interfaces, incidents, and the organizational rituals that keep a language alive or let it die.</p>
+<p>Each chapter ends with a short section called <strong>The Breaking Point</strong> — the threshold at which a small local habit becomes a systemic failure. These are the parts I most want you to remember, because they are the parts that can be checked.</p>
+<h2>One promise and one warning</h2>
+<p>The promise: nothing in this book requires talent. Clarity is a craft with rules, and the rules are learnable. The people you think of as "naturally clear writers" are mostly people who have internalized five or six habits and cannot remember learning them.</p>
+<p>The warning: clarity is expensive in a specific way. It costs time now, and it pays later, to somebody who may not be you. Everything that follows is, in the end, an argument about who pays and when.</p>
+<p>Let us begin with the most expensive word in the language.</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">CHAPTER ONE</div><h1>The Most Expensive Word in the Language</h1><div class="ch-rule"></div></div><blockquote><p>"Obviously" is a claim about the reader, disguised as a comment about the fact.</p></blockquote>
+<p>Ask a room of engineers to name the phrase that has cost their company the most money, and you will hear about "works on my machine," "we'll fix it in post," "temporary," and "just a small change." All good candidates. But I want to nominate a quieter one, a word that appears in review comments, design documents, handovers, and commit messages, and that almost never gets blamed for anything:</p>
+<p><strong>Obviously.</strong></p>
+<p>"Obviously we cache this." "Obviously the client retries." "Obviously that field is nullable." Each of these sentences contains an entire specification, compressed into an adverb, and left unstated.</p>
+<h2>What "obviously" asserts</h2>
+<p>The word makes three claims at once, and only one of them is about the world.</p>
+<ol><li>It claims a fact: X is true.</li><li>It claims a judgment: X is easy to see.</li><li>It claims a social position: anyone competent would already know X, so asking is a slight admission of incompetence.</li></ol>
+<p>The third claim is the expensive one. Because it makes the question costly, people stop asking. And a fact that nobody asks about is a fact that nobody verifies.</p>
+<p>This is how a shared assumption becomes a shared blind spot. Not through secrecy — through politeness. The fog is manufactured out of the desire not to look stupid in a meeting.</p>
+<h2>A worked example</h2>
+<p>A team ships a service that reads a configuration file at startup. Six months later, an operator changes a value and nothing happens. The operator files a ticket. The engineer responds — and I have seen this sentence, in this order, more than once — "obviously it only reads the file at boot."</p>
+<p>Now count the cost.</p>
+<ul><li>The operator lost forty minutes.</li><li>The engineer lost fifteen, plus the interruption.</li><li>The ticket was reassigned twice because it looked like an infrastructure problem.</li><li>A change freeze was nearly triggered.</li><li>And the sentence "obviously it only reads at boot" existed nowhere in the documentation, nowhere in the README, nowhere in the config file's comments, and nowhere in the tests.</li></ul>
+<p>One adverb, four costs. Multiply by every service, every year. The compound interest on adverbs is startling.</p>
+<h2>The economics of the unstated</h2>
+<p>Let me put the claim in the language of the rest of this book, because I want you to be able to check it rather than merely agree with it.</p>
+<p>Define a <strong>fog unit</strong> as one unstated assumption that a competent newcomer could not recover from the artifact alone. Then:</p>
+<p><strong>Cost of fog ≈ (number of fog units) × (number of people who will touch the artifact) × (average time to recover the missing fact) + (cost of the errors made while the fact was missing).</strong></p>
+<p>The second term is the reason fog compounds. A single unstated assumption in a module touched by one person costs almost nothing. The same assumption in a module touched by forty people over three years, each of whom spends ten minutes re-deriving it, is about seven hours — and that is before any of them re-derives it incorrectly.</p>
+<p>The third term is the part that gets people fired. Errors made while a fact is missing are not attributed to the missing fact. They are attributed to the person. Which means the fog is invisible in the incident report, and the operator is visible.</p>
+<h2>Three species of "obviously"</h2>
+<p>Not all unstated assumptions are equal. Three kinds, with different remedies.</p>
+<p><strong>Species one: the private fact.</strong> The author knows something true and forgets that it is not universal. <em>"Obviously the batch runs at 02:00."</em> Remedy: institutional memory — put it where the artifact lives, not where the person lives.</p>
+<p><strong>Species two: the private judgment.</strong> The author made a trade-off and did not record why. <em>"Obviously we didn't shard it."</em> Remedy: an <strong>architecture decision record</strong> — one page, one decision, the alternatives considered, the constraints that killed them. Not for posterity. For the next person who wants to reverse it.</p>
+<p><strong>Species three: the private vocabulary.</strong> A word means something specific inside the team and something else outside. <em>"Obviously 'account' means the billing entity, not the login."</em> Remedy: a glossary with exactly the words that have caused a bug. Not a dictionary. A list of traps.</p>
+<p>The three remedies correspond to three different failures of memory: fact, rationale, and language. Organizations usually invest in the first, ignore the second, and actively resist the third, because a glossary is an admission that the team's private dialect was a liability.</p>
+<h2>The counterargument, taken seriously</h2>
+<p>There is a real objection here, and it deserves a real answer.</p>
+<p><em>If we write down everything, we drown. Every sentence cannot carry its own justification. Some compression is necessary; shared context is what makes expert communication fast.</em></p>
+<p>True, and it is the strongest argument against clarity absolutism. Expert teams <em>should</em> speak in shorthand — that is the entire point of expertise, and stripping it away makes work slower, not faster.</p>
+<p>But note what the objection actually says: shorthand is efficient <strong>inside a stable group with shared context</strong>, and it is expensive <strong>at the boundary</strong>. The boundary is where the cost lands: new hires, other teams, future selves, auditors, customers, and the person on call at 3 a.m. who has never seen this system.</p>
+<p>So the rule is not "never compress." The rule is: <strong>compress inside, expand at the boundary — and mark the boundary.</strong></p>
+<p>Which is a much cheaper discipline than clarity absolutism, and a much more honest one than hoping the boundary never moves. It always moves. Teams reorganize, people leave, systems get acquired. The boundary walks toward you.</p>
+<h2>What to do on Monday</h2>
+<p>Three habits, none of which require a policy.</p>
+<p><strong>Habit one: replace "obviously" with the fact.</strong> Not "obviously we cache this," but "we cache this for 30 seconds; a stale read of up to 30 seconds is acceptable here." Same length, plus or minus five words. The adverb becomes a number and a rationale, both of which can be checked.</p>
+<p><strong>Habit two: when you catch yourself writing "just" or "simply," stop.</strong> These words are the same move as "obviously," performed about effort rather than knowledge. "Just add a flag" is a way of saying "I have decided this is easy, and I would prefer not to discuss whether that is true." Often it <em>is</em> easy. Say the size instead of the adverb.</p>
+<p><strong>Habit three: keep a running list of things you had to ask.</strong> For one week, write down every question you asked a colleague that could have been answered by a document. That list is your organization's fog inventory. It is usually shorter than people fear and more embarrassing than people expect.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When a team's shared assumptions stop being written down at the exact moment its membership starts changing, every future question becomes a social cost, and every social cost becomes an unverified fact.</strong></p>
+<p>New hires ask fewer questions than they should. Contractors ask none. The person who leaves takes the answers with them. And the system keeps running on a supply of tacit facts that nobody is replenishing.</p>
+<p>That is the threshold. Not "we communicate badly." Something more specific: <strong>the tacit inventory is growing while the number of people who hold it is shrinking.</strong> When those two curves cross, the artifact stops being maintained by knowledge and starts being maintained by luck.</p>
+<p>Fog, it turns out, is not a property of prose. It is a property of the distance between what is written and what is known. The next chapter asks why that distance is so often mistaken for depth.</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">CHAPTER TWO</div><h1>Fog Is Not Depth</h1><div class="ch-rule"></div></div><blockquote><p>Obscurity is the cheapest way to look expensive.</p></blockquote>
+<p>Here is a scene that repeats in every industry I have watched closely.</p>
+<p>Someone presents a diagram. Fifty boxes, ninety arrows, four shades of blue, a legend that itself needs a legend. The room goes quiet. Somebody says "that's a lot to take in," and the presenter says "it's complex — I'll walk you through it."</p>
+<p>Now watch carefully, because two different things are happening under one word. The system may genuinely be complex: many parts, many interactions, behavior that cannot be predicted from the parts alone. And the <em>picture</em> may be badly made: everything shown at once, no hierarchy, no signal about what matters.</p>
+<p>The first is a property of the world. The second is a property of the author. Calling both "complex" is the single most effective way to hide the second inside the first.</p>
+<h2>Two axes, not one</h2>
+<p>Clarity has a habit of being confused with simplicity. Let me separate them properly, because the whole argument of this part depends on it.</p>
+<p>Draw two axes.</p>
+<ul><li><strong>Horizontal: intrinsic complexity.</strong> How many independent things genuinely interact. This is a fact about the problem, and mostly you cannot change it.</li><li><strong>Vertical: presentation clarity.</strong> How much of that structure is visible to someone encountering it for the first time. This is a choice, and you can almost always change it.</li></ul>
+<p>Four quadrants follow.</p>
+<p><strong>Simple and clear</strong> — a hammer. Rarely the subject of a book.</p>
+<p><strong>Simple and foggy</strong> — the password policy, the refund process, the internal wiki. Nothing here is hard; everything is buried. This is the most common and most wasteful quadrant, because the underlying problem was cheap and the presentation made it expensive. Most of the fog in ordinary working life lives here, not in the genuinely hard places.</p>
+<p><strong>Complex and clear</strong> — an air traffic control display, a well-drawn subway map. The problem is huge; the presentation respects your attention. The map does not show every street; it shows the structure you need to make a decision. Harry Beck's 1933 London Underground diagram is the canonical example: geography was thrown away so that topology could be seen.</p>
+<p><strong>Complex and foggy</strong> — most large systems, most large organizations, most legal contracts. Here the fog is not merely cosmetic; it actively prevents the complexity from being understood, which prevents it from being reduced.</p>
+<p>The practical value of the quadrant is diagnostic. Asked to improve something, most people reach for the horizontal axis — simplify the system — because that feels like real work. But a great deal of the time, the honest fix is vertical: the system is fine, the presentation is a mess, and the mess is making the system look unimprovable.</p>
+<h2>The status of obscurity</h2>
+<p>Why does fog survive? Partly cost, partly incentive. The incentive deserves a chapter of its own, so let me state it briefly here.</p>
+<p><strong>Obscurity reads as expertise.</strong> In almost every professional setting, a person who can say a thing in a way nobody else can follow is assumed to know more than a person who says it plainly. This inference is not crazy: sometimes it is true, because the underlying thing really is hard and the plain speaker is oversimplifying. But the inference is also gameable, and it gets gamed constantly, by people who are not even conscious of doing it.</p>
+<p>The result is a market failure. Plain writing is undervalued at the moment of delivery and overvalued at the moment of use. Fog is overvalued at delivery and paid for at use, by someone else. When the person who pays is not the person who is judged, fog accumulates. This is the same structure as technical debt, and it has the same remedy: make the payer and the judge the same person.</p>
+<h2>A test that separates the two</h2>
+<p>Here is an instrument you can use in a meeting without insulting anyone.</p>
+<p><strong>The reconstruction test.</strong> Hand the artifact — diagram, doc, spec, ticket — to someone who did not make it and who knows the domain. Ask them to answer three questions, out loud, without asking you anything:</p>
+<ol><li>What is this for?</li><li>What are the three most important parts?</li><li>What would break first, and what happens then?</li></ol>
+<p>If they can answer all three, the presentation is clear regardless of how complex the thing is. If they cannot answer question 1, the artifact has no stated purpose. If they cannot answer question 2, there is no hierarchy. If they cannot answer question 3, there is no model of failure, which usually means nobody has one.</p>
+<p>Notice that the test does not measure comprehension in general. It measures whether the artifact carries its own orientation. A complex system with orientation is usable by a newcomer; a simple system without it is not.</p>
+<h2>Hierarchy is the whole trick</h2>
+<p>If I had to reduce clarity engineering to one technique, it would be this: <strong>decide what is first-order and let everything else be second-order.</strong></p>
+<p>Almost every foggy artifact is foggy because it presents first-order and second-order material in the same visual register. The database schema is shown next to the logging format. The strategic goal is shown next to the font choice. The reader has no way to allocate attention, so they allocate it evenly, which is the worst possible allocation, because attention is not evenly valuable.</p>
+<p>Concrete moves:</p>
+<ul><li><strong>One claim per level of the document.</strong> The title says the claim; each section heading says a supporting claim; each paragraph's first sentence says what the paragraph is doing. If a heading is a noun phrase ("Considerations"), it is not a claim, and it is not doing work.</li><li><strong>Three, not thirty.</strong> If a diagram has more than a dozen elements, it needs a collapsed view and a detail view. The collapsed view is for decisions; the detail view is for implementation. Mixing them serves neither audience.</li><li><strong>Put the map before the territory.</strong> One paragraph that says "there are four parts; here is how they relate; here is which one you're in" saves more reader time than any amount of polish downstream.</li></ul>
+<h2>When fog is the point</h2>
+<p>There is an uncomfortable case I should name, because pretending it does not exist would make the rest of the book naive.</p>
+<p>Sometimes fog is deliberate. Contracts are written to be enforceable rather than readable. Regulations are written to be unambiguous to a court rather than pleasant to a citizen. Political statements are written to be deniable. Internal announcements are written to say something without saying it.</p>
+<p>In these cases clarity is not a bug fix; it is a change of objective, and the objective was chosen by someone with power. Saying "write clearly" to a person whose job is deniability is not advice; it is a request that they take on risk they did not choose.</p>
+<p>The honest version of the advice is narrower and more useful: <strong>distinguish the fog you control from the fog you inherit.</strong> Inside the boundary of your own work — your commit messages, your design notes, your ticket descriptions, your code comments — you have near-total control, and using it costs almost nothing. At the boundary where other people's incentives shape the document, you mostly do not, and the productive move is to build a translation layer rather than to complain about the original.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When an organization starts rewarding artifacts by how impressive they look to people who will never use them, and stops measuring them by how quickly a stranger can act on them, fog becomes the rational strategy.</strong></p>
+<p>At that point clarity is no longer a skill problem. It is an incentive problem, and it will not be fixed by training. It will be fixed by changing who evaluates the artifact, or by changing what the evaluation is based on — for example, by measuring the time a new person needs to make a correct decision using it.</p>
+<p>The next chapter takes the reader's side of the ledger and puts a number on the thing fog consumes: attention.</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">CHAPTER THREE</div><h1>The Load Budget</h1><div class="ch-rule"></div></div><blockquote><p>Every sentence spends a currency the reader cannot print more of.</p></blockquote>
+<p>In the late 1980s, an educational psychologist named John Sweller was trying to explain why some instruction works and some does not, and he landed on a distinction that has been quietly load-bearing in design ever since. When you learn or solve something, your mind carries three kinds of load.</p>
+<p><strong>Intrinsic load</strong> is the difficulty of the thing itself — the number of elements you must hold in mind simultaneously and the way they interact. You cannot remove it without removing the thing.</p>
+<p><strong>Extraneous load</strong> is the difficulty added by how the thing is presented. Bad layout, unclear wording, irrelevant detail, a diagram whose labels point to the wrong boxes.</p>
+<p><strong>Germane load</strong> is the effort of building a mental model — the useful kind of difficulty, the one that leaves you better able to handle the next problem.</p>
+<p>Clarity engineering is not about reducing load. It is about <strong>shifting load</strong>: cutting extraneous, preserving intrinsic, and protecting room for germane. And the reason this matters so much is that the three compete for one small, non-negotiable resource.</p>
+<h2>The size of the container</h2>
+<p>Working memory is small. The classic figure — seven plus or minus two — comes from George Miller's 1956 paper, and it has been revised downward by later work: for novel, unorganized items, most people hold somewhere around four chunks, not seven, and less when tired, interrupted, or stressed.</p>
+<p>The word "chunks" is doing a lot of work in that sentence, and it is the entire reason expertise exists. An experienced nurse does not hold twelve drug interactions; she holds "this combination is contraindicated" as one item. Expertise is chunk compression: the same information, fewer slots.</p>
+<p>Which gives us the first law of this chapter, and it is almost embarrassingly practical:</p>
+<p><strong>The reader's capacity is fixed; the author's only lever is how many chunks the artifact demands.</strong></p>
+<p>A well-written document does not make the reader smarter. It makes each slot carry more.</p>
+<h2>An arithmetic of sentences</h2>
+<p>I would like to give you something you can actually count. Here is a crude but usable load estimate for a single sentence.</p>
+<p>L ≈ 1 + N + D + C</p>
+<p>Where:</p>
+<ul><li>1 is the base cost of parsing a clause.</li><li>N is the number of entities introduced that the reader has not seen before and must hold.</li><li>D is the nesting depth — subordinate clauses and parentheticals that must be held open while the main clause finishes.</li><li>C counts topic changes: each time the sentence stops being about X and becomes about Y, the reader pays a reorientation cost.</li></ul>
+<p>None of these are measurable with precision, and that is fine. The formula is a checklist, not an instrument. Run it on a sentence and you will find, almost every time, one of four culprits: too many new entities, too much nesting, too many topic switches — or all three at once.</p>
+<p>Take a real specimen, the kind that appears in design documents:</p>
+<blockquote><p>In order to ensure that the retry behavior which was introduced in the previous release to address transient failures observed during peak load does not interact adversely with the newly added rate limiter, the configuration parameter that governs the maximum number of attempts should be reviewed.</p></blockquote>
+<p>Run the checklist.</p>
+<ul><li>New entities: retry behavior, previous release, transient failures, peak load, rate limiter, configuration parameter, maximum attempts. Seven.</li><li>Nesting: "which was introduced … to address … observed during" — three levels before the main verb.</li><li>The main verb arrives at word 40: "should be reviewed."</li></ul>
+<p>The sentence's actual content is roughly: <em>"The new rate limiter may conflict with retries. Check the max-attempts setting."</em> Twelve words. The original is ninety-one, and its load is not ninety-one words' worth; it is the cost of holding seven entities and three nested clauses open while waiting forty words for a verb that turns out to be "review."</p>
+<h2>The verb problem</h2>
+<p>English is a verb-final language in the reader's mind even though it is not in the grammar. Readers build a slot for the predicate and hold it open. Every word between the subject and the verb is charged rent.</p>
+<p>This has a direct consequence for anyone writing about technical subjects, where the temptation to nominalize is enormous. "We decided to postpone the migration" becomes "a decision was made regarding the postponement of the migration." The verb has been turned into a noun, the actor has disappeared, and the reader must reconstruct both.</p>
+<p>Three fixes, in order of power:</p>
+<ol><li><strong>Find the actor and put them in subject position.</strong> "We postponed the migration."</li><li><strong>Un-nominalize.</strong> "Decision," "implementation," "utilization," "optimization" — each of these is usually a verb wearing a suit.</li><li><strong>Put the verb early.</strong> If a sentence's first fifteen words are a preamble, the preamble is probably a separate sentence.</li></ol>
+<h2>Chunking as a design act</h2>
+<p>Since capacity is fixed and chunks are the currency, the highest-leverage move in any long artifact is to <strong>name its chunks</strong>.</p>
+<p>Consider a 40-page technical report with no headings. The reader must discover the structure while reading, which means holding the content and the map at the same time. Now add seven headings that are claims rather than labels. The content is identical; the load drops by something like a third, because the map is now external.</p>
+<p>This is why the single most common failure of long documents is not length. It is <strong>flatness</strong>: the same visual and semantic level applied to the thesis, the background, the caveats, and the appendix.</p>
+<p>Practical chunking rules:</p>
+<ul><li><strong>A heading should be a sentence fragment that states a claim.</strong> "Latency doubled after the shard split," not "Performance Considerations."</li><li><strong>Three to five top-level sections.</strong> More than seven and the map stops fitting in memory, which defeats the purpose.</li><li><strong>Repeat the map at each transition.</strong> One sentence at the start of a section saying where you are and what this section establishes. Costs twelve words; saves a re-read.</li><li><strong>Front-load the conclusion of every chunk.</strong> The reader should be able to stop after any section and still know the point.</li></ul>
+<h2>Interruption is the real enemy</h2>
+<p>Here is the part most clarity advice misses. Working memory does not merely get filled; it gets <strong>evicted</strong>, and the eviction is involuntary.</p>
+<p>Every interruption — a Slack ping, a question, a phone call — dumps the contents of working memory. This is why the same document that is easy to read in a quiet hour is impossible at 3 a.m. during an incident: the capacity is not lower because the person is worse; it is lower because the environment keeps evicting.</p>
+<p>The design consequence is sharp: <strong>artifacts that will be read under interruption must carry their own state.</strong> A runbook must say what step you are on and what "done" looks like. An alert must say what is wrong and what to check first. A ticket must say what the reporter was doing when it broke. The reader cannot be assumed to remember where they were, because they will not be where they were.</p>
+<p>This is the single most under-designed property of technical writing. Documents are written by people with uninterrupted attention, for people who will read them in fifteen-second slices.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When the cost of an artifact's presentation exceeds the cost of the thing it describes, the artifact has become the problem.</strong></p>
+<p>Concretely: if a newcomer needs two hours to understand a change that took twenty minutes to make, the change is not delivered yet. If an incident takes longer to explain in the postmortem than it took to resolve, the explanation is the remaining outage.</p>
+<p>That is the threshold I would put on a wall: <strong>presentation cost must stay below content cost.</strong> Above it, every piece of work you do is taxed by the work of describing it, and the tax compounds with every person who has to pay it.</p>
+<p>The next chapter looks at where the reader's attention actually goes inside a paragraph — and finds that most of the rules are not about style at all, but about the order in which information arrives.</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">CHAPTER FOUR</div><h1>Reading Is Work</h1><div class="ch-rule"></div></div><blockquote><p>A sentence is not a container for information. It is a schedule for attention.</p></blockquote>
+<p>In 1990, two consultants named George Gopen and Judith Swan published an essay in <em>American Scientist</em> called "The Science of Scientific Writing." It is one of the most useful pieces ever written on prose, and its central claim is the one I want to build this chapter on: readers do not read sentences the way grammar describes them. They read them as <strong>a sequence of expectations</strong>, and clarity is mostly the art of not violating expectations you have already created.</p>
+<p>They named two structural positions that carry most of the weight.</p>
+<h2>Stress and topic</h2>
+<p><strong>Stress position</strong> is the end. In English, the last few words of a sentence land hardest, because that is where the reader's attention is when the sentence closes. Whatever you put there is what the sentence is <em>about</em>.</p>
+<p><strong>Topic position</strong> is the beginning. The first few words tell the reader what lens to use for the rest. They are the sentence's subject in the psychological sense, whether or not they are the grammatical subject.</p>
+<p>Gopen and Swan's practical rule: <strong>put old information in the topic position and new information in the stress position.</strong> Old information is the anchor; new information is the payload. Reverse them and the reader spends the sentence unsure what it is about, then arrives at the end knowing only that something happened.</p>
+<p>An example, both sentences carrying identical content:</p>
+<blockquote><p>The migration was rolled back after the index rebuild exceeded the maintenance window.</p></blockquote>
+<blockquote><p>After the index rebuild exceeded the maintenance window, we rolled the migration back.</p></blockquote>
+<p>The first is grammatical and perfectly clear in isolation. The second is better in context, if the reader already knows about the window — because "after the index rebuild exceeded the maintenance window" is old news anchoring the sentence, and "we rolled the migration back" is the payload landing in stress. The first sentence puts the payload ("rolled back") early and ends on the least interesting fact.</p>
+<p>This is why so much technical prose feels like wading. Not wrong, just <strong>ended in the wrong place</strong>.</p>
+<h2>The given-new contract</h2>
+<p>There is a linguistic principle behind this, usually traced to work on information structure in the 1970s and 1980s: every utterance implicitly promises that its opening refers to something the listener can already identify. Violate the promise and the listener must do repair work before they can accept the new information.</p>
+<p>In writing, this shows up as a simple test you can apply to any paragraph:</p>
+<p><strong>Read the first five words of each sentence. Do they point back to something already established?</strong></p>
+<p>If yes, the paragraph flows. If no, the paragraph reads as a series of unrelated announcements, even when the logic connecting them is airtight. This is the most common defect in writing by non-native speakers and by experts — two groups with completely different causes and the same symptom.</p>
+<p>A repair technique that costs almost nothing: begin each sentence with a short phrase that names the thing you were just talking about. "That limit…" "The second failure mode…" "Given this constraint…" Three words of continuity buy an entire sentence of comprehension.</p>
+<h2>Where the reader actually looks</h2>
+<p>People do not read line by line. They sample. Eye-tracking work on screen reading — and the practical experience of anyone who has watched a colleague open a document — shows a characteristic pattern: the reader's gaze lands on the <strong>first sentence of a section</strong>, then on anything visually distinctive, then on the last line, then (maybe) on the middle.</p>
+<p>The implications are severe and rarely honored.</p>
+<p><strong>First sentence of a section is not an introduction. It is the section.</strong> Write it as if it must carry the whole argument, because for a large fraction of readers it will.</p>
+<p><strong>Last sentence is where the conclusion should live.</strong> If your paragraph ends with a caveat, most readers will leave believing the caveat was the point.</p>
+<p><strong>Anything visually indented, bolded, or boxed will be read out of order.</strong> Which means structure is not decoration; it is a routing system for attention. Put the important thing in the places people actually visit, not in the places a style manual says it belongs.</p>
+<h2>Paragraph as a unit of argument</h2>
+<p>A paragraph with no topic sentence is a paragraph with no contract. The reader does not know what they are being asked to accept, so they reserve judgment, which means they hold everything in memory, which means they run out of slots.</p>
+<p>The workable form: <strong>claim, support, consequence.</strong></p>
+<blockquote><p><strong>Claim.</strong> P99 latency doubled when we moved the read path to the replica. <strong>Support.</strong> The replica lagged by up to 900 ms under write bursts, and every read that arrived during a burst waited for consistency. <strong>Consequence.</strong> We moved reads for the pricing page only, where a two-second lag is tolerable, and left the checkout path on the primary.</p></blockquote>
+<p>Three sentences, one paragraph, and the reader can stop after any of them and still know what happened. Compare with the same content delivered as a single 60-word sentence in the passive voice, which is what most drafts look like before someone edits them.</p>
+<h2>Three paragraph-level diagnostics</h2>
+<p>I find these more useful than any rule about length.</p>
+<p><strong>The "so what" test.</strong> Cover the last sentence. Can you still state the paragraph's point? If not, the paragraph did not have one; it had material.</p>
+<p><strong>The "which noun" test.</strong> Underline every noun that refers to a concept rather than a thing. If more than a third of the nouns are conceptual, the paragraph is probably abstract in the way that hides rather than explains. Replace three of them with concrete instances and see whether the meaning survives. It usually does, and gets clearer.</p>
+<p><strong>The "read aloud at speed" test.</strong> Read the paragraph at speaking pace. Every place you stumble is a place where the sentence's stress and topic positions are fighting each other. Your mouth finds the defects your eye has learned to skip.</p>
+<h2>On the sentence that must be short</h2>
+<p>There is a special case worth naming, because it is where clarity is not a preference but a safety property: <strong>the sentence that will be read once, under stress, by someone who cannot reread it.</strong></p>
+<p>An error message. An alarm. A warning label. A confirmation dialog. A line in a runbook at 2 a.m.</p>
+<p>For these, the rules tighten sharply:</p>
+<ul><li><strong>One fact per sentence.</strong> Not two related facts. One.</li><li><strong>The action in the stress position.</strong> "Delete the volume, then restart the node" ends on "restart," which is what you want remembered; "Restart the node after deleting the volume" ends on "volume," which is a noun, not an instruction.</li><li><strong>No negation if you can phrase it positively.</strong> "Do not proceed if the lock file exists" is read by a stressed brain as "proceed… lock file," and the "not" is the part most likely to be dropped.</li><li><strong>No conditionals in the passive.</strong> "If the flag is not set, the job will be skipped" leaves the reader unsure whether skipping is good.</li></ul>
+<p>This is not politeness. In an incident, a misread sentence costs minutes; in an operating room or a cockpit, it costs more. The reason aviation checklists are written in a strange, flat, imperative register is that the register was optimized against exactly this constraint.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When a document's most important sentence is not in a position where readers actually look, the document has an argument it does not make.</strong></p>
+<p>You can have flawless reasoning and still be misunderstood, because reasoning is not what reaches the reader. What reaches them is the first line, the bold parts, and the end. If your conclusion is in paragraph nine, sentence three, you have written a document for people who read the way you write. There are almost none of them.</p>
+<p>The next part turns to how fog gets made — starting with the most innocent mechanism of all: knowing something.</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">CHAPTER FIVE</div><h1>The Curse of Knowledge</h1><div class="ch-rule"></div></div><blockquote><p>You cannot un-know a thing by deciding to. But you can build tools that do the un-knowing for you.</p></blockquote>
+<p>In 1990, three economists — Colin Camerer, George Loewenstein, and Martin Weber — published an experiment with a design so simple it feels like a joke. They took a group of people, gave half of them a piece of information, and asked them to predict what the other half would do. The informed half consistently overestimated how obvious the information was. What made the result famous was not the direction of the error — everyone expects experts to overestimate — but its <strong>asymmetry</strong>: knowing something made it nearly impossible to act as if you did not, even when there was money on the line for getting it right.</p>
+<p>In 2006, Chip Heath and Dan Heath popularized a demonstration that has since become a staple of communication training. Take one person, tap out the rhythm of a well-known song on a table, and ask a listener to guess it. The tapper, having the melody in their head, predicts the listener will get it about half the time. Listeners get it right roughly two or three times in a hundred. The gap between fifty percent and three percent is not a gap in intelligence. It is the gap between hearing the tune and hearing only knocks.</p>
+<p>That gap is the engine of most fog in the world. Not laziness, not dishonesty — <strong>the inability, in the moment of writing, to reconstruct the state of not knowing.</strong></p>
+<h2>Why the curse is not a character flaw</h2>
+<p>It is worth being precise about this, because the usual framing ("experts are bad communicators") produces useless advice ("be more empathetic").</p>
+<p>The curse of knowledge is a <strong>perspective-taking failure with a specific structure</strong>. When you know something, three things happen that you cannot switch off:</p>
+<ol><li><strong>Retrieval becomes fluent.</strong> The fact comes to mind instantly, and fluency is misread as <em>availability to others</em>. This is the same mechanism that makes people overestimate how well they explained something: the explanation feels smooth from the inside.</li><li><strong>The causal chain collapses.</strong> Once you know why X causes Y, the intermediate steps stop being distinct events and become one node. You lose the ability to enumerate them — which is exactly what a newcomer needs.</li><li><strong>Salience is lost.</strong> You no longer remember which parts were surprising. Everything feels equally obvious, so you cannot tell what needs emphasis.</li></ol>
+<p>None of these are choices. A person cannot decide to un-chunk their own knowledge. Which means the remedy cannot be an attitude. It must be a <strong>procedure</strong> — an external device that reconstructs the missing state for you, the way a checklist reconstructs attention for a tired pilot.</p>
+<h2>What the procedure looks like</h2>
+<p>Five devices, in ascending order of cost.</p>
+<p><strong>Device one: the naive question list.</strong> Before writing, write down the five questions you had when you started learning this. Not the questions a newcomer <em>should</em> have; the ones you actually had. Most people can recover these if they think about the day they first touched the system, and the recovery is usually accompanied by mild embarrassment, which is the sign that the questions are real.</p>
+<p><strong>Device two: the missing-because test.</strong> For every factual statement in the draft, ask: "Why is this here and not somewhere else? What would a reader have assumed if this sentence were absent?" If the answer is "nothing," delete the sentence. If the answer is "they would have assumed the opposite," you have found a fog unit, and it needs to be louder, not quieter.</p>
+<p><strong>Device three: the stranger read.</strong> Give the draft to someone from a different team with an hour and no ability to ask you questions. Then read their questions. The questions are the artifact's actual table of contents, in the order the reader needed them.</p>
+<p>Two constraints make this work: the reader must be <em>from outside</em> (a teammate will fill your gaps from memory, which is precisely the failure you're testing for), and the reader must <strong>write down</strong> the questions rather than ask them live. Live questions get answered and disappear; written questions accumulate into an inventory.</p>
+<p><strong>Device four: the teach-back.</strong> Ask the reader to explain the document back to you, in their own words, without looking at it. Every place where they invent a plausible-but-wrong detail is a place where the document under-specified. This is the single most informative test I know, and it takes four minutes.</p>
+<p><strong>Device five: the fresh-eyes review, institutionalized.</strong> Make it somebody's <em>job</em>, on a schedule, to read artifacts they did not write and report the fog. This sounds expensive and is; it is also the only device that survives contact with a busy organization, because it exists as a task rather than as a virtue.</p>
+<h2>The inverse curse</h2>
+<p>There is a symmetric failure that gets much less attention: <strong>the curse of ignorance.</strong> A person who does not know a domain cannot see which parts of their draft are doing work and which are filler. They hedge everything, because they cannot tell what is safe to assert. The result is prose in which every sentence is qualified, no sentence is load-bearing, and the reader cannot locate the claim.</p>
+<p>This produces the characteristic texture of machine-generated or inexperienced technical writing: long, evenly weighted, and strangely uninformative. It is not that the sentences are false. It is that none of them have been <em>risked</em>.</p>
+<p>The remedy is not more confidence. It is <strong>attribution</strong>: mark what you know, what you were told, and what you inferred. Three registers, used consistently, let an uncertain author write clearly about uncertainty — which is far more useful than writing vaguely about everything.</p>
+<blockquote><p><strong>Known.</strong> The retry limit is three.<br><strong>Told.</strong> The billing team says three is enough. <em>(Unverified.)</em><br><strong>Inferred.</strong> Three suggests the original author expected failures to be rare.</p></blockquote>
+<p>A document that distinguishes these three is more trustworthy than one written by somebody certain, because certainty is not a property you can audit, and provenance is.</p>
+<h2>The organizational version</h2>
+<p>The curse scales. An entire team can hold a shared blindness and be unable to see it, because every member's blindness is consistent with every other's. This is why "we asked internally and everyone understood" is not evidence of clarity. It is evidence of a <em>shared</em> prior.</p>
+<p>The diagnostic that cuts through this: <strong>count the number of people who have joined the team in the last year, and compare it to the number of documents updated in the last year that a joiner would need.</strong> In most organizations the ratio is brutal, and it is not a measure of diligence. It is a measure of how much tacit knowledge is being asked to do the work of written knowledge.</p>
+<h2>The Breaking Point</h2>
+<p><strong>When the only people who can evaluate a document are people who already know what it should say, the document has no readers — it has validators.</strong></p>
+<p>At that point every review is a ritual of mutual reassurance. The artifact passes, and then fails in the hands of the person it was actually for. This is not a review process. It is a ceremony, and the cost of the ceremony is the fog it certifies.</p>
+<p>Part II begins here. If Part I was about what fog costs, Part II is about the machinery that produces it — and the first machine is language itself, used as a membership badge.</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → to turn · click the margins · space for next</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">WORLD · EXCELLENT</div>
+    <h1>Clear</h1>
+    <p class="s">A field manual for thinking, writing, and building things that anyone can understand: what fog costs, how it is manufactured, and the instruments that remove it.</p>
+    <div class="go" id="btnStart">Start reading →</div>
+  </div>
+  <div class="ft">newcyr &nbsp;·&nbsp; 6 chapters &nbsp;·&nbsp; 7,072 words</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>Contents</h3>
+    <div class="ts">6 CHAPTERS · 7,072 WORDS</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translate3d(0,0,0)';
+    /* 用小数宽度，避免整数取整在多列分页中逐页累积横向偏移 */
+    var rect = flow.getBoundingClientRect();
+    var w = rect.width || flow.clientWidth;
+    if(!w || w < 40) w = flow.clientWidth || 40;
+    if(w < 40) w = 40;
+    w = Math.round(w * 1000) / 1000;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translate3d(' + (-page * pageW).toFixed(3) + 'px,0,0)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('Chapter ' + (c+1));
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('Chapter ' + (c+1));
+      var m = noText.match(/^Chapter\s+(.+)$/i);
+      var label = m ? m[1] : noText;
+      if(label.length > 5) label = label.slice(0, 5);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
+  var repagTimer = null, lastW = 0;
+  function repaginate(){
+    var c = currentChapter();
+    var ratio = pages > 1 ? page / (pages - 1) : 0;
+    paginate();
+    if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    else go(Math.round(ratio * (pages - 1)), false);
+    lastW = pageW;
+  }
+  function scheduleRepag(){
+    clearTimeout(repagTimer);
+    repagTimer = setTimeout(repaginate, 160);
+  }
+  window.addEventListener('resize', function(){
+    var nw = flow.getBoundingClientRect().width;
+    if(Math.abs(nw - lastW) < 0.5) return;
+    scheduleRepag();
+  });
+  window.addEventListener('orientationchange', scheduleRepag);
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ scheduleRepag(); });
+  }
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
