@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷四　组织的重力</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷四　组织的重力</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷四 · 分卷本</div><div class="big">组织的重力</div><p class="sub">KPI 如何塑造代码、部门墙如何变成接口、预算周期如何决定架构、外包与招标怎样把技术选择变成合同条款。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,744 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷四 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">KPI 如何塑造代码形状</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">部门墙即接口：康威定律的账单</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">预算周期与技术选择</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">审批链：每一道签字都在增加熵</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">组织的记忆：为什么同一个错误会重复</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>KPI 如何塑造代码形状</h1><div class="ch-rule"></div></div><blockquote><p>代码的形状，是考核表的影子。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷四讨论组织。首先要讲的不是"管理不善"，而是一个更中性的命题：<strong>组织结构会以可预测的方式，在代码里留下自己的形状。</strong></p>
+<p>这一章讲 KPI——不是控诉考核制度，而是把它当成一种"设计约束"，看它如何具体地决定代码长什么样。</p>
+<h2>一、考核什么，代码就长成什么</h2>
+<p>一个具体的推演。假设某团队的核心考核指标是"需求交付数量"。</p>
+<p>那么理性的工程师会做三件事：</p>
+<p>第一，把需求切碎。一个大需求拆成五个小需求，交付数量变成五。这在形式上是合规的，在实质上是数字游戏。</p>
+<p>第二，优先做容易的需求。同样算一个交付，两小时的和两周的没有区别。于是难的需求被无限延后，而难的需求往往正是结构性的（性能、稳定性、数据治理）。</p>
+<p>第三，避免"不产生交付"的工作。重构、测试、文档、清理，全部不产生交付。于是它们被系统性地排除。</p>
+<p>三年后，这个团队的代码库会呈现出一种典型形态：<strong>功能很多、重复很多、没有一处被整理过，任何改动都牵一发动全身。</strong> 而每一个决定都是理性的。</p>
+<h2>二、指标的四条腐蚀路径</h2>
+<p><strong>路径一：可测量性偏差。</strong> 能被测量的，会被优化；不能被测量的，会被忽略。代码质量很难测量，需求数量很容易测量。于是前者让位于后者。</p>
+<p><strong>路径二：局部最优。</strong> 指标通常分配给个人或小组。而代码质量是全局的。于是一个小组"多快好省"地交付，把复杂度推给了下游或未来。</p>
+<p><strong>路径三：时间窗口错配。</strong> 考核周期是季度，技术债的代价是三到五年。任何在季度内看不到收益的投入，都会在考核中被惩罚。</p>
+<p><strong>路径四：指标的可操作性悖论。</strong> 一个指标一旦被当作目标，人们就会找出"满足指标而不满足目的"的方式。这不是道德问题，是任何度量系统都会遇到的规律。</p>
+<h2>三、几种常见的"坏 KPI"及其代码后果</h2>
+<p><strong>"代码行数"</strong> → 冗长的代码、复制粘贴、不肯删代码。后果是体积膨胀。</p>
+<p><strong>"缺陷数量下降"</strong> → 少报缺陷、把缺陷分类成"需求变更"、或者干脆不测。后果是质量问题被隐藏，直到生产环境。</p>
+<p><strong>"上线频率"</strong> → 频繁上小改动、拆碎发布、跳过验证。后果是发布事故率上升。</p>
+<p><strong>"系统可用性 99.9%"</strong> → 小心翼翼地不改动任何东西。后果是技术债冻结，系统表面上稳定，实际上不可演化。</p>
+<p><strong>"人均产出"</strong> → 减少协作、拒绝评审、拒绝带新人。后果是知识孤岛。</p>
+<p>这五个指标没有一个是"坏"的，它们都是在特定情境下合理的。问题在于它们被单独使用时，会把系统推向各自的极端。而组织往往同时用三四个，形成互相抵消的混乱。</p>
+<h2>四、好的指标长什么样</h2>
+<p>好的工程指标有三个特征。</p>
+<p><strong>特征一：成对出现。</strong> 交付速度配可维护性，功能数配下线数，可用性配变更频率。单独一个指标必然被游戏，成对的指标才逼近真实。</p>
+<p><strong>特征二：滞后与先行结合。</strong> 交付数量是滞后指标（结果），代码复杂度是先行指标（原因）。只看滞后，等于只看后视镜。</p>
+<p><strong>特征三：有"不达标也没关系"的空间。</strong> 一个指标如果必须每月达标，它就会变形。指标应该看趋势，而不是看某个月的绝对值。</p>
+<p>按这三个特征，一个可用的工程健康指标集大概是：交付周期（中位数）、变更失败率、恢复时间、代码复杂度趋势、功能净增率。五个指标，三个滞后两个先行，成对约束。</p>
+<h2>五、代码里的 KPI 化石</h2>
+<p>KPI 的影响会留在代码里，而且可以被识别。三种典型的"化石"：</p>
+<p><strong>化石一：为计数而生的空壳。</strong> 一堆只做转发的类、只写日志的函数、只返回常量的接口。它们的共同点是：存在只是为了"有一个东西"。</p>
+<p><strong>化石二：时间戳式命名。</strong> <code>report_2023Q3</code>、<code>v2_new</code>、<code>temp_fix</code>。这些名字记录了当时的考核周期，而不是业务含义。</p>
+<p><strong>化石三：被切碎的业务流程。</strong> 一个完整的流程被拆成五个服务，因为它们分属五个团队的考核范围。每次跨团队调用都要走接口协议，而协议的存在理由不是技术，是组织。</p>
+<p>识别这些化石，就能反推这个组织的考核方式。这是很有用的诊断手段：<strong>如果你想知道一个团队被什么驱动，不必看它的 OKR，看它的代码目录。</strong></p>
+<h2>六、改变指标是政治，不是技术</h2>
+<p>最后要说清楚一件事：改指标比改代码难得多。</p>
+<p>因为指标背后是权力分配。谁被考核，谁就被控制；考核什么，什么就被重视。一个技术负责人提出"我们应该考核可维护性"，实际上是在要求重新分配注意力和预算——这必然会遇到阻力。</p>
+<p>所以这类改变通常不会由技术团队发起成功，它需要更高层的支持，或者一次足够痛的事故。</p>
+<p>这也是本书反复出现的模式：<strong>技术问题的解法往往在组织层面，而组织层面的改变需要一个触发事件。</strong> 理解这一点，能让人少一些"为什么他们不懂"的愤怒，多一些"如何创造触发条件"的策略。</p>
+<h2>七、临界点：指标开始被公开嘲笑</h2>
+<p>第一章的临界点是一个文化信号：</p>
+<p><strong>当团队开始在私下里嘲笑考核指标，但仍然按它行事时，指标已经从管理工具退化成了仪式。</strong></p>
+<p>这个状态比"没有指标"更糟。因为团队既失去了方向的真实性，又保留了对虚假方向的服从。它在消耗所有人的信任，同时不产生任何价值。</p>
+<p>下一章讲一个更硬的结构：部门墙。因为组织不只通过指标影响代码，它还通过边界——而边界会直接变成接口。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>部门墙即接口：康威定律的账单</h1><div class="ch-rule"></div></div><blockquote><p>系统的边界，最终会和组织的边界重合——不是因为它应该，而是因为它便宜。</p><span class="src">—— 康威定律的一种实用解读</span></blockquote>
+<p>康威定律的经典表述是：设计系统的组织，其产出必然是其沟通结构的镜像。</p>
+<p>这句话经常被当作一句机智的观察引用，很少被当作工程约束使用。这一章要把它当作约束：<strong>每一次组织边界，都会在代码里留下一道接口；而每一道接口，都有维护成本。</strong></p>
+<h2>一、接口是边界的具体化</h2>
+<p>组织里有两个团队，各管一半业务。技术上的自然结果是什么？是两套服务、两个数据库、一条接口。</p>
+<p>这条接口不只是技术产物，它是<strong>组织协商的化石</strong>：它规定了谁可以问什么、谁能改什么、出问题时谁负责。它的字段设计往往反映了谈判结果，而不是领域模型。</p>
+<p>所以看一个系统的接口，可以读出这个组织的政治结构。这听起来像隐喻，但它非常实用：<strong>如果你不理解某个接口为什么这么设计，去问"当初是哪两个团队对接的"。</strong></p>
+<h2>二、墙的三种成本</h2>
+<p><strong>成本一：协议成本。</strong> 两个团队要协作，必须约定接口、版本、错误码、超时、重试。这套约定的维护成本，随团队数量呈平方增长——正是第二章讲过的人与人之间的 n(n-1)/2。</p>
+<p><strong>成本二：重复成本。</strong> 每个团队都需要自己的用户管理、权限、日志、监控、发布流水线。因为共享这些东西需要协作，而协作的成本高于重建的成本。于是同一个轮子被造了五次。</p>
+<p><strong>成本三：变更成本。</strong> 一次跨团队的改动，要走两次排期、两次评审、两次发布。而两次之间有时间差，时间差期间系统处于"半新半旧"状态。这是分布式系统里最贵的一种状态。</p>
+<p>三种成本加起来，就是"康威定律的账单"。这张账单不会出现在任何项目预算里，但它每年都在扣款。</p>
+<h2>三、为什么墙会自己长高</h2>
+<p>组织边界不是静态的，它有自我强化的倾向。</p>
+<p><strong>机制一：责任规避。</strong> 一旦有了边界，边界内的问题就是"我们的事"，边界外的问题就是"他们的事"。跨边界的问题会变成"谁来牵头"的争吵，最终往往没人牵头。</p>
+<p><strong>机制二：指标分离。</strong> 每个团队有自己的 KPI（上一章），于是优化目标不同。一个团队优化延迟，一个团队优化成本，两者的最优解往往冲突。</p>
+<p><strong>机制三：信息衰减。</strong> 跨边界的信息要经过转述，而转述会损耗（卷二第三章）。损耗导致误解，误解导致防御，防御导致更厚的边界。</p>
+<p>这三条机制让墙自动长高，而不需要任何人有意为之。</p>
+<h2>四、让边界对齐领域，而不是对齐人头</h2>
+<p>标准的建议是"按业务能力划分团队"，也就是领域驱动设计里的限界上下文与团队结构的对齐。</p>
+<p>这个建议是对的，但它在执行中经常变形，因为有三个现实约束：</p>
+<p><strong>约束一：人的能力不齐。</strong> 按领域划分，可能出现某个领域只有一个人懂的情况。于是为了"人力均衡"，边界被重新画成按人头分。</p>
+<p><strong>约束二：历史包袱。</strong> 现有系统的拆分方式可能已经固定。改团队结构容易，改系统结构难。</p>
+<p><strong>约束三：短期交付压力。</strong> 按领域划分会在短期内降低效率（因为要重新学习、重新协作）。而考核是季度的。</p>
+<p>所以现实中的做法通常是折中：<strong>在边界已经存在的地方，尽量让边界与领域重合；在新建设的地方，按领域划分。</strong> 这是一个渐进策略，它的效果取决于组织愿不愿意持续投入。</p>
+<h2>五、接口设计的三条硬规则</h2>
+<p>如果边界不可避免，那么接口的质量就决定了墙的成本。三条规则：</p>
+<p><strong>规则一：接口要表达意图，不暴露实现。</strong> 一个 <code>POST /orders/{id}/cancel</code> 表达意图；一个 <code>PUT /orders/{id}</code> 带一个 <code>status=9</code> 暴露实现。后者的每一次状态机调整都会破坏调用方。</p>
+<p><strong>规则二：接口要有明确的失败语义。</strong> 什么情况下返回什么错误、是否可重试、幂等性如何。这三件事如果没写清，调用方只能猜，而猜错就会变成脏数据。</p>
+<p><strong>规则三：接口的版本策略要提前定。</strong> 不是"以后再说"，而是第一次发布时就定：是并行版本、还是只增不改、还是允许破坏性变更加通知期。三种都行，但没有策略最糟。</p>
+<p>这三条规则的共同点是：<strong>它们都在为未来的跨团队协作付首付。</strong> 首付很小，但不付的话，利息会很大。</p>
+<h2>六、一个反例：当墙变成产品</h2>
+<p>有些组织把内部接口当成产品来做：有文档、有 SLA、有版本计划、有使用方登记、有下线流程。</p>
+<p>这种做法的成本很高（要专人维护），但它有一个巨大的好处：<strong>它把"跨团队协作"从人际关系问题，变成了契约问题。</strong></p>
+<p>在人际关系模式下，一个团队要改接口，需要"找对方聊聊"，聊得顺就改，聊不顺就拖。在契约模式下，改接口要走变更流程，流程有明确的时间窗口和影响评估。</p>
+<p>后者更慢，但更可预测。而对于复杂系统，可预测性比速度更重要——因为不可预测的协作成本，最终会以"没人敢动"的形式沉淀下来。</p>
+<h2>七、临界点：跨团队改动需要"立项"</h2>
+<p>第二章的临界点是一个流程现象：</p>
+<p><strong>当一次跨团队的接口调整需要单独立项、单独排期、单独审批时，组织的协作成本已经超过了技术成本。</strong></p>
+<p>这个状态的表现是：一个技术上两天的改动，在流程上要走六周。而在这六周里，业务方会不停地问"为什么这么慢"，技术团队会不停地解释"这不是我们能决定的"。</p>
+<p>最终的结局通常是：有人找到一条绕过流程的路（直接改数据库、临时脚本、线下同步），而这条路会成为下一座屎山的第一块砖。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>预算周期与技术选择</h1><div class="ch-rule"></div></div><blockquote><p>架构是资本支出的函数。</p><span class="src">—— 本章命题</span></blockquote>
+<p>这一章讲一个很少被技术讨论触及的维度：钱是怎么花的，以及花钱的节奏如何决定技术选择。</p>
+<p>结论：<strong>大部分"错误的技术决策"，在当时都是正确的财务决策。</strong> 不理解这一点，就无法理解为什么烂架构能活这么久。</p>
+<h2>一、两种钱：资本支出与运营支出</h2>
+<p>财务上，技术投入分两类。</p>
+<p><strong>资本支出（CapEx）：</strong> 一次性大额投入，形成资产，按年折旧。自建机房、买软件许可、一次性重构，通常归这里。</p>
+<p><strong>运营支出（OpEx）：</strong> 持续的小额支出，计入当期成本。云服务、SaaS 订阅、运维人力，通常归这里。</p>
+<p>这个分类看起来是会计问题，实际深刻影响技术选择。</p>
+<p><strong>资本支出需要立项。</strong> 立项需要论证回报、需要审批、需要占用年度预算。一次"花三个月重构"的请求，要和一个"新建数据中心"的请求竞争同一笔钱。</p>
+<p><strong>运营支出不需要立项。</strong> 每月多花两千块云费，走的是部门日常预算，几乎没人审。于是一个缓慢膨胀的成本，可以在五年内无人察觉。</p>
+<p>这两个方向的合力，形成一个非常稳定的倾向：<strong>组织倾向于选择 OpEx 方案，避免 CapEx 方案。</strong> 不是因为 OpEx 更便宜，而是因为它的决策成本低。</p>
+<h2>二、为什么"先上云"常常是对的，也常常是错的</h2>
+<p>上云是 OpEx 的典型。它的好处很真实：不需要一次性投入、不需要运维团队、可以快速扩容。</p>
+<p>它的坏处也很真实：长期成本可能远高于自建，而且一旦规模上去，迁移成本极高（供应商锁定）。</p>
+<p>但真正有意思的是决策机制：<strong>上云的决定，往往不是由 TCO（总拥有成本）算出来的，而是由"哪个方案今年不用申请预算"决定的。</strong></p>
+<p>这解释了一个常见现象：一个公司用了五年云，算下来比自建贵了三倍，但没有人提议迁移。因为迁移需要一大笔 CapEx，而当年的预算已经排满；而继续用云的 OpEx，每个月都在"正常"地发生。</p>
+<p><strong>沉没的不是成本，是决策的机会。</strong></p>
+<h2>三、年度预算如何制造"年底冲刺"</h2>
+<p>预算周期还有一个更隐蔽的后果：<strong>它把工作节奏强行同步到了日历上。</strong></p>
+<p>典型表现：</p>
+<ul><li>年初预算刚批，钱多事少，团队开始做"重要不紧急"的事。</li><li>年中预算执行过半，发现花不完，开始找项目花钱（"年底前必须花完"）。</li><li>年末预算将尽，所有新需求被推迟到明年，团队进入"维持状态"。</li></ul>
+<p>这个节奏与技术工作的节奏完全不匹配。技术工作需要连续性：一个重构做一半停下，比不做更糟，因为它留下一个中间态。</p>
+<p>于是出现一种典型现象：<strong>每年第四季度，代码库的状态最差。</strong> 因为大量的半成品、临时方案、赶工代码都堆在那时，而它们要等到第二年才可能被整理——如果那时候还记得的话。</p>
+<h2>四、外包的账：便宜的单价，昂贵的总价</h2>
+<p>外包是 CapEx/OpEx 决策的一个变种，值得单独讲。因为它把"技术选择"变成了"采购选择"。</p>
+<p>外包的账面优势很明显：单价可控、人力可伸缩、不需要长期养人。</p>
+<p>它的隐性成本也很明显，而且几乎总是被低估：</p>
+<p><strong>成本一：知识不落地。</strong> 外包团队交付代码，但不交付理解。合同结束时，知识随人离开。这直接对应卷三的"知识半衰期"——外包把半衰期压缩到了合同期。</p>
+<p><strong>成本二：接口税。</strong> 甲方与乙方之间的沟通成本、需求变更成本、验收成本，通常占项目总成本的 20% 到 40%。</p>
+<p><strong>成本三：架构妥协。</strong> 外包方的最优策略是"按合同交付"，而不是"按长期可维护交付"。合同没写的东西（测试、文档、抽象），通常不会做。</p>
+<p><strong>成本四：退出成本。</strong> 换供应商的代价极高，因为新供应商要重新理解系统。于是甲方被锁定，议价能力逐年下降。</p>
+<p>这四条加起来，就是"便宜的单价，昂贵的总价"。而这个总价，往往在第三年才显形——那时签合同的人已经不在原岗位了。</p>
+<h2>五、招投标：当架构成为评分项</h2>
+<p>在政府和大企业项目里，技术方案要通过招标评审。评审通常是打分制：功能满足度、价格、案例、团队资质、技术方案。</p>
+<p>这个机制有一个结构性缺陷：<strong>评分项倾向于可展示的东西，而不是可维护的东西。</strong></p>
+<p>于是投标方会写：支持微服务、支持容器化、支持多租户、支持国产化适配。这些词在评分表上是加分项，在实现上是成本项。</p>
+<p>而"代码质量"、"测试覆盖"、"文档完整"这些真正决定长期成本的东西，很难写进评分表，因为它们无法在评标的两小时内被验证。</p>
+<p>结果是可以预测的：<strong>中标方案往往是最会写的，不是最会做的。</strong> 而项目的真实质量，要等到两年后才被知道。</p>
+<p>这也是为什么很多"数字化转型"项目最终变成了遗留系统——不是执行不力，而是采购机制在结构上奖励了错误的方案。</p>
+<h2>六、给技术负责人的三条财务常识</h2>
+<p>技术人员通常不学财务，但不懂财务就无法参与决策。三条够用的常识：</p>
+<p><strong>常识一：问"这笔钱记在哪个科目"。</strong> 同一个方案，记在 CapEx 还是 OpEx，决定了它能不能被批准、由谁批准、什么时候批准。这不是钻空子，是理解决策路径。</p>
+<p><strong>常识二：算三年，不算一年。</strong> 一年的账永远偏向 OpEx；三年的账才看得见自建的优势。任何技术选型，至少算三年。</p>
+<p><strong>常识三：把"维护"写进预算。</strong> 一个新系统上线，它的维护成本通常是建设成本的 15% 到 25% 每年。如果预算里只有建设费，那么这个系统从第一天起就在透支。</p>
+<p>第三条是最容易被忽略的，也是最容易造成屎山的：<strong>没有维护预算的系统，只能用"不维护"的方式运行。</strong></p>
+<h2>七、临界点：维护预算为零</h2>
+<p>第三章的临界点是一个数字：</p>
+<p><strong>当系统年度维护预算为零，而它仍在承载核心业务时，这个系统已经进入了"只靠运气运行"的状态。</strong></p>
+<p>零维护预算的含义不是"不花钱"，而是"所有维护都以临时抢修的形式发生"——不规划、不测试、不留档。这种模式能撑很久，因为大部分时间系统是安静的；但它积累的每一笔债，都会在某个时刻集中到期。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>审批链：每一道签字都在增加熵</h1><div class="ch-rule"></div></div><blockquote><p>流程的目的是降低风险，副产品是降低可能性。</p><span class="src">—— 本章命题</span></blockquote>
+<p>这一章讲一个几乎所有人都讨厌、但很少有人认真分析的东西：审批。</p>
+<p>常见的抱怨是"流程太慢"。这个抱怨是对的，但它没有说出最重要的一点：<strong>审批不是中性的过滤器，它会改变被过滤的东西的形状。</strong></p>
+<h2>一、审批在结构上做什么</h2>
+<p>一个审批节点的功能是：让某个人对某件事说"可以"。</p>
+<p>要做到这一点，必须满足三个条件：</p>
+<ol><li>审批人能看到足够的信息来判断；</li><li>审批人有能力判断；</li><li>审批人有动力判断（即他的利益与判断结果相关）。</li></ol>
+<p>现实中的审批往往三个条件都不满足：信息是被摘要过的、审批人不在这个领域、审批人的唯一动力是"别出事"。</p>
+<p>当三个条件都不满足时，审批退化为<strong>风险转移仪式</strong>：它的真实功能不是提高决策质量，而是让决策的责任变得分散。</p>
+<h2>二、签字如何稀释责任</h2>
+<p>一个反直觉的结论：<strong>审批链越长，每个节点的实际责任感越弱。</strong></p>
+<p>原因很简单：如果有五个人签字，每个人都会想"如果有问题，前面的人应该已经发现了"。这是一种责任分散，社会心理学里叫旁观者效应。</p>
+<p>而更糟的是，签字的人在心理上获得了一种"我已经尽责"的满足感。他签了字，就不再关心后续。于是审批不仅没有增加把关，反而<strong>降低了对结果的关注</strong>。</p>
+<h2>三、审批如何改变被审批的对象</h2>
+<p>这是本章的核心：审批会塑造提交物的形态。</p>
+<p>如果审批要求"必须有三页说明"，那么提交者会写三页说明，即使这件事本来只需要一句话。</p>
+<p>如果审批要求"必须有测试报告"，那么提交者会生成一份测试报告，即使测试是形式化的。</p>
+<p>如果审批要求"必须有风险评估"，那么提交者会写"风险可控"，因为写"有风险"会导致更多审批。</p>
+<p>这三条合起来，产生一个稳定结果：<strong>所有提交物都在向"最容易被批准"的方向优化，而不是向"最真实"的方向优化。</strong></p>
+<p>久而久之，审批链看到的全是经过优化的材料，它失去了识别风险的能力——因为它从来没有见过真实的样子。</p>
+<h2>四、熵的角度</h2>
+<p>为什么说"每一道签字都在增加熵"？</p>
+<p>一道审批，本质上是一次<strong>信息压缩</strong>：复杂的技术现实被压缩成一份可判断的材料。而压缩必然丢失信息（卷二第三章讲过）。</p>
+<p>丢失的信息不会消失，它会留在系统里成为"未被记录的判断"。当问题发生时，这些判断无法被追溯，于是系统进入一个状态：<strong>没有人知道当初为什么这么决定，但所有人都在执行这个决定。</strong></p>
+<p>这就是熵：可选择的状态数增加了，而系统的有序性下降了。审批表面上增加了控制，实际上增加了"无法解释的既成事实"。</p>
+<h2>五、什么情况下审批是有效的</h2>
+<p>不是所有审批都无用。有效的审批有三个特征。</p>
+<p><strong>特征一：审批人有真实的信息。</strong> 他看过代码、跑过系统、处理过相关事故。而不是只看一份摘要。</p>
+<p><strong>特征二：审批是低成本的。</strong> 一次审批如果只需要五分钟，人们就愿意认真做；如果需要两小时填表，人们就会敷衍。</p>
+<p><strong>特征三：审批有明确的失败后果。</strong> 如果审批人签了字、出了问题、他要承担后果，那么他会认真。如果没有后果，他就是橡皮图章。</p>
+<p>按这三个特征，大部分审批都可以被删除，只有少数应该被保留——而保留的那少数，应该被加强，不是被稀释。</p>
+<h2>六、替代方案：不是减少审批，是改变审批的对象</h2>
+<p>一个常见的错误改革是"减少审批节点"。它通常带来两个后果：短期效率提升，然后出一次事故，然后审批又回来了，而且更多。</p>
+<p>更有效的改革是改变审批的对象：<strong>从"审批每一次变更"，转向"审批变更的能力"。</strong></p>
+<ul><li>不是每次上线都要审批，而是审批"这个团队有没有能力安全上线"（有自动化测试、有灰度、有回滚、有监控）。</li><li>不是每次改数据库要审批，而是审批"这套迁移方案是否可逆、是否有演练"。</li><li>不是每个需求要审批，而是审批"这类需求的边界与验收标准"。</li></ul>
+<p>这个转变的本质是：<strong>把一次性的风险判断，变成持续的能力建设。</strong> 前者的成本随变更次数线性增长，后者的成本是一次性的。</p>
+<p>它也是 DevOps 运动的核心逻辑之一：信任不是靠签字获得的，是靠可验证的能力获得的。</p>
+<h2>七、临界点：审批变成"找对人"</h2>
+<p>第四章的临界点是一个日常现象：</p>
+<p><strong>当大家开始研究"这件事找谁签能最快通过"，而不是"这件事该怎么做才对"时，审批已经变成了寻路游戏。</strong></p>
+<p>这个状态的标志是：组织里出现了"流程专家"——他们不解决问题，只解决流程。他们的存在本身，就是流程失效的证明。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>组织的记忆：为什么同一个错误会重复</h1><div class="ch-rule"></div></div><blockquote><p>复盘报告写得很好，然后被放进了一个没有人打开的文件夹。</p><span class="src">—— 本章命题</span></blockquote>
+<p>组织会犯错误，这很正常。不正常的是：<strong>同一个错误，在同一个组织里，每隔三四年就重演一次。</strong></p>
+<p>这一章分析"组织记忆"——不是存储，而是"能不能在下一次做出不同选择"。</p>
+<h2>一、组织记忆的三个层次</h2>
+<p><strong>层次一：记录。</strong> 有没有写下来？事故报告、复盘文档、决策记录。这一层最容易做到，也最没用——因为记录不等于记忆。</p>
+<p><strong>层次二：检索。</strong> 需要的时候能不能找到？大多数组织的记录躺在共享盘里，按年份分文件夹，没有任何标签。当下一次相似问题出现时，没有人会想到去翻三年前的文件夹。</p>
+<p><strong>层次三：行为改变。</strong> 记录和检索最终有没有改变决策？这是唯一有意义的一层。而它通常只发生在一个条件下：<strong>当事人还在。</strong></p>
+<p>三个层次里，大多数组织只做到第一层，然后以为自己有了记忆。</p>
+<h2>二、复盘为什么会失效</h2>
+<p>复盘是组织记忆的标准工具，但它有四个结构性缺陷。</p>
+<p><strong>缺陷一：归因于个人。</strong> 复盘倾向于得出"某人操作失误"的结论，因为这是最容易写的。但个人失误是症状，不是原因。归因于个人会让系统保持不变，只换掉一个人。</p>
+<p><strong>缺陷二：结论太抽象。</strong> "加强测试"、"提高警惕"、"完善流程"，这类结论无法执行，也无法验证。它们让复盘看起来有产出，实际上什么也没改变。</p>
+<p><strong>缺陷三：没有责任人。</strong> 复盘的改进项通常不进入任何人的考核，于是它们和所有"重要不紧急"的事一样，被无限推迟。</p>
+<p><strong>缺陷四：不允许说真话。</strong> 如果复盘的结论会指向管理层决策（比如"是人手不足导致的"），那么它通常不会被写下来。于是复盘系统性地避开了最重要的原因。</p>
+<p>四个缺陷叠加，复盘就变成了仪式：大家坐在一起，把责任分配到"流程"上，然后散会。</p>
+<h2>三、什么样的复盘会真的改变行为</h2>
+<p>有效的复盘有三个特征。</p>
+<p><strong>特征一：结论是"可验证的机制"，不是"注意事项"。</strong> 不是"要小心并发"，而是"所有涉及库存扣减的接口必须走同一个加锁入口，且该入口有集成测试"。前者是愿望，后者是机制。</p>
+<p><strong>特征二：改进项有名字和日期。</strong> 每一条改进都要挂一个人、一个时间。没有名字的改进等于没有。</p>
+<p><strong>特征三：复盘被后续复盘引用。</strong> 下一次相似事故的复盘，第一页应该写"这与 2023 年 7 月的事故有何异同"。如果没有人做这个引用，说明记忆断了。</p>
+<p>第三条是最有力的检验：<strong>一个组织的记忆是否活着，看它的复盘是否互相引用。</strong></p>
+<h2>四、技术手段：把记忆写进系统</h2>
+<p>组织记忆最可靠的形式，不是文档，而是<strong>系统本身的行为</strong>。</p>
+<ul><li>一次数据丢失事故之后，如果备份恢复演练变成了季度例行任务，那记忆就活着。</li><li>一次配置错误之后，如果配置改成了代码化、可评审、可回滚，那记忆就活着。</li><li>一次权限越界之后，如果权限模型做了最小化改造，那记忆就活着。</li></ul>
+<p>反之，如果事故之后的动作只是"发了一封全员邮件"，那记忆在邮件发出的那一刻就开始蒸发了。</p>
+<p>这个原则可以总结成一句话：<strong>把教训写进流程和代码，而不是写进 PPT。</strong> 因为流程会被执行，代码会被运行，而 PPT 只会被归档。</p>
+<h2>五、为什么"换人"解决不了问题</h2>
+<p>一个常见的组织反应是：出了大事，换掉负责人。</p>
+<p>这个动作有心理上的必要性（组织需要一个交代），但它几乎从不解决问题。原因是：导致事故的结构没有变，新来的人会在同样的约束下做出同样的选择。</p>
+<p>更糟的是，换人会<strong>破坏记忆</strong>。因为最了解那次事故的人走了，剩下的记录没人能解读。</p>
+<p>真正有效的做法是"换结构，不换人"：改流程、改工具、改权限、改考核。这些才是让同一个人做出不同选择的办法。</p>
+<h2>六、临界点：复盘报告没人读</h2>
+<p>第五章的临界点很简单：</p>
+<p><strong>当一次事故的复盘报告，在发布后的一个月内没有被任何人打开过，这个组织就没有记忆。</strong></p>
+<p>而一个没有记忆的组织，注定会把每一座屎山重新堆一遍——只是换了一批人，换了一套技术名词。</p>
+<p>卷四到这里结束。它讲了组织如何通过指标、边界、预算、审批、记忆这五个通道，把自身的形状压进代码里。</p>
+<p>卷五开始处理技术本身：架构。不是讲"好的架构长什么样"，而是讲"每一种架构怎么烂"。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷四　组织的重力</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷四　·　5 章　·　约 9,744 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 9,744 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
