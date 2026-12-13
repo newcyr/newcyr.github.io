@@ -747,9 +747,13 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function paginate(){
     flow.style.transition = 'none';
-    flow.style.transform = 'translateX(0)';
-    var w = Math.round(flow.clientWidth);
+    flow.style.transform = 'translate3d(0,0,0)';
+    /* 用小数宽度，避免整数取整在多列分页中逐页累积横向偏移 */
+    var rect = flow.getBoundingClientRect();
+    var w = rect.width || flow.clientWidth;
+    if(!w || w < 40) w = flow.clientWidth || 40;
     if(w < 40) w = 40;
+    w = Math.round(w * 1000) / 1000;
     pageW = w;
     flow.style.columnWidth = w + 'px';
     void flow.offsetHeight;
@@ -789,7 +793,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function render(animate, dir){
     page = Math.max(0, Math.min(pages - 1, page));
-    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    flow.style.transform = 'translate3d(' + (-page * pageW).toFixed(3) + 'px,0,0)';
     pgCur.textContent = page + 1;
     progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
     if(animate && dir){
@@ -960,6 +964,30 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   window.addEventListener('load', function(){ bootJump(); });
   setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
+  var repagTimer = null, lastW = 0;
+  function repaginate(){
+    var c = currentChapter();
+    var ratio = pages > 1 ? page / (pages - 1) : 0;
+    paginate();
+    if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    else go(Math.round(ratio * (pages - 1)), false);
+    lastW = pageW;
+  }
+  function scheduleRepag(){
+    clearTimeout(repagTimer);
+    repagTimer = setTimeout(repaginate, 160);
+  }
+  window.addEventListener('resize', function(){
+    var nw = flow.getBoundingClientRect().width;
+    if(Math.abs(nw - lastW) < 0.5) return;
+    scheduleRepag();
+  });
+  window.addEventListener('orientationchange', scheduleRepag);
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ scheduleRepag(); });
+  }
 
   window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
 })();
