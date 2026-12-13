@@ -132,7 +132,9 @@ h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
 h1{font-size:1.66em;margin:0 0 22px;letter-spacing:-.01em;line-height:1.24}
 .ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
 h2{font-size:1.06em;margin:2.1em 0 .8em;letter-spacing:.01em;break-after:avoid;font-weight:700}
-h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h2::before{display:none}
+h2{text-transform:uppercase;letter-spacing:.1em;font-size:.9em;color:var(--ink-soft)}
+h2+p{margin-top:0}
 h3{font-size:.98em;margin:1.5em 0 .55em;color:var(--ink-soft);break-after:avoid;font-style:italic;font-weight:600}
 p{margin:0 0 .95em;text-indent:0;orphans:2;widows:2}
 p.plain{text-indent:0}
