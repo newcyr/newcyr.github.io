@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷六　测试的幻觉</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷六　测试的幻觉</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷六 · 分卷本</div><div class="big">测试的幻觉</div><p class="sub">覆盖率是一种可以伪造的安全感：假测试、脆测试、环境债务、CI 的表演，以及&quot;我们一直这么发版&quot;的代价。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 8,758 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷六 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">覆盖率的神话</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">假测试：那些永远通过的东西</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">环境债务：在我机器上是好的</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">CI 的表演与发布的仪式</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">事故：测试没抓到的那一类</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>覆盖率的神话</h1><div class="ch-rule"></div></div><blockquote><p>行覆盖率高，只说明这些行被跑过，不说明它们被验证过。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷六讲测试。在所有质量手段里，测试是最被信任的——也正因如此，它最容易被伪造。</p>
+<p>第一站是覆盖率，因为它是最常被当作 KPI 的测试指标，也是最容易骗人的。</p>
+<h2>一、覆盖率测的是什么</h2>
+<p>覆盖率有四种常见口径：</p>
+<p><strong>行覆盖：</strong> 这一行代码被执行过吗？ <strong>分支覆盖：</strong> 这个 if 的两条路都走过吗？ <strong>路径覆盖：</strong> 所有分支组合都走过吗？（几乎不可能达到） <strong>条件覆盖：</strong> 复合条件里的每个子条件都取过真假吗？</p>
+<p>四种口径的严格程度依次上升，而工程中最常用的是最弱的两种。</p>
+<p>关键在于：<strong>它们全都只测"执行"，不测"断言"。</strong></p>
+<p>一段代码被执行但没有任何断言，覆盖率会把它算作已覆盖，而它实际上一行都没有被验证。这就是覆盖率的根本缺陷——<strong>它统计的是"到达"，不是"检查"。</strong></p>
+<h2>二、一个可以骗过 100% 覆盖率的测试</h2>
+<p>举一个极端的例子。假设有一个函数：</p>
+<p>``<code> def divide(a, b): return a / b </code>``</p>
+<p>下面这个测试可以达到 100% 行覆盖：</p>
+<p>``<code> def test_divide(): divide(4, 2) </code>``</p>
+<p>它没有任何断言。测试永远是绿的。而如果有人把 <code>a / b</code> 改成 <code>a * b</code>，测试仍然是绿的。</p>
+<p>这不是虚构，这是覆盖率导向下最常见的产物：<strong>为了提升数字而写的测试。</strong></p>
+<p>更微妙的一种是"断言了不该断言的东西"：</p>
+<p>``<code> assert divide(4, 2) is not None </code>``</p>
+<p>它看起来有断言，实际上什么也没验证。</p>
+<h2>三、覆盖率为什么会被追</h2>
+<p>覆盖率之所以流行，是因为它有三个"管理上"的优点：</p>
+<ol><li>它是一个数字，可以排名、可以比较、可以画趋势。</li><li>它容易被工具自动生成，不需要人判断。</li><li>它给人一种"质量在提升"的确定感。</li></ol>
+<p>这三条都是管理上的优点，没有一条是工程上的优点。</p>
+<p>而它一旦成为指标，就会出现古德哈特效应：<strong>当覆盖率成为目标，它就不再是覆盖率的度量。</strong></p>
+<p>具体表现有三种：写无断言的测试、用 <code>@Ignore</code> 跳过难测的代码、把难测的代码标记为"不统计"（比如排除 DTO 和配置类，这本身是合理的，但会被滥用）。</p>
+<h2>四、覆盖率什么时候是有用的</h2>
+<p>它不是一无是处。它有三种正当用法。</p>
+<p><strong>用法一：发现死代码。</strong> 覆盖率报告里那些 0% 的行，往往是从未被执行的死代码。这是覆盖率最实在的价值——它是死代码探测器。</p>
+<p><strong>用法二：发现未测区域。</strong> 一个模块的覆盖率从 80% 掉到 40%，说明有大量新代码没被测试。这是一个有用的信号，但它是"变化信号"，不是"绝对水平"。</p>
+<p><strong>用法三：作为下限而非目标。</strong> "核心模块不低于 70%" 作为一条红线是合理的；"全公司提升到 90%" 作为目标是有害的。</p>
+<p>关键区别在于：<strong>下限是用来发现异常的，目标是被优化（也就是被操纵）的。</strong></p>
+<h2>五、比覆盖率更值得看的四个指标</h2>
+<p>如果允许看四个测试指标，我会选这四个。</p>
+<p><strong>指标一：变更-测试比。</strong> 每一次代码改动，伴随了多少测试代码的改动？这个比例长期低于 0.3，说明测试跟不上代码。</p>
+<p><strong>指标二：变异存活率。</strong> 用变异测试工具（如 PIT、Stryker）自动修改代码，看测试能否发现。这个指标直接测量"测试的鉴别力"，比覆盖率可靠得多，但计算成本高。</p>
+<p><strong>指标三：逃逸缺陷率。</strong> 有多少缺陷是被用户或线上发现的，而不是被测试发现的？这是唯一真正重要的指标。</p>
+<p><strong>指标四：测试运行时间。</strong> 一次全量测试跑多久？超过十分钟，人们就会跳过它；超过一小时，它就在事实上不存在。</p>
+<p>第四个指标尤其重要，因为它是所有测试实践的前提：<strong>一个跑不动的测试套件，无论设计多好，都等于零。</strong></p>
+<h2>六、测试的真问题不是数量，是设计</h2>
+<p>一个团队问"我们该写多少测试"，通常已经走偏了。正确的问题是：<strong>我们最怕什么坏掉？</strong></p>
+<p>这个问题的答案，决定了测试的重心：</p>
+<ul><li>怕数据错 → 测试业务规则的边界值，而不是 CRUD。</li><li>怕流程卡 → 测试状态机的所有非法转换。</li><li>怕集成坏 → 测试契约，而不是内部实现。</li><li>怕性能塌 → 测试负载曲线，而不是单元覆盖率。</li></ul>
+<p>一个健康的测试套件是"金字塔+例外"：大量的快速单元测试、少量的集成测试、极少的端到端测试，加上针对具体风险的专项测试（契约测试、混沌测试、负载测试）。</p>
+<p>而一个病态的测试套件，通常是"倒金字塔"或者"冰山"：大量缓慢脆弱的端到端测试，少量的单元测试，以及一堆被禁用的测试。</p>
+<h2>七、临界点：测试变成了上线前的仪式</h2>
+<p>第一章的临界点：</p>
+<p><strong>当团队在发布前"跑一遍测试"，但没有人真的看结果，只是确认它"没红"时，测试已经从质量保障退化成了仪式。</strong></p>
+<p>这个状态的特征是：测试失败时会重跑，重跑失败会跳过，跳过之后会上线。它不产生任何保护，只产生一种"我们测过了"的心理安慰。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>假测试：那些永远通过的东西</h1><div class="ch-rule"></div></div><blockquote><p>一个永远通过的测试，和一个从不存在的测试，区别只在于它占用了多少构建时间。</p><span class="src">—— 本章命题</span></blockquote>
+<p>上一章讲覆盖率，这一章讲更具体的东西：那些看起来是测试、实际上不测任何东西的代码。</p>
+<p>我把它们分成五种。识别它们，比写更多测试更有价值。</p>
+<h2>一、五种假测试</h2>
+<p><strong>第一种：无断言的测试。</strong> 只调用，不断言。它验证"代码不抛异常"，而大多数代码在大多数输入下都不抛异常。这种测试的通过率接近 100%，鉴别力接近 0。</p>
+<p><strong>第二种：同义反复的测试。</strong> 断言的是实现而不是行为。比如测试一个排序函数，断言它调用了 <code>compare</code> 三次。实现一改，测试就红；行为错了，测试还是绿。</p>
+<p><strong>第三种：过度 mock 的测试。</strong> 把所有依赖都 mock 掉，包括数据访问、时间、随机数、外部服务。最后测试的是"mock 之间的协作"，而不是"系统是否做对了事"。这类测试非常常见，因为它们跑得快、写起来省事、永远不会因为环境问题挂掉——也永远不会发现真问题。</p>
+<p><strong>第四种：永远为真的断言。</strong> <code>assert result is not None</code>、<code>assert len(list) &gt;= 0</code>、<code>assertTrue(true)</code>。它们的存在往往是为了让某个覆盖率工具满意。</p>
+<p><strong>第五种：被跳过的测试。</strong> <code>@Ignore</code>、<code>skip</code>、注释掉的测试。它们在统计里有时仍然被计入"测试数量"，但实际上从不执行。</p>
+<h2>二、为什么假测试会大量出现</h2>
+<p>不是因为工程师不专业，而是因为三个结构性原因。</p>
+<p><strong>原因一：测试的验收标准是"存在"，不是"有效"。</strong> 代码评审时，看到有测试文件，通常就通过了。没有人会去检查断言是否有效——那需要理解业务，成本很高。</p>
+<p><strong>原因二：真测试难写。</strong> 写一个能发现真问题的测试，需要构造真实数据、理解边界、控制时间与并发。而写一个假测试只需要三行。</p>
+<p><strong>原因三：假测试不会让人难受。</strong> 真测试会红，红了要修，修的时候可能发现设计有问题。假测试永远绿，它让人安心。</p>
+<p>这三条加起来，形成一个稳定的均衡：<strong>假测试的成本低、收益（形式上的合规）高、风险（被发现）低。</strong></p>
+<h2>三、假测试的真实代价</h2>
+<p>假测试不是"没有帮助"，它是负资产。三个代价。</p>
+<p><strong>代价一：占用构建时间。</strong> 一个跑得慢但没用的测试，会让整个测试套件变慢，进而让人们不愿跑测试。</p>
+<p><strong>代价二：制造虚假信心。</strong> 这是最贵的。团队以为被测住了，于是在发布时不再谨慎。而当事故发生时，第一反应是"测试怎么没抓到"，然后发现测试从来没打算抓。</p>
+<p><strong>代价三：阻碍重构。</strong> 过度 mock 的测试与实现强耦合，任何重构都会让它们大面积变红。于是团队学到的是"不要重构"，而不是"测试该改"。</p>
+<p>这三种代价有一个共同点：它们都是<strong>通过"看起来有测试"这个表象</strong>产生的。假测试的危害不在于它无效，而在于它有效地说服了人们。</p>
+<h2>四、如何识别假测试</h2>
+<p>四个可操作的检查动作。</p>
+<p><strong>动作一：变异测试。</strong> 工具自动修改代码（把 <code>&gt;</code> 改成 <code>&gt;=</code>、把 <code>+</code> 改成 <code>-</code>），看测试能否发现。存活率高的模块，测试是假的。</p>
+<p><strong>动作二：删掉实现，看测试是否还绿。</strong> 抽取一个小函数，把它的返回值改成常量，跑测试。如果全绿，说明测试没有验证它。</p>
+<p><strong>动作三：看断言里的值。</strong> 如果断言里全是 <code>not null</code>、<code>is not empty</code>、<code>size &gt; 0</code>，那基本没有验证业务。好的断言里应该有具体的业务值。</p>
+<p><strong>动作四：看 mock 的数量。</strong> 一个测试 mock 了五个依赖，它测的就不是这个类，而是这个类与五个 mock 的约定。这种测试的价值仅限于"防止接口改动"。</p>
+<h2>五、怎么写一个真的测试</h2>
+<p>真测试有三个特征。</p>
+<p><strong>特征一：它测行为，不测实现。</strong> 输入是什么、输出是什么、副作用是什么。不关心内部调用了谁。</p>
+<p><strong>特征二：它会在实现出错时红。</strong> 这是唯一的检验标准。一个测试如果不能因为错误而红，它就不是测试。</p>
+<p><strong>特征三：它的失败信息能指向原因。</strong> 一个好的失败信息是"期望订单状态为 PAID，实际为 CREATED，订单号 123"，而不是"assertion failed"。</p>
+<p>按这三个特征，一个好测试通常比一个假测试长，但比它值钱得多。</p>
+<h2>六、测试的分布：该在哪一层写</h2>
+<p>一个实用的分配原则：<strong>在能验证行为的最底层写。</strong></p>
+<ul><li>纯逻辑（计算、规则、状态转换）→ 单元测试。快、稳、定位准。</li><li>跨模块协作（数据库、消息、文件）→ 集成测试。慢一些，但能发现契约问题。</li><li>关键用户路径 → 端到端测试。少量，只覆盖最重要的三条路。</li></ul>
+<p>这个分配的反面是"全用端到端测"：写起来爽（因为它模拟真实用户），跑起来慢，挂起来查不出原因，最后没人维护。</p>
+<h2>七、临界点：测试红了先重跑</h2>
+<p>第二章的临界点：</p>
+<p><strong>当测试失败的第一反应是"重跑一次看看"，而不是"看看哪里错了"时，测试的可信度已经归零。</strong></p>
+<p>这个习惯一旦形成，测试就从"信号"变成了"噪声"。而人对噪声的处理方式，最终一定是忽略。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>环境债务：在我机器上是好的</h1><div class="ch-rule"></div></div><blockquote><p>一个环境如果无法被重建，它就不是环境，是遗产。</p><span class="src">—— 本章命题</span></blockquote>
+<p>在所有技术债里，环境债是最容易被忽视的一种——因为它不在代码里，也不在任何人的待办清单上，它藏在服务器、配置、凭证和"老王知道怎么弄"里。</p>
+<p>这一章讲它的形态、成本，以及为什么它比代码债更致命。</p>
+<h2>一、环境债的五种形态</h2>
+<p><strong>形态一：手工配置。</strong> 服务器上的参数、Nginx 的一段规则、一个定时任务，没有人记得是怎么加上去的。它们不在任何代码库里。</p>
+<p><strong>形态二：配置漂移。</strong> 三台服务器，配置不同。因为改的时候只改了一台，或者改了之后被重启覆盖。</p>
+<p><strong>形态三：幽灵依赖。</strong> 系统依赖一个不在依赖清单里的东西：某个系统库、某个全局安装的工具、某个环境变量、某个 DNS 记录。</p>
+<p><strong>形态四：只能重建一次的环境。</strong> 环境的重建步骤从未被完整执行过第二次。所有的"应该可以"都没有被验证。</p>
+<p><strong>形态五：凭证与密钥的手工管理。</strong> 密码写在文档里、密钥在某个人的电脑上、证书到期日没有人跟踪。</p>
+<p>这五种形态的共同点是：<strong>它们都不是"代码"，因此不在代码评审、测试、版本控制的覆盖范围内。</strong></p>
+<h2>二、环境债怎么收钱</h2>
+<p><strong>收钱方式一：不可复现的故障。</strong> 一个 bug 在测试环境不复现，在生产出现。排查时间从一小时变成一天，因为两个环境不同。</p>
+<p><strong>收钱方式二：上线慢。</strong> 每次上线需要十步手工操作，每步都可能出错。于是上线变成高风险动作，进而变成低频动作，进而变成大批量动作——而大批量动作风险更高。</p>
+<p><strong>收钱方式三：新人成本。</strong> 一个新环境搭建需要三天，而且总要找老人帮忙。这三天乘以招聘人数，再乘以流动率，是一笔持续支出。</p>
+<p><strong>收钱方式四：灾难恢复失败。</strong> 备份恢复了，但服务起不来，因为环境没被记录。这种情况在真实事故中非常常见——<strong>备份的是数据，不是环境。</strong></p>
+<p><strong>收钱方式五：安全漏洞。</strong> 一个忘记删除的测试账号、一个没有到期的旧证书、一个默认密码。它们不会被任何代码扫描发现。</p>
+<h2>三、为什么环境债总被推到后面</h2>
+<p>因为它的收益是"未来的某一天不会出事"，而它的成本是"现在要停下来做一件不出活的事"。</p>
+<p>更麻烦的是，环境债的收益是<strong>不可见的</strong>：修好之后，什么都不会发生。而代码债修好之后，至少能看到"改动变快了"。</p>
+<p>还有一个结构性原因：环境通常归运维或平台团队管，而它的使用者是业务团队。成本与收益不在同一个账本上，于是谁都不愿意先投入。</p>
+<h2>四、基础设施即代码：能解决什么，不能解决什么</h2>
+<p>IaC（Infrastructure as Code）是环境债的标准解法：把环境用代码描述，可版本化、可评审、可重建。</p>
+<p>它能解决：</p>
+<ul><li>配置漂移（因为环境由代码生成，不手工改）</li><li>不可复现（因为可以随时重建）</li><li>文档缺失（因为代码就是文档）</li><li>审计（因为变更都在版本历史里）</li></ul>
+<p>它不能解决：</p>
+<ul><li>遗留系统的环境（它们可能根本无法被声明式描述）</li><li>状态数据（数据库、文件、消息，这些不在 IaC 的范畴）</li><li>人的习惯（有人仍然会 SSH 上去改东西）</li></ul>
+<p>最后一条是最关键的：<strong>IaC 的价值取决于"没人绕过它"。</strong> 只要有一个人手工改了服务器，IaC 就从"事实"退化成了"建议"。</p>
+<h2>五、不可变基础设施：更彻底的一条路</h2>
+<p>不可变的思路是：服务器不修改，只替换。要变更，就构建新镜像，替换旧的。</p>
+<p>它的好处是彻底消除了配置漂移——因为没有任何东西是"在运行中被改的"。</p>
+<p>它的代价是：需要一套完整的镜像构建、版本管理、滚动替换、回滚机制。对小团队来说，这套成本可能高于收益。</p>
+<p>实践中，一个折中的做法是：<strong>核心服务用不可变，边缘服务用 IaC，遗留系统用"文档+定期演练"。</strong> 三种策略并存不优雅，但它符合现实。</p>
+<h2>六、灾难恢复演练：唯一诚实的检验</h2>
+<p>所有关于环境的自信，都应该被一次演练检验。</p>
+<p>演练的最低要求：在一台干净的机器上，从零开始，把生产环境搭起来，把数据恢复进去，让服务跑起来。全程计时。</p>
+<p>这个演练会暴露几乎所有环境债。大多数团队第一次做的结果是：跑不起来，或者跑了八小时，或者跑起来了但缺了三个功能。</p>
+<p>而这次演练的价值，远高于任何文档。因为<strong>它把"我们以为可以"变成了"我们知道可以"或者"我们知道不行"。</strong></p>
+<p>建议的频率：核心系统每半年一次，其余每年一次。它不需要全员参与，两三个人即可。</p>
+<h2>七、临界点：没人敢重建生产环境</h2>
+<p>第三章的临界点：</p>
+<p><strong>当被问到"如果这台机器明天坏了，我们多久能恢复"，团队的答案是"不知道，应该挺快"时，环境已经不可重建。</strong></p>
+<p>"应该挺快"这四个字，是所有灾难恢复计划的真实水平。而它通常对应的是八小时到三天。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>CI 的表演与发布的仪式</h1><div class="ch-rule"></div></div><blockquote><p>流水线全绿，然后上线炸了。</p><span class="src">—— 本章命题</span></blockquote>
+<p>持续集成（CI）在本该是质量闸门的位置上，经常退化成一个装饰性的绿勾。</p>
+<p>这一章讲它为什么退化，以及如何判断你的 CI 是真闸门还是假闸门。</p>
+<h2>一、CI 的三种状态</h2>
+<p><strong>状态一：真闸门。</strong> 主干任何一次提交都触发构建与测试，红了就不能合并。红是必须处理的，处理时限以小时计。</p>
+<p><strong>状态二：背景噪音。</strong> 流水线在跑，但经常红。红了之后有人看，也有人不看。合并绕过检查是常态。</p>
+<p><strong>状态三：表演。</strong> 流水线只在发版时跑，平时没人管。它的功能是"给流程一个交代"，不是"阻止坏代码"。</p>
+<p>大多数组织处在状态二，并自认为是状态一。</p>
+<h2>二、五个可检查的信号</h2>
+<p>判断你的 CI 属于哪种状态，看五个信号。</p>
+<p><strong>信号一：红的平均修复时间。</strong> 如果一条红的分支可以存在三天，它不是闸门。</p>
+<p><strong>信号二：跳过检查的比例。</strong> 有多少合并是绕过检查的？超过 5% 就说明检查没有权威。</p>
+<p><strong>信号三：构建时长。</strong> 超过二十分钟，人们就会并行做别的事，注意力离开，红被忽略。</p>
+<p><strong>信号四：偶发失败率。</strong> 有多少测试是"有时红有时绿"？这类测试会训练人们"重跑"的习惯，从而摧毁整个套件的可信度。</p>
+<p><strong>信号五：谁在看结果。</strong> 如果只有 CI 平台的机器人发消息、没有人回复，那它就是在对着空气说话。</p>
+<h2>三、偶发失败是 CI 的头号杀手</h2>
+<p>偶发失败（flaky test）值得单独讲，因为它是"信任崩塌"的最短路径。</p>
+<p>一个测试如果 5% 的概率失败，一周跑一百次，就会红五次。每次红都要有人判断"是真问题还是偶发"。判断成本很高，于是人们选择"重跑"。</p>
+<p>一旦"重跑"成为习惯，所有失败都被当成偶发。包括真的。</p>
+<p>于是 CI 从"信号系统"退化为"噪声发生器"。它的存在不再提供信息，只提供流程上的合法性。</p>
+<p>处理偶发失败的原则只有一条：<strong>要么修，要么删，不能留。</strong> 留下一个偶发测试，等于给整个套件装了一个随机数发生器。</p>
+<h2>四、发布的四种仪式</h2>
+<p>发布流程也经常仪式化。四种典型。</p>
+<p><strong>仪式一：发布窗口。</strong> 每周四晚上十点发布，因为"流量低"。这个安排本身说明发布是高风险动作，而不是常规动作。</p>
+<p><strong>仪式二：发布清单。</strong> 一份二十项的手工检查清单，逐项打勾。它的问题是：如果某一项从来没被真的检查过，它仍然会被打勾。</p>
+<p><strong>仪式三：发布祈祷。</strong> 发完之后一群人盯着监控看半小时，看有没有异常。这是最诚实的仪式，因为它至少承认了不确定性。</p>
+<p><strong>仪式四：发布冻结。</strong> 节假日前两周冻结发布。这是对系统稳定性的自我承认：我们知道它经不起变化。</p>
+<p>这四种仪式都不是错的，它们是对风险的合理反应。问题在于：<strong>如果三年后它们还在，说明风险从未被真正降低。</strong></p>
+<h2>五、把发布变成低风险动作</h2>
+<p>发布之所以是高风险，是因为三个变量没有分离：代码、配置、数据。</p>
+<p><strong>分离一：代码与配置。</strong> 用配置开关控制行为，代码可以先部署再启用。这样"部署"和"发布"变成两个动作。</p>
+<p><strong>分离二：发布与流量。</strong> 灰度。先 1%，再 10%，再 50%。每一档观察指标，异常就回滚。</p>
+<p><strong>分离三：变更与回滚。</strong> 回滚必须是一键的、经过演练的、有数据兼容性保证的。没有回滚能力的发布，只能靠"祈祷不回滚"。</p>
+<p>这三个分离做好之后，发布就从"事件"变成了"操作"。而操作是可以每天做很多次的。</p>
+<h2>六、DORA 的四个指标与它们的误用</h2>
+<p>业界常用四个指标衡量交付能力：部署频率、变更前置时间、变更失败率、恢复时间。</p>
+<p>这四个指标本身很好，因为它们成对（速度与稳定），而且都是结果指标。</p>
+<p>误用有两种：</p>
+<p><strong>误用一：把它们当 KPI 分给团队。</strong> 一旦成为考核，部署频率会通过"拆小发布"造假，变更失败率会通过"不记录失败"造假。</p>
+<p><strong>误用二：追求单项最优。</strong> 只提高部署频率，不改善失败率，得到的是"更快地出事故"。</p>
+<p>正确的用法是看四者的组合趋势，并且只用于团队自我诊断，不用于跨团队排名。</p>
+<h2>七、临界点：发布需要"全体待命"</h2>
+<p>第四章的临界点：</p>
+<p><strong>当一次常规发布需要全员待命、提前一天准备、事后复盘时，发布已经从工程活动变成了仪式活动。</strong></p>
+<p>而仪式的特征是不可持续：它消耗人的情绪，最终会让人害怕发布。而一个害怕发布的团队，会本能地减少变更——系统因此停止演化，屎山因此停止生长，但也停止被修复。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>事故：测试没抓到的那一类</h1><div class="ch-rule"></div></div><blockquote><p>测试证明代码在预期情况下工作；事故总在非预期情况下发生。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷六最后一章，讲测试能力的边界——不是"要加强测试"，而是"测试在结构上抓不到什么"。</p>
+<p>这一章的目的是让人对测试有正确的期待，从而不会因为"我们测过了"而失去警觉。</p>
+<h2>一、测试抓不到的六类问题</h2>
+<p><strong>第一类：组合爆炸。</strong> 五个配置项有 32 种组合，测试覆盖了三种。生产环境的组合是第 17 种。</p>
+<p><strong>第二类：规模效应。</strong> 一百条数据测通过，一千万条数据触发慢查询、内存溢出、索引失效。规模不是量的差别，是质的差别。</p>
+<p><strong>第三类：时间效应。</strong> 内存泄漏、连接不释放、缓存增长、日志堆积。它们在几分钟内不可见，在几天后爆发。</p>
+<p><strong>第四类：并发与竞态。</strong> 两个请求同时到达，顺序不同，结果不同。这类问题在单线程测试里永远不出现。</p>
+<p><strong>第五类：环境差异。</strong> 时区、字符集、文件系统大小写敏感性、DNS 解析、证书有效期。每一项都能制造"在我机器上是好的"。</p>
+<p><strong>第六类：依赖行为变更。</strong> 你测的是自己的代码，但故障出在依赖上——一次上游 API 的行为变化，一次库的升级，一次云服务的降级。</p>
+<p>这六类的共同点是：<strong>它们都不在"代码逻辑"这一层，而在"运行条件"这一层。</strong> 而单元测试恰好只在代码逻辑这一层。</p>
+<h2>二、测试的真实定位</h2>
+<p>因此，对测试的正确期待是：</p>
+<p>测试保证的是"已知情况下，行为符合契约"。它不保证"系统在未知情况下安全"。</p>
+<p>后者的保障来自完全不同的手段：监控、告警、灰度、限流、熔断、降级、备份、演练。</p>
+<p>一个团队如果只有测试没有这些，它的安全边界是"我们能想到的情况"。而这个边界在真实世界面前非常薄。</p>
+<h2>三、事故的结构：三要素</h2>
+<p>分析过事故的人会发现，它们几乎都包含三个要素。</p>
+<p><strong>要素一：一个未被验证的假设。</strong> "数据库不会同时被两个写入方修改"、"这个接口的延迟不会超过 200 毫秒"、"这个配置只会在启动时读一次"。</p>
+<p><strong>要素二：一个放大的机制。</strong> 重试、缓存、批处理、异步队列——这些机制让一个小错误的影响变大。</p>
+<p><strong>要素三：一个缺失的刹车。</strong> 没有限流、没有超时、没有熔断、没有人工干预入口。</p>
+<p>三个要素同时具备，事故就会从"一个小 bug"变成"一次全局故障"。</p>
+<p>而这个结构给出了比"加强测试"更有效的三条对策：</p>
+<ol><li>把假设写下来，并定期验证（哪怕只是一条健康检查）。</li><li>审查放大机制：重试有没有上限？缓存失效会不会雪崩？队列积压会不会拖垮下游？</li><li>装刹车：限流、超时、熔断、开关。刹车比预测更可靠，因为预测总会错。</li></ol>
+<h2>四、复盘为什么经常抓错重点</h2>
+<p>事故之后，最常见的结论是"要加强测试"。这个结论几乎总是错的，因为：</p>
+<ul><li>如果事故是组合爆炸，加强测试的正确形式是"减少组合"（减少配置项），而不是测更多组合。</li><li>如果事故是规模效应，正确形式是容量规划与压测，而不是单元测试。</li><li>如果事故是依赖变更，正确形式是契约测试与依赖治理。</li></ul>
+<p>"加强测试"之所以流行，是因为它是一个不需要改变结构的答案。它把问题归到执行层面，从而保护了设计层面。</p>
+<h2>五、一个更诚实的安全模型</h2>
+<p>我建议用三个圈来想系统的安全边界：</p>
+<p><strong>内圈：测试覆盖的。</strong> 已知逻辑、已知输入、已知路径。这是确定性的部分。</p>
+<p><strong>中圈：监控覆盖的。</strong> 未知但可观测的部分。系统出错时，你能在几分钟内知道，并且能定位到大致范围。</p>
+<p><strong>外圈：演练覆盖的。</strong> 你能主动制造故障并观察后果的范围。它检验的是"系统在坏掉一部分时还能不能活"。</p>
+<p>三个圈的面积，决定了系统的真实可靠性。<strong>而大多数团队的内圈很大，中圈很小，外圈为零。</strong></p>
+<h2>六、临界点：事故之后只加测试</h2>
+<p>第五章的临界点：</p>
+<p><strong>当每次事故后的唯一动作是"补充测试用例"，而没有一条改进涉及监控、限流、容量或演练时，这个团队在用测试安慰自己。</strong></p>
+<p>它的证据很直接：同类事故会再次发生，只是触发路径不同。因为测试补的是"这一次的路径"，而问题在结构里。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷六　测试的幻觉</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷六　·　5 章　·　约 8,758 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 8,758 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
