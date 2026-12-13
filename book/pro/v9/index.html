@@ -336,8 +336,8 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <div class="stage">
   <div class="paper" id="paper">
     <div class="flow" id="flow">
-<section class="chapter front"><div class="half"><div class="kicker">卷九 · 分卷本</div><div class="big">重写的诱惑</div><p class="sub">第二系统效应、并行运行的真相、切换日的时间表，以及为什么&quot;推倒重来&quot;在统计上是一种高风险的赌博。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 6,936 字<br>第一版　2026 年 12 月</div></div></section>
-<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷九 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">第二系统效应</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">并行运行的真相</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">切换日</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">重写的统计学</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">什么时候重写是对的</span><span class="tpg"></span></a></section>
+<section class="chapter front"><div class="half"><div class="kicker">卷九 · 分卷本</div><div class="big">重写的诱惑</div><p class="sub">第二系统效应、并行运行的真相、切换日的时间表，以及为什么&quot;推倒重来&quot;在统计上是一种高风险的赌博。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 6 章　约 8,382 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷九 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">第二系统效应</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">并行运行的真相</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">切换日</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">重写的统计学</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">什么时候重写是对的</span><span class="tpg"></span></a><a class="toc-item" data-ch="5"><span class="tno">六</span><span class="tt">把系统做成可替换的</span><span class="tpg"></span></a></section>
 <section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>第二系统效应</h1><div class="ch-rule"></div></div><blockquote><p>第二套系统总是最危险的，因为它是聪明人设计的。</p><span class="src">—— 弗雷德里克·布鲁克斯《人月神话》，1975</span></blockquote>
 <p>布鲁克斯在《人月神话》里提出过一个观察：一个系统最危险的时候，是它的第二个版本。因为第一版受限于"不知道能不能做"，第二版受限于"什么都想加"。</p>
 <p>这一章讲这个效应在屎山演化里的位置——它解释了为什么很多"干净的重写"会在三年后变成一座更高的山。</p>
@@ -516,8 +516,47 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 <p>第五章的临界点：</p>
 <p><strong>当重写计划里没有"旧系统删除日"这一项时，它就不是重写，而是"再建一套"。</strong></p>
 <p>再建一套的结果是可预测的：两套系统长期并存，数据不一致，维护成本翻倍，而没有任何一方敢下线。这是本书开头讲的那种"最坏结局"——不是失败，而是永久的两难。</p>
-<p>卷九到这里结束。它讲了一个判断：重写是一把手术刀，不是锤子。用对了救命，用错了致命。</p>
-<p>卷十是最后一卷。它不再讲"怎么修"，而讲"怎么共处"——因为绝大多数人面对的，不是一座可以被搬走的山，而是一座必须住一辈子的山。</p>
+<p>所以真正该问的问题，不是"这次该不该重写"，而是"为什么我们会走到只剩下重写这条路"。</p>
+<p>下一章回答这个问题的反面：怎么把系统做成不需要重写的系统。</p>
+</section>
+<section class="chapter" id="ch5" data-ch="5"><div class="ch-open"><div class="ch-no">第六章</div><h1>把系统做成可替换的</h1><div class="ch-rule"></div></div><blockquote><p>重写之所以诱人，是因为旧系统不可替换；不可替换之所以发生，是因为从没人做过替换。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷九的最后一章给一个出路：与其反复讨论"要不要重写"，不如把系统设计成"任何一块都能被替换"。</p>
+<p>这是本书里最根本的一条工程立场：<strong>可替换性，比正确性更重要。</strong></p>
+<h2>一、可替换性的三个层次</h2>
+<p><strong>层次一：模块可替换。</strong> 一个模块的实现可以被换掉，而调用方不需要改。前提是接口稳定、行为有契约。</p>
+<p><strong>层次二：技术可替换。</strong> 数据库、消息队列、缓存、框架可以被换掉。前提是所有交互都集中在适配层。</p>
+<p><strong>层次三：系统可替换。</strong> 整个系统可以被新系统逐步接管。前提是入口可路由、数据可迁移、流量可分割。</p>
+<p>三个层次的难度递增，但它们的实现手段是同一套：隔离、契约、验证。</p>
+<h2>二、让模块可替换的四个动作</h2>
+<p><strong>动作一：定义契约而不是实现。</strong> 接口只描述"输入什么、输出什么、失败是什么"。不描述内部表结构、不暴露内部类型。</p>
+<p><strong>动作二：禁止跨边界直连。</strong> 调用方不能直接访问对方的数据库或内部类。这条规则必须有工具检查（如依赖分析），否则必然被违反。</p>
+<p><strong>动作三：为每个接口写契约测试。</strong> 契约测试跟着接口走，不跟着实现走。实现换了，测试不用改。</p>
+<p><strong>动作四：保留一个"影子实现"。</strong> 至少对最关键的一两个模块，维护一个简化实现，用于验证接口是否足够抽象。如果换不了，说明抽象漏了。</p>
+<p>第四个动作很少人做，但它是唯一能证明"可替换"的方式。没有验证过的可替换性，只是愿望。</p>
+<h2>三、让技术可替换的方法</h2>
+<p>核心手段只有一个：<strong>适配层 + 单向依赖</strong>。</p>
+<ul><li>业务代码只依赖自己的抽象（仓储接口、消息端口、缓存端口）。</li><li>具体技术实现放在适配层，实现这些接口。</li><li>装配在启动时完成，业务代码不知道具体实现。</li></ul>
+<p>这套做法（端口与适配器，或称六边形架构）的价值不在于优雅，而在于它把"换技术"从"全局改造"降级为"新增一个适配器"。</p>
+<p>它的成本是：多一层接口、多一层映射。这个成本是必须付的，但它应该被限制在真正会变的地方——不是所有东西都需要抽象。</p>
+<h2>四、让系统可替换的条件</h2>
+<p>这是卷八绞杀者的前置条件，三条：</p>
+<ol><li><strong>有统一入口。</strong> 所有流量经过一层可路由的入口。</li><li><strong>数据可迁移。</strong> 数据模型不依赖特定实现的私有特性。</li><li><strong>行为可验证。</strong> 有对账、有影子流量、有可比对的输出。</li></ol>
+<p>三条都具备，替换就是工程问题；缺任何一条，替换就是赌博。</p>
+<h2>五、可替换性的成本与边界</h2>
+<p>必须说清楚代价，否则这条原则会被滥用成"什么都抽象"。</p>
+<p><strong>代价一：间接层。</strong> 每次调用多一层，阅读成本上升。</p>
+<p><strong>代价二：过度设计的风险。</strong> 为"可能替换"做抽象，而实际上永远不会替换，这是浪费。</p>
+<p><strong>代价三：性能。</strong> 适配层可能带来开销，虽然通常可忽略。</p>
+<p>所以边界应该是：<strong>只对"确实会变"的东西做隔离。</strong> 判断标准是历史频率——过去三年换过几次？未来三年可能换几次？两个答案都是零，就不要抽象。</p>
+<h2>六、一个更深的观点</h2>
+<p>可替换性之所以重要，不只是为了技术演进，而是为了<strong>组织的可选性</strong>。</p>
+<p>一个可替换的系统，意味着：你可以换掉一个不靠谱的供应商；你可以迁移到一个更便宜的平台；你可以在团队能力变化时调整技术栈；你可以让新团队接手而不被旧结构绑架。</p>
+<p>换句话说：<strong>可替换性是一种自由。</strong> 而屎山最深的伤害，正是剥夺了这种自由——它让你只剩下一个选项：继续忍受。</p>
+<h2>七、临界点：替换成本高于重建</h2>
+<p>第六章的临界点：</p>
+<p><strong>当评估"替换某个模块"的成本，得出的结论是"还不如整个重写"时，可替换性已经彻底丧失。</strong></p>
+<p>这个结论一旦出现，组织就会陷入本书描述的所有困境：不敢改、不敢换、不敢重写，只能维持。</p>
+<p>卷九到这里真正结束。它讲的其实是一件事：<strong>重写是最后手段，可替换性才是日常功课。</strong></p>
 </section>
     </div>
     <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
@@ -539,14 +578,14 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
     <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
     <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
   </div>
-  <div class="ft">newcyr 著　·　卷九　·　5 章　·　约 6,936 字</div>
+  <div class="ft">newcyr 著　·　卷九　·　6 章　·　约 8,382 字</div>
 </div>
 
 <div id="toc">
   <div class="panel">
     <div class="btn icon close" id="btnTocClose">✕</div>
     <h3>目 录</h3>
-    <div class="ts">CONTENTS · 5 章 · 约 6,936 字</div>
+    <div class="ts">CONTENTS · 6 章 · 约 8,382 字</div>
     <div id="tocList"></div>
   </div>
 </div>
@@ -577,9 +616,13 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function paginate(){
     flow.style.transition = 'none';
-    flow.style.transform = 'translateX(0)';
-    var w = Math.round(flow.clientWidth);
+    flow.style.transform = 'translate3d(0,0,0)';
+    /* 用小数宽度，避免整数取整在多列分页中逐页累积横向偏移 */
+    var rect = flow.getBoundingClientRect();
+    var w = rect.width || flow.clientWidth;
+    if(!w || w < 40) w = flow.clientWidth || 40;
     if(w < 40) w = 40;
+    w = Math.round(w * 1000) / 1000;
     pageW = w;
     flow.style.columnWidth = w + 'px';
     void flow.offsetHeight;
@@ -619,7 +662,7 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   function render(animate, dir){
     page = Math.max(0, Math.min(pages - 1, page));
-    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    flow.style.transform = 'translate3d(' + (-page * pageW).toFixed(3) + 'px,0,0)';
     pgCur.textContent = page + 1;
     progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
     if(animate && dir){
@@ -790,6 +833,30 @@ hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
 
   window.addEventListener('load', function(){ bootJump(); });
   setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  /* ---------- 重排：窗口尺寸/字号/字体就绪后重新分页，并回到原来的章节 ---------- */
+  var repagTimer = null, lastW = 0;
+  function repaginate(){
+    var c = currentChapter();
+    var ratio = pages > 1 ? page / (pages - 1) : 0;
+    paginate();
+    if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    else go(Math.round(ratio * (pages - 1)), false);
+    lastW = pageW;
+  }
+  function scheduleRepag(){
+    clearTimeout(repagTimer);
+    repagTimer = setTimeout(repaginate, 160);
+  }
+  window.addEventListener('resize', function(){
+    var nw = flow.getBoundingClientRect().width;
+    if(Math.abs(nw - lastW) < 0.5) return;
+    scheduleRepag();
+  });
+  window.addEventListener('orientationchange', scheduleRepag);
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(function(){ scheduleRepag(); });
+  }
 
   window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
 })();
