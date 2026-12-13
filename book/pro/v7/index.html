@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论屎山是如何形成的 · PRO · 卷七　著名废墟</title>
+<meta name="description" content="技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --fs: 18px;
+  --lh: 1.95;
+  --gut: 56px;
+  --paper-bg:#f8f4ea;
+  --paper-bg2:#f1ebdd;
+  --ink:#24211c;
+  --ink-soft:#6c6558;
+  --ink-faint:#9b9384;
+  --rule:#d9d0bd;
+  --accent:#8d3b23;
+  --desk:#121317;
+  --desk2:#1c1e24;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Source Han Serif CN",STSong,SimSun,Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --paper-bg:#191a1e;
+  --paper-bg2:#22242a;
+  --ink:#dcd6c9;
+  --ink-soft:#9a9285;
+  --ink-faint:#6d675c;
+  --rule:#3a3b40;
+  --accent:#c8764f;
+  --desk:#0b0c0e;
+  --desk2:#141519;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--desk2), var(--desk) 70%),
+    var(--desk);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+}
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;left:0;right:0;top:0;height:52px;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;
+  color:#cfc9bd;font-family:var(--sans);font-size:13px;
+  background:linear-gradient(180deg,rgba(12,13,16,.92),rgba(12,13,16,.55) 70%,rgba(12,13,16,0));
+  backdrop-filter:blur(6px);
+  transition:opacity .35s;
+}
+.bar .bt{font-weight:600;letter-spacing:.06em;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.bar .sp{flex:1}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);
+  color:#d5cfc3;font-family:var(--sans);font-size:12.5px;line-height:1;
+  transition:.18s;user-select:none;
+}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.btn:active{transform:translateY(1px)}
+.btn.icon{width:30px;padding:0;font-size:14px}
+/* ---------- progress ---------- */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;z-index:50;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);opacity:.85;transition:width .35s ease}
+/* ---------- stage ---------- */
+.stage{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:66px 0 54px;
+  perspective:2200px;
+}
+.paper{
+  position:relative;
+  width:min(94vw,920px);
+  height:100%;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.55), transparent 55%),
+    var(--paper-bg);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.75), 0 2px 0 rgba(255,255,255,.06) inset, 0 0 0 1px rgba(0,0,0,.5);
+  border-radius:3px;
+  padding:46px 0 34px;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:box-shadow .4s;
+}
+html[data-theme="dark"] .paper{
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.05), transparent 55%),
+    var(--paper-bg);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.10), rgba(0,0,0,0) 6%, rgba(0,0,0,0) 94%, rgba(0,0,0,.07)),
+    linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 8%, rgba(0,0,0,0) 92%, rgba(0,0,0,.06));
+  mix-blend-mode:multiply;opacity:.7;
+}
+html[data-theme="dark"] .paper::after{mix-blend-mode:normal;opacity:.9}
+.flow{
+  height:100%;
+  column-gap:0;
+  column-fill:auto;
+  font-size:var(--fs);
+  line-height:var(--lh);
+  color:var(--ink);
+  text-align:justify;
+  hyphens:auto;
+  transition:transform .46s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
+/* horizontal gutters per column */
+.flow > .chapter > *{margin-left:var(--gut);margin-right:var(--gut)}
+/* ---------- typography ---------- */
+.chapter{break-before:column}
+.chapter:first-child{break-before:auto}
+h1,h2,h3{font-weight:600;line-height:1.5;text-align:left}
+.ch-open{padding-top:26px;break-after:avoid}
+.ch-no{
+  font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:14px;
+}
+h1{font-size:1.72em;margin:0 0 22px;letter-spacing:.02em}
+.ch-rule{width:66px;height:2px;background:var(--accent);opacity:.7;margin:0 0 30px}
+h2{font-size:1.2em;margin:1.9em 0 .85em;letter-spacing:.02em;break-after:avoid}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);opacity:.75;margin:0 .62em .28em 0;vertical-align:middle;border-radius:1px}
+h3{font-size:1.04em;margin:1.35em 0 .6em;color:var(--ink-soft);break-after:avoid}
+p{margin:0 0 .62em;text-indent:2em;orphans:2;widows:2}
+p.plain{text-indent:0}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:normal;border-bottom:1px dotted var(--ink-faint)}
+blockquote{
+  margin:1.05em 0;padding:.15em 0 .15em 1.1em;
+  border-left:2px solid var(--accent);
+  color:var(--ink-soft);font-size:.94em;
+}
+blockquote p{text-indent:0;margin:0 0 .4em}
+blockquote p:last-child{margin:0}
+blockquote .src{display:block;text-align:right;font-size:.86em;color:var(--ink-faint)}
+ul,ol{margin:.7em 0 1em;padding-left:1.5em}
+li{margin:0 0 .38em}
+li p{text-indent:0}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(141,59,35,.09);color:var(--accent);
+  padding:.1em .32em;border-radius:3px;
+}
+html[data-theme="dark"] code{background:rgba(200,118,79,.14)}
+hr{border:0;height:1px;background:var(--rule);margin:1.8em 0}
+.fn{font-size:.86em;color:var(--ink-faint);text-indent:0;margin:-.2em 0 1em}
+/* ---------- front matter ---------- */
+.half{
+  height:100%;display:flex;flex-direction:column;justify-content:center;
+}
+.half .kicker{font-family:var(--sans);font-size:11.5px;letter-spacing:.4em;color:var(--ink-faint);margin-bottom:26px}
+.half .big{font-size:2.15em;line-height:1.35;letter-spacing:.04em;margin:0 0 .5em}
+.half .sub{font-size:1.02em;color:var(--ink-soft);line-height:1.9;margin:0 0 2.4em;max-width:26em}
+.half .meta{font-family:var(--sans);font-size:12.5px;color:var(--ink-faint);line-height:2.1;letter-spacing:.02em}
+.half .meta b{color:var(--ink-soft);font-weight:500}
+.orn{width:100%;max-width:150px;height:1px;background:var(--rule);margin:26px 0}
+/* toc */
+.toc-h{font-size:1.5em;margin:0 0 6px;letter-spacing:.14em}
+.toc-sub{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);margin-bottom:26px}
+.toc-item{
+  display:block;position:relative;
+  padding:6px 3.4em 6px 0;
+  color:var(--ink);text-decoration:none;
+  border-bottom:1px solid rgba(140,120,90,.13);
+  cursor:pointer;line-height:1.5;
+}
+.toc-item:hover{color:var(--accent)}
+.toc-item .tno{
+  display:inline-block;width:2.6em;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);letter-spacing:.02em;
+}
+.toc-item .tt{font-size:.95em}
+.toc-item .tpg{
+  position:absolute;right:0;top:6px;
+  font-family:var(--sans);font-size:11px;color:var(--ink-faint);
+}
+/* ---------- footer ---------- */
+.foot{
+  position:fixed;left:0;right:0;bottom:0;height:54px;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:var(--sans);font-size:12px;color:#8d877b;
+  background:linear-gradient(0deg,rgba(12,13,16,.9),rgba(12,13,16,0));
+  pointer-events:none;
+}
+.foot .pnum{letter-spacing:.12em}
+.foot .pnum b{color:#cfc9bd;font-weight:600}
+.foot .hint{opacity:.5;letter-spacing:.06em}
+/* edge flip zones */
+.zone{position:absolute;top:0;bottom:0;width:14%;z-index:20;cursor:pointer;opacity:0;transition:opacity .25s}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),transparent)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),transparent)}
+.zone:hover{opacity:1}
+.zone .arw{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-family:var(--sans);font-size:22px;color:var(--paper-bg);opacity:.0;
+}
+.zone.l .arw{left:26px}
+.zone.r .arw{right:26px}
+/* turn animation */
+.paper.turning-next{animation:turnNext .46s ease both}
+.paper.turning-prev{animation:turnPrev .46s ease both}
+@keyframes turnNext{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(-3.6deg) translateX(-6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+@keyframes turnPrev{
+  0%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+  45%{transform:rotateY(3.6deg) translateX(6px);filter:brightness(.955)}
+  100%{transform:rotateY(0) translateX(0);filter:brightness(1)}
+}
+.paper{transform-origin:50% 50%}
+/* ---------- cover overlay ---------- */
+#cover{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;
+  background:#0b0c0e;
+  transition:opacity .6s ease, visibility .6s;
+}
+#cover.hide{opacity:0;visibility:hidden;pointer-events:none}
+#cover .art{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.5;filter:saturate(.85) contrast(1.05);
+  transform:scale(1.04);
+}
+#cover .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(8,9,11,.15), rgba(8,9,11,.86) 78%),
+    linear-gradient(180deg, rgba(8,9,11,.75), rgba(8,9,11,.4) 40%, rgba(8,9,11,.92));
+}
+#cover .inner{
+  position:relative;text-align:center;color:#e9e3d6;padding:0 26px;max-width:640px;
+}
+#cover .k{font-family:var(--sans);font-size:11px;letter-spacing:.5em;color:#a2988a;margin-bottom:28px}
+#cover h1{font-size:clamp(30px,5.4vw,54px);line-height:1.3;letter-spacing:.06em;margin:0 0 20px;text-align:center;color:#f2ece0}
+#cover .s{font-size:14.5px;line-height:2;color:#b5ab9c;margin:0 auto 40px;max-width:26em;font-family:var(--sans)}
+#cover .go{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 30px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(233,227,214,.3);color:#f2ece0;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.16em;
+  background:rgba(255,255,255,.045);backdrop-filter:blur(4px);
+  transition:.25s;
+}
+#cover .go:hover{background:#f2ece0;color:#16171a;border-color:#f2ece0}
+#cover .ft{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-family:var(--sans);font-size:11px;color:#6d675c;letter-spacing:.2em}
+
+/* ---------- pro volume ---------- */
+#cover .vol{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:#c9a27a;margin:-14px 0 22px}
+#cover .go2{
+  display:inline-block;margin-left:16px;padding-bottom:2px;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  color:#a2988a;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);
+  transition:.25s;vertical-align:middle;
+}
+#cover .go2:hover{color:#f2ece0;border-color:rgba(255,255,255,.5)}
+#cover .inner .go{vertical-align:middle}
+#cover .inner h1{line-height:1.18}
+#cover .inner h1 .pro{
+  display:block;margin-top:.18em;
+  font-family:var(--sans);font-size:.52em;font-weight:600;
+  letter-spacing:.34em;color:#c8764f;
+}
+
+/* ---------- toc overlay ---------- */
+#toc{
+  position:fixed;inset:0;z-index:70;display:none;
+  background:rgba(8,9,11,.72);backdrop-filter:blur(10px);
+}
+#toc.on{display:block}
+#toc .panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(92vw,880px);max-height:82vh;overflow:auto;
+  background:var(--paper-bg);border-radius:4px;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+  padding:40px 44px 34px;
+}
+#toc .panel h3{margin:0 0 4px;font-size:1.35em;letter-spacing:.1em;color:var(--ink)}
+#toc .panel .ts{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--ink-faint);margin-bottom:22px}
+#toc .panel .toc-item{border-bottom:1px solid rgba(140,120,90,.12)}
+#toc .close{position:absolute;right:16px;top:14px}
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  :root{--gut:26px;--lh:1.9}
+  .paper{width:100%;border-radius:0;padding:38px 0 30px}
+  .stage{padding:50px 0 46px}
+  .bar{height:46px;padding:0 12px;gap:8px}
+  .bar .bt{font-size:12px;max-width:32vw}
+  .foot{height:46px;font-size:11px}
+  .foot .hint{display:none}
+  .zone{width:22%}
+  #toc .panel{padding:30px 22px 24px;max-height:86vh}
+  .half .big{font-size:1.7em}
+}
+@media (hover:none){
+  .zone{opacity:0}
+}
+@media print{
+  .bar,.foot,.zone,#cover,#toc,.prog{display:none!important}
+  body{overflow:visible;background:#fff}
+  .stage{position:static;padding:0;display:block}
+  .paper{width:auto;height:auto;box-shadow:none;padding:0}
+  .flow{height:auto;column-width:auto;column-count:1;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog"><i id="progbar"></i></div>
+
+<div class="bar">
+  <div class="bt" id="barTitle">卷七　著名废墟</div>
+  <div class="sp"></div>
+  <div class="btn" onclick="location.href='../'">卷目</div>
+  <div class="btn" id="btnToc">☰ 目录</div>
+  <div class="btn icon" id="btnFsDown" title="减小字号">A−</div>
+  <div class="btn icon" id="btnFsUp" title="增大字号">A+</div>
+  <div class="btn icon" id="btnTheme" title="切换纸色">◐</div>
+</div>
+
+<div class="stage">
+  <div class="paper" id="paper">
+    <div class="flow" id="flow">
+<section class="chapter front"><div class="half"><div class="kicker">卷七 · 分卷本</div><div class="big">著名废墟</div><p class="sub">案例卷：从 COBOL 银行到 737 MAX 的飞控软件，从骑士资本的四十五分钟到 Log4j 的一行日志，逐个拆开看。</p><div class="orn"></div><div class="meta"><b>newcyr</b>　著<br>本卷 5 章　约 9,309 字<br>第一版　2026 年 12 月</div></div></section>
+<section class="chapter front"><div class="toc-h">目 录</div><div class="toc-sub">卷七 · CONTENTS</div><a class="toc-item" data-ch="0"><span class="tno">一</span><span class="tt">时间胶囊：COBOL 与金融核心</span><span class="tpg"></span></a><a class="toc-item" data-ch="1"><span class="tno">二</span><span class="tt">四十五分钟：骑士资本的一天</span><span class="tpg"></span></a><a class="toc-item" data-ch="2"><span class="tno">三</span><span class="tt">一行日志：Log4j 与依赖的脆弱性</span><span class="tpg"></span></a><a class="toc-item" data-ch="3"><span class="tno">四</span><span class="tt">一次重写：Netscape 与它的回声</span><span class="tpg"></span></a><a class="toc-item" data-ch="4"><span class="tno">五</span><span class="tt">交付的悬崖：一次国家级上线</span><span class="tpg"></span></a></section>
+<section class="chapter" id="ch0" data-ch="0"><div class="ch-open"><div class="ch-no">第一章</div><h1>时间胶囊：COBOL 与金融核心</h1><div class="ch-rule"></div></div><blockquote><p>一套为 1959 年的机器写的语言，今天还在处理你的工资。</p><span class="src">—— 本章命题</span></blockquote>
+<p>卷七是案例卷。前六卷讲机制，这一卷看真实发生过的事——只用公开报道过的资料，不做推测。</p>
+<p>第一个案例是 COBOL。它特殊的地方在于：它不是一次事故，而是一种持续了六十年的状态。</p>
+<h2>一、它从哪来</h2>
+<p>COBOL 诞生于 1959 年，由美国国防部推动的一个委员会（CODASYL）制定，目标是让业务人员能读懂程序。它深受格雷斯·霍珀早期工作（FLOW-MATIC）的影响，采用了接近英语的语法：</p>
+<p>``<code> ADD AMOUNT TO TOTAL. IF BALANCE &lt; 0 THEN PERFORM OVERDRAFT-ROUTINE. </code>``</p>
+<p>这种语法在 1960 年代是革命性的——它把编程从数学符号里解放出来，让会计和审计能看懂逻辑。</p>
+<p>而它也带来了一个六十年后才显现的后果：<strong>大量业务规则被直接写进了程序，而不是写在可配置的地方。</strong> 因为"业务人员能读懂"，所以业务人员不必参与建模，程序本身成了业务规则的唯一载体。</p>
+<h2>二、为什么它没死</h2>
+<p>技术上的原因有三个。</p>
+<p><strong>原因一：批处理模型极其高效。</strong> 大型机（如 IBM z 系列）处理批量交易的成本与吞吐，至今在很多场景下仍优于通用服务器集群。一次日终批处理跑几千万笔账，这套架构已经调优了五十年。</p>
+<p><strong>原因二：可靠性。</strong> 大型机的可用性设计（冗余、错误纠正、并行耦合）在金融场景里是被验证过的。换成分布式系统，要重新证明一遍。</p>
+<p><strong>原因三：迁移的风险极高。</strong> 核心账务系统迁移，意味着重写几十年积累的业务规则，而这些规则里有很多是"没人知道为什么"的例外处理（卷二的隐性需求、卷三的禁忌知识）。</p>
+<p>经济上的原因只有一个：<strong>迁移的成本是确定的，不迁移的成本是不确定的。</strong> 而组织天然选择后者。</p>
+<h2>三、公开报道里的数字</h2>
+<p>关于 COBOL 的存量，业界有几个被广泛引用的口径：</p>
+<ul><li>2017 年路透社的报道称，仍有约 2200 亿行 COBOL 代码在运行；这个数字在后来的许多报道中被反复引用，但它的统计口径并不严谨。</li><li>IBM 曾公开表示，大型机处理的交易中有相当高的比例与 COBOL 应用相关。</li><li>金融、保险、政府、航空订票是主要领域。</li></ul>
+<p>这些数字需要谨慎对待，因为"行数"不是价值的度量。但它们说明一件事：<strong>这不是历史，这是现状。</strong></p>
+<p>一个更具体的时间戳：2020 年 4 月，美国新泽西州州长在疫情失业申请系统崩溃后，公开呼吁"会 COBOL 的程序员"来帮忙。这条新闻之所以广泛传播，是因为它暴露了一个事实——<strong>关键的基础设施，依赖一门几乎没有新血的语言。</strong></p>
+<h2>四、Y2K：一次被低估的集体工程</h2>
+<p>1999 年的千年虫问题，是这个案例里最有教育意义的部分。</p>
+<p>问题是：大量老系统用两位数字存年份（99 代表 1999），到 2000 年会变成 00，可能导致排序、计算、判断全部出错。</p>
+<p>全球为此投入的修复成本，公开估计在数千亿美元量级。修复的方式很不优雅：改字段、加窗口逻辑、打补丁。</p>
+<p>但它成功了——2000 年 1 月 1 日，没有发生大规模故障。</p>
+<p>这件事的启示是双面的：</p>
+<p><strong>一面是：集中投入可以解决遗留系统的问题。</strong> 当风险足够明确、时间足够硬、预算足够大时，组织是能做成的。</p>
+<p><strong>另一面是：代价极高，而且只解决了一个点。</strong> Y2K 之后，这些系统继续运行，继续积累，继续依赖越来越少的人。</p>
+<h2>五、真正的债不是语言</h2>
+<p>必须说清楚：COBOL 本身不是问题。它是一种可读、稳定、经过验证的语言，很多现代语言的设计还不如它严谨。</p>
+<p>真正的债有三层：</p>
+<p><strong>第一层：知识集中。</strong> 维护者老龄化，新人几乎不学。这是卷三的"知识半衰期"的极端案例。</p>
+<p><strong>第二层：测试缺失。</strong> 大量核心逻辑没有自动化测试，改动只能靠人肉核对。这使得任何变更都极其昂贵。</p>
+<p><strong>第三层：耦合到环境。</strong> 程序依赖特定的作业调度、特定的文件格式、特定的打印输出。换掉语言不够，要换掉整个生态。</p>
+<p>三层叠加，形成一种特殊的状态：<strong>系统极其稳定，同时极其脆弱。</strong> 稳定是因为它二十年没变；脆弱是因为它经不起任何变。</p>
+<h2>六、可以从中学到什么</h2>
+<p>三条，都与"不要重演"有关。</p>
+<p><strong>第一，把业务规则从代码里搬出来。</strong> 现代的做法是规则引擎、配置化、领域模型。COBOL 时代没有这些工具，今天有。</p>
+<p><strong>第二，人才梯队是基础设施的一部分。</strong> 一个系统如果只有三个人能维护，那它的真实寿命等于这三个人的剩余职业生涯。这一点应该在架构评审时被计算，而不是在危机时被发现。</p>
+<p><strong>第三，迁移要做成"可并存"的。</strong> 成功的核心系统迁移，通常不是一次性重写，而是"新建一套、并行运行、逐笔对账、按业务切流"。卷八会详细讲这套方法。</p>
+<h2>七、临界点：维护者比系统先退休</h2>
+<p>第一章的临界点，是一个可以推算的日期：</p>
+<p><strong>当核心系统的维护者平均年龄超过五十岁，而团队里没有三十岁以下的人时，这个系统已经进入了倒计时。</strong></p>
+<p>这个倒计时不是技术问题，是人口问题。而人口问题没有技术解，只有时间解——而时间正在流逝。</p>
+</section>
+<section class="chapter" id="ch1" data-ch="1"><div class="ch-open"><div class="ch-no">第二章</div><h1>四十五分钟：骑士资本的一天</h1><div class="ch-rule"></div></div><blockquote><p>部署漏了一台机器。</p><span class="src">—— 公开事故复盘里的核心事实</span></blockquote>
+<p>2012 年 8 月 1 日，美国做市商骑士资本（Knight Capital）在开盘后的四十五分钟里，因为一次部署失误，向市场发出了大量错误订单，当天损失约 4.4 亿美元，公司随后被收购。</p>
+<p>这是软件史上被研究得最透的案例之一，因为它的因果链异常干净：<strong>一个技术细节 + 一个流程缺口 + 一个缺失的刹车 = 一家公司的终结。</strong></p>
+<h2>一、事情的经过（公开报道版本）</h2>
+<p>骑士资本当时在为纽约证券交易所的新零售流动性计划（Retail Liquidity Program，RLP）做技术准备。为此，他们要部署一个新的订单路由模块（业界报道中常称为 SMARS）。</p>
+<p>部署的方式是：把新代码逐台发布到一组服务器上。公开调查记录显示，这次部署中有一台服务器没有被更新，仍然运行着旧代码。</p>
+<p>而旧代码里，有一段早已退役、但代码仍然存在的功能——它会把订单以特定方式高速发往市场。</p>
+<p>问题在于：新代码在发送订单时，会带上一个标记。新代码能正确识别这个标记并采取新逻辑；旧代码不认识这个标记，于是走了一条它自己的老路径。</p>
+<p>结果是：开盘后，那台没更新的服务器开始以极高的速度发出大量订单。这些订单不是策略想要的，而是旧逻辑的产物。</p>
+<p>整个过程中，问题持续了约四十五分钟。在这段时间里，公司发出了数十万到数百万笔数量级的订单（不同报道口径不同），形成了巨大的错误头寸。</p>
+<p>当交易被停止时，账面损失已经达到数亿美元量级。</p>
+<h2>二、因果链拆解</h2>
+<p>把这件事拆成五环，每一环单独看都不致命。</p>
+<p><strong>第一环：死代码未删除。</strong> 那段旧功能早已不用，但代码留着。它不是 bug，它是"历史遗留"。这是最典型的屎山建材——<strong>没人删，因为删了怕出问题。</strong></p>
+<p><strong>第二环：部署是逐台的。</strong> 八台机器，人工逐台更新。人工逐台，就必然有漏的可能。这是流程设计问题。</p>
+<p><strong>第三环：没有部署后校验。</strong> 部署完成后，没有检查"所有机器的版本是否一致"。这是自动化缺口。</p>
+<p><strong>第四环：新旧版本可共存。</strong> 系统允许不同版本同时处理同一类消息，且对未知标记的处理方式是"按默认逻辑执行"，而不是"拒绝"。这是设计问题。</p>
+<p><strong>第五环：没有实时风控刹车。</strong> 当订单量在几分钟内暴增时，没有自动熔断。这是监控与治理问题。</p>
+<p>五环里，只要任何一环被堵住，事故就不会发生。</p>
+<h2>三、为什么这个案例重要</h2>
+<p>因为它反驳了两种常见的错误归因。</p>
+<p><strong>错误归因一：某个人疏忽。</strong> 漏掉一台机器的工程师当然有责任，但如果部署流程要求人工逐台操作、且没有校验，那么"漏掉一台"是一个必然事件，只是时间问题。<strong>系统设计应该假设人会犯错。</strong></p>
+<p><strong>错误归因二：技术太复杂。</strong> 这次事故涉及的代码并不复杂，逻辑也很简单。它不是"高深技术失控"，而是"基础工程纪律缺失"。</p>
+<p>这就是它最刺痛人的地方：<strong>它不需要任何罕见条件，只需要一串普通的、每天都可能发生的小疏忽。</strong></p>
+<h2>四、如果重来，五个改法</h2>
+<p>按成本从低到高排列。</p>
+<p><strong>改法一：删死代码。</strong> 那段退役功能如果被删掉，事故就不会发生。这一条成本几乎为零，收益是"消除了一整类风险"。</p>
+<p><strong>改法二：部署自动化并校验版本。</strong> 部署完成后，自动比对所有节点的构建哈希。不一致就报警并阻止开盘。</p>
+<p><strong>改法三：未知标记一律拒绝。</strong> 任何消息里出现系统不认识的标记，默认行为应该是拒绝并告警，而不是"按默认逻辑处理"。这条原则叫"失败要显式"。</p>
+<p><strong>改法四：订单速率熔断。</strong> 当单位时间内的下单量超过历史 P99 的五倍时，自动暂停并人工确认。</p>
+<p><strong>改法五：灰度与影子模式。</strong> 新代码先在影子环境跑，比对输出，再切流。</p>
+<p>五个改法的共同点是：<strong>它们都不是"更聪明"，而是"更保守"。</strong> 而工程上的保守，往往是用别人的事故换来的。</p>
+<h2>五、四十五分钟说明了什么</h2>
+<p>有一点常被忽略：事故不是"瞬间毁掉公司"，它有四十五分钟。</p>
+<p>四十五分钟，足够一个人发现问题、按下开关、停止系统。但没有人在那四十五分钟里按下开关——因为：</p>
+<ul><li>没有人意识到问题在自己这边（以为是市场异常）；</li><li>没有人在看那个指标（订单速率不在关键监控里）；</li><li>没有人有权限一键停止（需要多层确认）。</li></ul>
+<p>这三条，是"事故响应能力"的三个典型缺口：<strong>感知、判断、权限。</strong></p>
+<p>大多数团队在建设系统时，只建设"正常运行"的能力，不建设"快速停止"的能力。而停止能力，才是把事故从"灾难"降为"事件"的唯一手段。</p>
+<h2>六、临界点：关键系统的启动没有"版本一致性"检查</h2>
+<p>第二章的临界点很具体：</p>
+<p><strong>当你的系统在启动时，不校验"所有节点的版本是否一致"时，你已经具备了骑士资本事故的全部必要条件。</strong></p>
+<p>这个检查的成本是几十行代码，收益是消除一整类事故。没有理由不做。</p>
+</section>
+<section class="chapter" id="ch2" data-ch="2"><div class="ch-open"><div class="ch-no">第三章</div><h1>一行日志：Log4j 与依赖的脆弱性</h1><div class="ch-rule"></div></div><blockquote><p>它不是核心功能，它只是一个"顺便"的能力。</p><span class="src">—— 2021 年 12 月的公开事件</span></blockquote>
+<p>2021 年 12 月，一个广泛使用的 Java 日志库 Log4j 2 被发现存在严重漏洞，编号 CVE-2021-44228，业界称 Log4Shell。它以极高的严重等级（CVSS 10.0，满分）被公开，随后在全球范围内被大规模扫描和利用。</p>
+<p>这个案例的特殊之处在于：<strong>漏洞不在业务代码里，而在几乎所有业务都依赖的一个基础设施库里。</strong></p>
+<h2>一、漏洞的机制（公开技术细节）</h2>
+<p>Log4j 2 支持在日志消息里做"查找"（lookup），其中包括 JNDI 查找。这意味着：如果一段用户可控的字符串被写进日志，而这个字符串里包含了特定的 JNDI 语法，Log4j 就会去发起一次远程加载。</p>
+<p>后果是：一段被写进日志的字符串，可能触发远程代码执行。</p>
+<p>这个机制的关键点有三个：</p>
+<ol><li>触发点极其常见——<strong>任何"把用户输入写进日志"的地方</strong>。</li><li>攻击成本极低——一行字符串。</li><li>影响范围极大——因为 Log4j 被无数框架间接引用。</li></ol>
+<h2>二、为什么它波及这么广</h2>
+<p>因为它是<strong>传递依赖</strong>。</p>
+<p>大多数项目并没有在依赖清单里写"log4j"，它们写的是 Spring Boot、是某个消息队列客户端、是某个大数据组件。这些组件依赖 Log4j，于是 Log4j 进入了构建产物。</p>
+<p>这直接对应卷五第五章讲的"依赖地狱"：<strong>你不知道你依赖了什么，直到它出事。</strong></p>
+<p>事件爆发后的头几天，很多团队的第一项工作不是"打补丁"，而是"查我们到底有没有用它"——而这需要翻依赖树、翻打包产物、翻容器镜像。这个过程本身就暴露了工程能力的差距。</p>
+<h2>三、这个特性是"顺便"加上的</h2>
+<p>公开资料显示，JNDI 查找能力是在 2013 年前后被人作为功能改进加入的（对应的 issue 编号常被引用为 LOG4J2-313）。它的初衷是让日志配置更灵活——比如从远程获取一些参数。</p>
+<p>它不是在核心路径上，不是所有人都需要，也不是设计文档里的重点。</p>
+<p>这正是卷二讲的"顺便"的极端版本：<strong>一个在局部看起来合理的小功能，在九年之后，成为全球范围的攻击面。</strong></p>
+<h2>四、事件的三个结构性教训</h2>
+<p><strong>教训一：默认值是安全的最大变量。</strong> 一个功能如果默认关闭，风险是"选错了才出事"；默认开启，风险是"所有人都出事"。Log4j 的问题不在于它支持 JNDI，而在于它在很多版本里默认允许这种查找被消息内容触发。</p>
+<p><strong>教训二：供应链的可见性必须被建设。</strong> 你需要能在半小时内回答"我们有哪些服务用了某个库的某个版本"，而不是三天。SBOM（软件物料清单）之所以在事件后被广泛讨论，就是这个原因。</p>
+<p><strong>教训三：日志是攻击面。</strong> 日志系统长期被视为"只写不读"的辅助设施，但它是唯一一个"会处理所有用户输入"的组件。它的安全等级，应该和对外接口一样高。</p>
+<h2>五、事件之后的补救与代价</h2>
+<p>公开报道中，事件的处置包括：Apache 发布多个修补版本（从 2.15.0 起连续修复了若干绕过手法），各国监管机构发出警告，大量企业进行紧急排查与升级。</p>
+<p>代价的构成很典型：</p>
+<ul><li><strong>直接升级成本：</strong> 每个服务都要重新构建、测试、发布。</li><li><strong>排查成本：</strong> 找出所有间接依赖。</li><li><strong>残余风险：</strong> 有些系统依赖的组件不兼容新版本，只能临时加缓解措施。</li><li><strong>长期成本：</strong> 安全团队从此多了一项常驻工作。</li></ul>
+<p>而最贵的一项，是<strong>信任的损耗</strong>：一个被全世界依赖的开源库，在几天内从"基础设施"变成"风险源"。</p>
+<h2>六、开源维护者的处境</h2>
+<p>这个案例还有一面常被忽略：Log4j 的维护者长期是极少数志愿者（公开报道中提到过核心维护者人数极少），他们承担了与影响范围完全不成比例的责任。</p>
+<p>这不是道德问题，是结构问题：<strong>关键基础设施的维护成本，与其被依赖的程度脱钩。</strong></p>
+<p>而当一个生态的关键节点由一两个人在业余时间维护时，整个生态的稳定性就建立在这个人的可用性上——这和卷三讲的"单点知识"是同一个结构，只是尺度从公司变成了行业。</p>
+<h2>七、临界点：无法在一天内回答"我们有没有用 X"</h2>
+<p>第三章的临界点：</p>
+<p><strong>当安全通告要求"所有使用某组件的系统立即升级"，而你的团队需要超过一天才能确定"我们是否使用了它"时，你的供应链是不可见的。</strong></p>
+<p>不可见的供应链，意味着你无法响应任何一次行业级漏洞。而下一次行业级漏洞，只是时间问题。</p>
+</section>
+<section class="chapter" id="ch3" data-ch="3"><div class="ch-open"><div class="ch-no">第四章</div><h1>一次重写：Netscape 与它的回声</h1><div class="ch-rule"></div></div><blockquote><p>我们不是在修一座旧房子，我们是在造一座新的，然后住进去，然后发现它也是旧的。</p><span class="src">—— 本章命题</span></blockquote>
+<p>这一章讲一个被反复引用的案例：Netscape 在 1998 年前后决定从零重写浏览器。</p>
+<p>它之所以被引用，是因为它几乎成了"不要重写"这个结论的标准论据。但大多数引用只记得结论，不记得细节——而细节里才有可用的东西。</p>
+<h2>一、背景</h2>
+<p>1990 年代中期，Netscape Navigator 是浏览器市场的主导者。随后微软把 Internet Explorer 与 Windows 捆绑，市场份额迅速变化。</p>
+<p>Netscape 的代码库在几年内快速膨胀：它要支持多平台、要追赶功能、要兼容大量网页变体。到 1997 年前后，这个代码库已经很难继续演进。</p>
+<p>1998 年 1 月，Netscape 宣布将浏览器代码开源（这就是 Mozilla 项目的起点），同时决定开发一个全新的、基于新架构的浏览器引擎。</p>
+<p>这个决定在当时的逻辑是清楚的：旧代码无法支撑下一阶段的竞争，而且开源需要一个"干净"的代码基础。</p>
+<h2>二、发生了什么</h2>
+<p>新的引擎（后来被称为 Gecko）从头开始设计，目标是更好的标准支持、更好的模块化、跨平台。</p>
+<p>它花了比预期长得多的时间。公开的时间线大致是：1998 年开始，2002 年才发布 Mozilla 1.0。</p>
+<p>在这段时间里，浏览器市场的格局已经彻底改变：IE 的份额达到压倒性优势，Netscape 的市场地位不复存在。后来 Mozilla 项目衍生的 Firefox（2004 年发布）重新获得了一部分市场，但那已经是一个不同的产品、不同的时代。</p>
+<h2>三、这个案例到底证明了什么</h2>
+<p>常见的引用是："重写是灾难，看 Netscape。"</p>
+<p>但这个结论过于简单，至少有三点需要修正。</p>
+<p><strong>修正一：重写的目标达到了，只是太晚。</strong> Gecko 确实是一个更好的引擎，它后来支撑了 Firefox 十几年。技术上是成功的，商业上是失败的。</p>
+<p><strong>修正二：旧代码确实无法继续。</strong> 这不是"懒得维护"，而是架构上已经到顶。当时的困境不是"要不要重写"，而是"重写能不能赶上"。</p>
+<p><strong>修正三：竞争的节奏由对手决定，不由工程决定。</strong> 如果市场给五年，重写可能成功；如果给两年，任何重写都会失败。</p>
+<p>所以更准确的结论是：<strong>重写的失败率，与"时间窗口"强相关，而与"技术能力"弱相关。</strong></p>
+<h2>四、重写的四种死法</h2>
+<p>从这个案例和后来的许多类似案例里，可以归纳出四种典型死法。</p>
+<p><strong>死法一：范围失控。</strong> 新系统在设计的每一天都在增加目标："既然要重写，不如顺便支持 X"。而旧系统是在十年里逐步长成这样的，新系统想一次做完。</p>
+<p><strong>死法二：并行成本。</strong> 旧系统在重写期间不能停，仍然要修 bug、加功能。团队被分成两半，两边都不够人。而旧系统的新功能，往往还要"同步"到新系统。</p>
+<p><strong>死法三：切换悬崖。</strong> 到了要切换的那一天，发现新系统缺了三个"没人记得但业务在用"的功能。这三个功能在旧系统里没有文档、没有测试，只在某些客户的流程里存在。</p>
+<p><strong>死法四：组织疲劳。</strong> 重写通常要两到三年。两三年里没有可展示的成果，预算会被质疑，人员会流失，最终项目被"暂缓"。</p>
+<h2>五、那正确的做法是什么</h2>
+<p>不是"永远不重写"，而是"把重写拆成可交付的小步"。这正是卷八要讲的主题，这里先给三条原则。</p>
+<p><strong>原则一：新系统必须从第一天就承载真实流量。</strong> 不是"做完了再切"，而是"做一点，切一点"。这样每一小步都有反馈，也都有退路。</p>
+<p><strong>原则二：旧系统在切换完成前必须继续演进。</strong> 但演进要以"可迁移"为约束：新加的功能要考虑能否被新系统接管。</p>
+<p><strong>原则三：切换的判据必须是可验证的等价性。</strong> 同样的输入产生同样的输出（对账、影子流量、A/B）。没有等价性验证，切换就是赌博。</p>
+<h2>六、回声：这个案例在今天还有效吗</h2>
+<p>有效，但形式变了。</p>
+<p>今天更常见的版本不是"重写整个产品"，而是：</p>
+<ul><li>重写一个核心服务（"这个服务太乱了，我们重写一个"）</li><li>换一个框架（"我们迁移到新框架"）</li><li>换一个数据库（"MySQL 撑不住了，上分布式"）</li></ul>
+<p>这三种"局部重写"看起来风险小，但它们的死法完全一样：范围失控、并行成本、切换悬崖、组织疲劳。</p>
+<p>差别只在于：局部重写的失败不会上新闻，它只会表现为"这个项目做了两年，最后悄悄回滚了"。</p>
+<h2>七、临界点：重写项目的第一次延期</h2>
+<p>第四章的临界点：</p>
+<p><strong>当重写项目第一次延期，而延期理由是"范围扩大了"而不是"遇到了技术难题"时，它已经进入了典型的失败轨道。</strong></p>
+<p>技术难题可以被解决；范围扩大不能，因为范围扩大的原因是"旧系统里的隐性知识正在被逐个发现"，而这个发现过程没有终点，只有预算耗尽。</p>
+</section>
+<section class="chapter" id="ch4" data-ch="4"><div class="ch-open"><div class="ch-no">第五章</div><h1>交付的悬崖：一次国家级上线</h1><div class="ch-rule"></div></div><blockquote><p>上线那天，所有人都知道会出问题，但没有人知道会这么严重。</p><span class="src">—— 2013 年 10 月的公开报道</span></blockquote>
+<p>2013 年 10 月 1 日，美国联邦医保市场网站（HealthCare.gov）上线。它要承担的是让数百万人在线注册医保的职能。</p>
+<p>上线当天，大量用户无法完成注册。故障持续了数周，最终由一支紧急组建的团队在几个月内逐步修复。</p>
+<p>这个案例的价值在于：它发生在一个<strong>没有技术债历史</strong>的新系统上——它是从零开始建的，而且预算充足。它证明了一件事：屎山不只来自"年久失修"，也来自"交付方式"。</p>
+<h2>一、事实（公开报道口径）</h2>
+<ul><li>该系统由多个承包商分块开发，其中主承包商是 CGI Federal，合同金额在公开报道中最初约为数千万美元量级，后续总投入被报道为大幅增加。</li><li>系统需要与多个联邦机构的数据系统对接（身份核验、收入核验、补贴计算等）。</li><li>上线首日访问量远超预期，注册流程在多个环节失败。</li><li>2013 年 10 月中下旬，政府组建了紧急修复团队，成员包括来自多家科技公司的资深工程师。</li><li>到 2013 年 12 月初，官方宣布多数用户在正常负载下可以完成注册（不同报道措辞不同）。</li><li>后续有国会听证与政府问责报告，对承包管理与集成测试提出批评。</li></ul>
+<h2>二、五个结构性原因</h2>
+<p><strong>原因一：集成测试太晚。</strong> 多个承包商各自开发各自的部分，直到项目后期才做端到端集成。而集成本身就是最难的部分。</p>
+<p>这是卷五讲的"分布式泥球"的采购版本：<strong>每一块单独看都能交付，合起来不能运行。</strong></p>
+<p><strong>原因二：需求在变。</strong> 医保政策的具体规则在上线前仍在调整（例如某些条款的宽限、各州的选择）。规则变化直接影响数据模型和流程。</p>
+<p>这正是卷二讲的"边界蠕变"与"模糊性"在超大项目上的放大版。</p>
+<p><strong>原因三：负载假设错误。</strong> 系统按某个并发量设计，实际首日流量远超预期。而注册流程涉及多次跨系统调用，每一次调用的延迟都被放大。</p>
+<p><strong>原因四：责任分散。</strong> 多个承包商 + 多个监管方 + 多个州。出了问题，第一件事是"确定是谁的部分"，而不是"先恢复服务"。</p>
+<p><strong>原因五：没有小规模真实演练。</strong> 上线前没有做过"真实用户、真实数据、真实并发"的全流程演练。所有人对"能不能跑通"的信心，建立在演示环境上。</p>
+<h2>三、修复是怎么做的</h2>
+<p>公开报道里的修复方式，几乎就是本书后面要讲的重构方法：</p>
+<ul><li>增加容量、加缓存、把部分同步调用改为异步。</li><li>简化注册流程的必填项（先让用户能注册，再补验证）。</li><li>建立实时监控与作战室（war room），每小时同步状态。</li><li>把"发现问题→定位→修复→验证"的循环时间从几天压到几小时。</li></ul>
+<p>注意最后一条：<strong>修复的核心不是技术，是缩短反馈循环。</strong> 系统一开始之所以修得慢，是因为没有人能在半小时内知道"改了这个，效果如何"。</p>
+<h2>四、这个案例最刺人的一点</h2>
+<p>它不是技术团队的失败，而是<strong>交付模式的失败</strong>。</p>
+<p>在那种模式下：</p>
+<ul><li>需求由政策决定，且持续变化；</li><li>实现由多家分包完成，接口靠文档约定；</li><li>测试在最后统一做；</li><li>上线日期由政治决定，不可移动。</li></ul>
+<p>这四条组合在一起，几乎必然产出一次失败的上线。而任何一家公司在同样的约束下，结果都不会好太多。</p>
+<p>所以它给出的教训不是"要写好代码"，而是：<strong>当日期不可移动时，范围必须可移动；当范围不可移动时，日期必须可移动。两者都不可移动，就一定会在质量上支付。</strong></p>
+<h2>五、从中学到的四条工程原则</h2>
+<p><strong>原则一：端到端流程必须在第一个月就能跑通。</strong> 哪怕只有三个功能，也要让"用户从进入到完成"这条路完整地跑起来。因为集成风险远大于单点风险。</p>
+<p><strong>原则二：外部依赖必须有降级方案。</strong> 任何一个外部核验系统挂掉，主流程不能整体卡死。要有"先受理、后核验"的路径。</p>
+<p><strong>原则三：容量必须按"最坏情况的营销"来算。</strong> 上线日的流量不是平均值，是峰值乘以媒体效应。</p>
+<p><strong>原则四：上线必须有"作战室"和"每小时决策"。</strong> 事故期间，决策速度比决策质量更重要——因为情况在快速变化。</p>
+<h2>六、与骑士资本的对照</h2>
+<p>两个案例放在一起看，会得到一个完整的图景：</p>
+<ul><li>骑士资本：系统很老，代码很脏，一次部署失误触发。<strong>问题在工程纪律。</strong></li><li>HealthCare.gov：系统全新，预算充足，一次上线失败。<strong>问题在交付结构。</strong></li></ul>
+<p>它们的共同点是：<strong>都不是"技术能力不足"，而是"系统性的组织缺陷在技术上的投影"。</strong></p>
+<p>这也是本书反复回到的那个结论：屎山不是代码问题，是决策问题。代码只是记录。</p>
+<h2>七、临界点：上线日没有回滚方案</h2>
+<p>第五章的临界点：</p>
+<p><strong>当一次上线的计划里，没有一页写"如果失败，怎么退回去"，这次上线就已经把公司押上了赌桌。</strong></p>
+<p>回滚方案的存在，不保证成功，但它保证了失败是可承受的。而没有回滚的上线，等于把"技术风险"直接转换成了"生存风险"。</p>
+<p>卷七到这里结束。五个案例，五种废墟：时间的（COBOL）、纪律的（骑士资本）、供应链的（Log4j）、野心的（Netscape）、交付的（HealthCare.gov）。</p>
+<p>卷八开始讲建设：怎么把山搬走。</p>
+</section>
+    </div>
+    <div class="zone l" id="zoneL"><div class="arw">‹</div></div>
+    <div class="zone r" id="zoneR"><div class="arw">›</div></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="pnum"><b id="pgCur">1</b> / <span id="pgAll">1</span></div>
+  <div class="hint">← → 翻页 · 点击纸边 · 空格下一页</div>
+</div>
+
+<div id="cover">
+  <div class="art" id="coverArt"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div class="k">LONGFORM · PRO 版</div><div class="vol">卷七　著名废墟</div>
+    <h1>论屎山是如何形成的<span class="pro">PRO</span></h1>
+    <p class="s">技术债、遗留系统与组织失序的十卷本长篇调查：可测量的山、可计算的债、可执行的出路。</p>
+    <div class="go" id="btnStart">开始阅读 →</div><a class="go2" href="../">全部卷目</a>
+  </div>
+  <div class="ft">newcyr 著　·　卷七　·　5 章　·　约 9,309 字</div>
+</div>
+
+<div id="toc">
+  <div class="panel">
+    <div class="btn icon close" id="btnTocClose">✕</div>
+    <h3>目 录</h3>
+    <div class="ts">CONTENTS · 5 章 · 约 9,309 字</div>
+    <div id="tocList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var paper = document.getElementById('paper');
+  var flow  = document.getElementById('flow');
+  var pgCur = document.getElementById('pgCur');
+  var pgAll = document.getElementById('pgAll');
+  var progbar = document.getElementById('progbar');
+  var tocList = document.getElementById('tocList');
+
+  var pageW = 1, pages = 1, page = 0, chStarts = [], turning = false;
+  var FS_MAX = 24, FS_MIN = 14;
+
+  var fs = parseInt(localStorage.getItem('ss_fs') || '18', 10);
+  var theme = localStorage.getItem('ss_theme') || 'light';
+
+  function clampFs(v){ return Math.max(FS_MIN, Math.min(FS_MAX, v)); }
+  function applyFs(){ document.documentElement.style.setProperty('--fs', clampFs(fs) + 'px'); }
+  function applyTheme(){ document.documentElement.setAttribute('data-theme', theme); }
+
+  function readCssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function paginate(){
+    flow.style.transition = 'none';
+    flow.style.transform = 'translateX(0)';
+    var w = Math.round(flow.clientWidth);
+    if(w < 40) w = 40;
+    pageW = w;
+    flow.style.columnWidth = w + 'px';
+    void flow.offsetHeight;
+
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+
+    var base = flow.getBoundingClientRect().left;
+    chStarts = [];
+    var secs = flow.querySelectorAll('.chapter');
+    for(var i = 0; i < secs.length; i++){
+      var idx = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var x = secs[i].getBoundingClientRect().left - base;
+      var p = Math.round(x / w);
+      if(p < 0) p = 0;
+      if(p > pages - 1) p = pages - 1;
+      chStarts[idx] = p;
+    }
+    fillTocPages();
+    void flow.offsetHeight;
+    pages = Math.max(1, Math.round(flow.scrollWidth / w));
+    if(flow.scrollWidth > pages * w + 2) pages += 1;
+    flow.style.transition = '';
+    pgAll.textContent = pages;
+    if(page > pages - 1) page = pages - 1;
+    render();
+  }
+
+  function fillTocPages(){
+    var items = document.querySelectorAll('.toc-item');
+    for(var i = 0; i < items.length; i++){
+      var c = parseInt(items[i].getAttribute('data-ch'), 10);
+      var s = items[i].querySelector('.tpg');
+      if(s && chStarts[c] != null) s.textContent = chStarts[c] + 1;
+    }
+  }
+
+  function render(animate, dir){
+    page = Math.max(0, Math.min(pages - 1, page));
+    flow.style.transform = 'translateX(' + (-page * pageW) + 'px)';
+    pgCur.textContent = page + 1;
+    progbar.style.width = (pages > 1 ? (page / (pages - 1) * 100) : 100) + '%';
+    if(animate && dir){
+      paper.classList.remove('turning-next','turning-prev');
+      void paper.offsetWidth;
+      paper.classList.add(dir > 0 ? 'turning-next' : 'turning-prev');
+      clearTimeout(turning);
+      turning = setTimeout(function(){
+        paper.classList.remove('turning-next','turning-prev');
+      }, 520);
+    }
+    try{ localStorage.setItem('ss_page_ratio', (page / Math.max(1, pages - 1)).toFixed(4)); }catch(e){}
+  }
+
+  function go(n, animate){
+    var d = n > page ? 1 : (n < page ? -1 : 0);
+    page = Math.max(0, Math.min(pages - 1, n));
+    render(animate && d !== 0, d);
+  }
+  function next(){ if(page < pages - 1) go(page + 1, true); }
+  function prev(){ if(page > 0) go(page - 1, true); }
+
+  function goChapter(c, animate){
+    if(chStarts[c] == null) return;
+    go(chStarts[c], animate !== false);
+    if(history.replaceState) history.replaceState(null, '', '#' + (c + 1));
+    else location.hash = '' + (c + 1);
+  }
+
+  /* ---------- TOC ---------- */
+  var chTitles = [];
+  (function buildToc(){
+    var secs = flow.querySelectorAll('.chapter[data-ch]');
+    for(var i = 0; i < secs.length; i++){
+      var c = parseInt(secs[i].getAttribute('data-ch'), 10);
+      var h = secs[i].querySelector('h1');
+      var no = secs[i].querySelector('.ch-no');
+      var title = h ? h.textContent : ('第' + (c+1) + '章');
+      chTitles[c] = title;
+      var noText = no ? no.textContent.trim() : ('第' + (c+1) + '章');
+      var m = noText.match(/^第(.+)章$/);
+      var label = m ? m[1] : noText;
+      if(label.length > 2) label = label.slice(0, 2);
+
+      var a = document.createElement('a');
+      a.className = 'toc-item';
+      a.setAttribute('data-ch', c);
+      a.innerHTML = '<span class="tno">' + label +
+                    '</span><span class="tt">' + title +
+                    '</span><span class="tpg"></span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var cc = parseInt(this.getAttribute('data-ch'), 10);
+        closeToc();
+        goChapter(cc, true);
+      });
+      tocList.appendChild(a);
+    }
+  })();
+
+  function openToc(){ document.getElementById('toc').classList.add('on'); }
+  function closeToc(){ document.getElementById('toc').classList.remove('on'); }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnToc').addEventListener('click', openToc);
+  document.getElementById('btnTocClose').addEventListener('click', closeToc);
+  document.getElementById('toc').addEventListener('click', function(e){
+    if(e.target === this) closeToc();
+  });
+  document.getElementById('btnFsUp').addEventListener('click', function(){
+    fs = clampFs(fs + 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnFsDown').addEventListener('click', function(){
+    fs = clampFs(fs - 1); applyFs(); localStorage.setItem('ss_fs', fs);
+    var c = currentChapter(); paginate(); if(c != null) go(chStarts[c], false);
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    theme = (theme === 'light') ? 'dark' : 'light';
+    applyTheme(); localStorage.setItem('ss_theme', theme);
+  });
+
+  function currentChapter(){
+    for(var i = chStarts.length - 1; i >= 0; i--){
+      if(chStarts[i] != null && chStarts[i] <= page) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('zoneL').addEventListener('click', prev);
+  document.getElementById('zoneR').addEventListener('click', next);
+
+  /* 正文内目录页的点击 */
+  flow.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.toc-item') : null;
+    if(!a) return;
+    var c = parseInt(a.getAttribute('data-ch'), 10);
+    if(!isNaN(c)) goChapter(c, true);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    var k = e.key;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); go(0, true); }
+    else if(k === 'End'){ e.preventDefault(); go(pages - 1, true); }
+    else if(k === 'Escape'){ closeToc(); }
+    else if(k === 'm' || k === 'M'){ openToc(); }
+  });
+
+  var tStartX = 0, tStartY = 0, tActive = false;
+  document.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tActive = true;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!tActive) return; tActive = false;
+    if(!e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+  }, {passive:true});
+
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      var c = currentChapter();
+      paginate();
+      if(c != null && chStarts[c] != null) go(chStarts[c], false);
+    }, 180);
+  });
+
+  /* ---------- cover ---------- */
+  var cover = document.getElementById('cover');
+  var art = document.getElementById('coverArt');
+  var testImg = new Image();
+  testImg.onload = function(){ art.style.backgroundImage = 'url("cover.jpg")'; };
+  testImg.src = 'cover.jpg';
+
+  document.getElementById('btnStart').addEventListener('click', function(){
+    cover.classList.add('hide');
+    setTimeout(function(){
+      paginate();
+      var h = parseInt((location.hash || '').replace('#',''), 10);
+      if(h && chStarts[h - 1] != null) go(chStarts[h - 1], false);
+      else {
+        var r = parseFloat(localStorage.getItem('ss_page_ratio') || '0');
+        go(Math.round(r * (pages - 1)), false);
+      }
+    }, 30);
+  });
+
+  /* ---------- boot ---------- */
+  applyFs(); applyTheme();
+
+  var h0 = parseInt((location.hash || '').replace('#', ''), 10);
+  if(h0 && h0 >= 1) cover.classList.add('hide');
+
+  function bootJump(){
+    paginate();
+    if(h0 && chStarts[h0 - 1] != null){ go(chStarts[h0 - 1], false); return true; }
+    return false;
+  }
+
+  window.addEventListener('load', function(){ bootJump(); });
+  setTimeout(function(){ if(pages <= 1) bootJump(); }, 300);
+
+  window.__reader = { go: go, next: next, prev: prev, paginate: paginate, state: function(){ return {page: page, pages: pages}; } };
+})();
+</script>
+</body>
+</html>
