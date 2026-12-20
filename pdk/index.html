@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跑得快记账系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px 15px;
+        }
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 12px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+        .user-item:last-child {
+            border-bottom: none;
+        }
+        .username {
+            font-size: 20px;
+            font-weight: 500;
+            color: #222;
+            min-width: 85px;
+        }
+        .balance {
+            font-size: 22px;
+            font-weight: bold;
+            min-width: 110px;
+            text-align: center;
+        }
+        .positive {
+            color: #00b42a;
+        }
+        .negative {
+            color: #f53f3f;
+        }
+        .zero {
+            color: #666;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-group button {
+            width: 42px;
+            height: 42px;
+            font-size: 22px;
+        }
+        .add-btn {
+            background-color: #36c76c;
+            color: white;
+        }
+        .minus-btn {
+            background-color: #ff5656;
+            color: white;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .operate-bar {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .main-record-btn {
+            width: 180px;
+            height: 48px;
+            background: #4080ff;
+            color: #fff;
+            font-size: 16px;
+            padding: 0 8px;
+        }
+        #resetAll {
+            width: 150px;
+            height: 48px;
+            background: #6e7681;
+            color: #fff;
+            font-size: 16px;
+            padding: 0 8px;
+        }
+        /* 弹窗通用样式 */
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .dialog {
+            background: #fff;
+            width: 92%;
+            max-width: 450px;
+            border-radius: 10px;
+            padding: 22px;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+        .dialog h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 18px 0 10px;
+            color: #444;
+        }
+        .opt-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .bomb-ctrl-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0 12px 16px;
+        }
+        .bomb-num {
+            width: 40px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .small-bomb-btn {
+            width: 34px;
+            height: 34px;
+            font-size: 18px;
+        }
+        .opt-btn {
+            height: 38px;
+            padding: 0 10px;
+            font-size: 13px;
+            background: #e8edf3;
+            color: #222;
+        }
+        .opt-btn.active {
+            background: #4080ff;
+            color: white;
+        }
+        .dialog-bottom {
+            margin-top: 28px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .confirm-btn, .cancel-btn {
+            width: 120px;
+            height: 42px;
+            font-size: 14px;
+            padding: 0 6px;
+        }
+        .confirm-btn {
+            background: #00b42a;
+            color: white;
+        }
+        .cancel-btn {
+            background: #cccccc;
+            color: #222;
+        }
+        .player-bomb-block {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+        .lose-player-block {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+        .small-tip {
+            font-size: 13px;
+            color: #888;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+        /* 初始化弹窗 */
+        .init-row {
+            margin:15px 0;
+        }
+        .init-row label {
+            display:block;
+            margin-bottom:6px;
+            font-weight:bold;
+        }
+        .init-row input {
+            width:100%;
+            height:42px;
+            border:1px solid #ddd;
+            border-radius:8px;
+            padding:0 12px;
+            font-size:16px;
+        }
+        .num-select button {
+            width:45%;
+            height:46px;
+            font-size:18px;
+            margin:0 2%;
+        }
+        .main-page {
+            display:none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 首次初始化弹窗（页面加载自动弹出） -->
+    <div class="mask" id="initMask" style="display:flex;">
+        <div class="dialog">
+            <h3>初次设置 - 选择游玩人数</h3>
+            <div class="num-select opt-row">
+                <button class="opt-btn" onclick="setPlayerNum(3)">3人局</button>
+                <button class="opt-btn" onclick="setPlayerNum(4)">4人局</button>
+            </div>
+            <div id="nameInputBox"></div>
+            <div class="dialog-bottom" style="margin-top:20px">
+                <button class="confirm-btn" onclick="startGame()">开始记账</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主记账页面 -->
+    <div class="container main-page" id="mainWrap">
+        <h1>跑得快记账</h1>
+        <div id="playerListWrap"></div>
+        <div class="operate-bar">
+            <button class="main-record-btn" onclick="openBombStep()">本局快捷记账</button>
+            <button id="resetAll" onclick="resetAll()">全部清零</button>
+        </div>
+    </div>
+
+    <!-- 弹窗1：登记各家打出的炸弹（第一步） -->
+    <div class="mask" id="maskBomb">
+        <div class="dialog">
+            <h3>第一步：登记本局所有打出炸弹</h3>
+            <p class="small-tip">炸弹规则：普通炸弹2元/个；单局仅能存在一组四个二（4元），多人无法同时拥有；其余两人/三人扣除对应金额给到炸弹发出者</p>
+            <div id="bombBlockWrap"></div>
+            <div class="dialog-bottom">
+                <button class="confirm-btn" onclick="nextToWinnerStep()">下一步选择收秤赢家</button>
+                <button class="cancel-btn" onclick="closeAllMask()">取消本局记账</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗2：选择收秤赢家（第二步） -->
+    <div class="mask" id="maskWin">
+        <div class="dialog">
+            <h3>第二步：选择本局收秤（先出完牌）赢家</h3>
+            <div class="opt-row" id="winSelectWrap"></div>
+            <div class="dialog-bottom">
+                <button class="confirm-btn" onclick="nextToCardStep()">下一步登记输家牌型</button>
+                <button class="cancel-btn" onclick="backToBombStep()">返回炸弹登记</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗3：登记输家牌钱（第三步） -->
+    <div class="mask" id="maskCard">
+        <div class="dialog">
+            <h3>第三步：填写输家牌型扣款</h3>
+            <p class="small-tip">赢家：<span id="winName"></span>，其余人为输家；报单无需扣除牌钱</p>
+            <div id="loseCardWrap"></div>
+            <div class="dialog-bottom">
+                <button class="confirm-btn" onclick="finalSettle()">完成本局结算</button>
+                <button class="cancel-btn" onclick="backToWinStep()">返回选择赢家</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局数据
+        let totalPlayer = 3;
+        let playerArr = [];
+        let moneyData = {};
+        let nameMap = {};
+        let idList = [];
+
+        // 记账流程变量
+        let currentWinner = "";
+        let loseUsers = [];
+        let loseCardCost = {};
+        let bombRecord = {};
+        let four2Owner = "";
+
+        // 选择游玩人数
+        function setPlayerNum(num) {
+            totalPlayer = num;
+            let html = "";
+            for(let i=1;i<=num;i++){
+                html += `
+                <div class="init-row">
+                    <label>玩家${i}名称</label>
+                    <input type="text" id="nameInput${i}" placeholder="请输入玩家名字">
+                </div>`;
+            }
+            document.getElementById("nameInputBox").innerHTML = html;
+        }
+
+        // 初始化玩家，开始游戏
+        function startGame() {
+            playerArr = [];
+            moneyData = {};
+            nameMap = {};
+            idList = [];
+            for(let i=1;i<=totalPlayer;i++){
+                let name = document.getElementById("nameInput"+i).value.trim();
+                if(!name){
+                    alert("请完整填写所有玩家名称！");
+                    return;
+                }
+                let pid = "p"+i;
+                playerArr.push({id:pid,name:name});
+                moneyData[pid] = 0;
+                nameMap[pid] = name;
+                idList.push(pid);
+            }
+            // 渲染主页玩家列表
+            renderPlayerList();
+            // 隐藏初始化弹窗，显示主页面
+            document.getElementById("initMask").style.display = "none";
+            document.getElementById("mainWrap").style.display = "block";
+        }
+
+        // 渲染主页玩家余额区域
+        function renderPlayerList() {
+            let html = "";
+            playerArr.forEach(p=>{
+                html += `
+                <div class="user-item">
+                    <div class="username">${p.name}</div>
+                    <div class="balance" id="${p.id}">0</div>
+                    <div class="btn-group">
+                        <button class="minus-btn" onclick="changeMoney('${p.id}', -1)">-</button>
+                        <button class="add-btn" onclick="changeMoney('${p.id}', 1)">+</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById("playerListWrap").innerHTML = html;
+        }
+
+        // 普通炸弹增减
+        function adjustNormalBomb(targetKey, step) {
+            bombRecord[targetKey] = Math.max(0, bombRecord[targetKey] + step);
+            document.getElementById(targetKey).innerText = bombRecord[targetKey];
+        }
+
+        // 四个二互斥逻辑
+        function adjustFour2(targetKey, step) {
+            const player = targetKey.replace("Four2", "");
+            const newValue = bombRecord[targetKey] + step;
+            if(newValue > 1) return;
+            if(newValue === 1) {
+                Object.keys(bombRecord).forEach(key => {
+                    if(key.endsWith("Four2") && key !== targetKey) {
+                        bombRecord[key] = 0;
+                        document.getElementById(key).innerText = 0;
+                    }
+                });
+                four2Owner = player;
+            } else {
+                four2Owner = "";
+            }
+            bombRecord[targetKey] = Math.max(0, newValue);
+            document.getElementById(targetKey).innerText = bombRecord[targetKey];
+        }
+
+        // 手动单人加减金额
+        function changeMoney(userId, num) {
+            moneyData[userId] += num;
+            updateBalanceDisplay(userId);
+        }
+
+        // 刷新余额样式
+        function updateBalanceDisplay(userId) {
+            const dom = document.getElementById(userId);
+            const val = moneyData[userId];
+            dom.innerText = val;
+            dom.className = "balance";
+            if (val > 0) dom.classList.add("positive");
+            else if (val < 0) dom.classList.add("negative");
+            else dom.classList.add("zero");
+        }
+
+        // 打开炸弹登记弹窗
+        function openBombStep() {
+            closeAllMask();
+            resetAllTempData();
+            let bombHtml = "";
+            playerArr.forEach(p=>{
+                bombHtml += `
+                <div class="player-bomb-block">
+                    <div class="section-title">${p.name}打出炸弹</div>
+                    <div class="bomb-ctrl-row">
+                        <span>普通炸弹：</span>
+                        <button class="small-bomb-btn minus-btn" onclick="adjustNormalBomb('${p.id}Normal', -1)">-</button>
+                        <span class="bomb-num" id="${p.id}Normal">0</span>
+                        <button class="small-bomb-btn add-btn" onclick="adjustNormalBomb('${p.id}Normal', 1)">+</button>
+                    </div>
+                    <div class="bomb-ctrl-row">
+                        <span>四个二炸弹：</span>
+                        <button class="small-bomb-btn minus-btn" onclick="adjustFour2('${p.id}Four2', -1)">-</button>
+                        <span class="bomb-num" id="${p.id}Four2">0</span>
+                        <button class="small-bomb-btn add-btn" onclick="adjustFour2('${p.id}Four2', 1)">+</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById("bombBlockWrap").innerHTML = bombHtml;
+            document.getElementById("maskBomb").style.display = "flex";
+        }
+
+        // 关闭全部弹窗
+        function closeAllMask() {
+            document.getElementById("maskBomb").style.display = "none";
+            document.getElementById("maskWin").style.display = "none";
+            document.getElementById("maskCard").style.display = "none";
+        }
+
+        // 重置本局临时数据
+        function resetAllTempData() {
+            bombRecord = {};
+            playerArr.forEach(p=>{
+                bombRecord[p.id+"Normal"] = 0;
+                bombRecord[p.id+"Four2"] = 0;
+            });
+            four2Owner = "";
+            currentWinner = "";
+            loseUsers = [];
+            loseCardCost = {};
+            document.querySelectorAll(".win-radio").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".lose-card").forEach(b => b.classList.remove("active"));
+        }
+
+        // 炸弹弹窗跳转赢家选择
+        function nextToWinnerStep() {
+            document.getElementById("maskBomb").style.display = "none";
+            let winHtml = "";
+            playerArr.forEach(p=>{
+                winHtml += `<button class="opt-btn win-radio" data-id="${p.id}">${p.name}</button>`;
+            });
+            document.getElementById("winSelectWrap").innerHTML = winHtml;
+            // 绑定赢家按钮事件
+            document.querySelectorAll(".win-radio").forEach(btn => {
+                btn.onclick = function () {
+                    document.querySelectorAll(".win-radio").forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+                    currentWinner = this.dataset.id;
+                }
+            });
+            document.getElementById("maskWin").style.display = "flex";
+        }
+
+        // 返回炸弹页面
+        function backToBombStep() {
+            document.getElementById("maskWin").style.display = "none";
+            document.getElementById("maskBomb").style.display = "flex";
+        }
+
+        // 跳转输家牌型页面
+        function nextToCardStep() {
+            if (!currentWinner) {
+                alert("请选择本局收秤赢家后再继续！");
+                return;
+            }
+            loseUsers = idList.filter(p => p !== currentWinner);
+            let cardHtml = "";
+            loseUsers.forEach(pid=>{
+                loseCardCost[pid] = 0;
+                cardHtml += `
+                <div class="lose-player-block">
+                    <div class="section-title">输家：${nameMap[pid]}</div>
+                    <div class="opt-row">
+                        <button class="opt-btn lose-card" data-p="${pid}" data-val="0">报单(0元)</button>
+                        <button class="opt-btn lose-card" data-p="${pid}" data-val="1">下五张(1元)</button>
+                        <button class="opt-btn lose-card" data-p="${pid}" data-val="2">无下五张(2元)</button>
+                        <button class="opt-btn lose-card" data-p="${pid}" data-val="4">小关(4元)</button>
+                        <button class="opt-btn lose-card" data-p="${pid}" data-val="6">黑关(6元)</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById("loseCardWrap").innerHTML = cardHtml;
+            document.getElementById("winName").innerText = nameMap[currentWinner];
+            document.getElementById("maskWin").style.display = "none";
+            document.getElementById("maskCard").style.display = "flex";
+            // 牌型按钮绑定
+            document.querySelectorAll(".lose-card").forEach(btn => {
+                btn.onclick = function () {
+                    const pid = this.dataset.p;
+                    document.querySelectorAll(`.lose-card[data-p="${pid}"]`).forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+                    loseCardCost[pid] = Number(this.dataset.val);
+                }
+            });
+        }
+
+        // 返回赢家选择页面
+        function backToWinStep() {
+            document.getElementById("maskCard").style.display = "none";
+            document.getElementById("maskWin").style.display = "flex";
+        }
+
+        // 结算逻辑（彻底移除所有对账、校验代码）
+        function finalSettle() {
+            const bombPriceMap = {normal: 2, four2: 4};
+            // 炸弹结算
+            for (const pid of idList) {
+                const normalCount = bombRecord[pid + "Normal"];
+                const four2Count = bombRecord[pid + "Four2"];
+                const perNormalFee = normalCount * bombPriceMap.normal;
+                const perFour2Fee = four2Count * bombPriceMap.four2;
+                const singleTotal = perNormalFee + perFour2Fee;
+                if (singleTotal <= 0) continue;
+                // 其余所有人扣钱
+                const payers = idList.filter(p => p !== pid);
+                payers.forEach(pp=> moneyData[pp] -= singleTotal);
+                moneyData[pid] += singleTotal * payers.length;
+            }
+            // 牌钱全部给赢家
+            let totalCard = 0;
+            loseUsers.forEach(pid=>{
+                let cost = loseCardCost[pid];
+                moneyData[pid] -= cost;
+                totalCard += cost;
+            });
+            moneyData[currentWinner] += totalCard;
+            // 刷新页面余额
+            idList.forEach(p => updateBalanceDisplay(p));
+            closeAllMask();
+            alert("本局账目结算完成！");
+        }
+
+        // 一键清零全部金额
+        function resetAll() {
+            idList.forEach(p => {
+                moneyData[p] = 0;
+                updateBalanceDisplay(p);
+            });
+        }
+    </script>
+</body>
+</html>
