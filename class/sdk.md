@@ -1,195 +1,329 @@
-# 课程表 JSON 格式 SDK 文档
+# 班级管理小师 · 插件开发 SDK 手册（v2.0）
 
-本文档描述「班级管理小师」课程表 / 设置文件的 JSON 结构，用于手动编辑、批量生成或第三方工具导出后导入。
-
-- 文件编码：UTF-8
-- 字段命名：**camelCase**（如 `advanceMinutes`）
-- 时间格式：24 小时制 `"HH:mm"`（如 `"08:00"`）
-- 一份 JSON 即完整配置，导入后会整体替换当前配置
-- 程序读取时兼容字段大小写不敏感、`//` 注释与尾随逗号；但建议输出标准 JSON，便于其它工具解析
+> 适用版本：班级管理小师 2.0.0 及以上（插件 API 版本 `1`）
+> 站点：https://newcyr.github.io/class/
+> 本文档同时发布于 https://newcyr.github.io/class/sdk.md
 
 ---
 
-## 1. schemaVersion 版本号
+## 1. 插件是什么
 
-| 项目 | 说明 |
-| --- | --- |
-| 当前版本 | `3` |
-| 字段类型 | number（整数） |
-| 缺省行为 | 缺失或 ≤ 0 时按 `1` 处理，读取后自动升级到 `3` |
-| 过高版本 | 大于 `3` 时**拒绝导入**，提示「schemaVersion=N 高于当前程序支持的版本（3），请升级应用。」 |
-| 升级策略 | 仅在发生**不兼容变更**（字段重命名、语义变化、删除必填字段）时递增；新增可选字段不改变版本号 |
-| 向后兼容 | 同一版本内新增的可选字段，旧程序会忽略；缺失的可选字段使用默认值 |
+从 2.0 开始，班级管理小师只保留「课程表 + 闹钟 + 全屏提醒 + Dock」这些基础能力，其它所有功能（希沃自动登录、智能课件表/壁纸、以及你自定义的功能）都以 **插件** 形式存在。
 
-导入后程序会回写 `schemaVersion: 3`，因此导出文件始终为当前版本。
+- 插件是单个 `.ckz` 文件（本质是一个 ZIP 压缩包）；
+- 宿主（本应用）安装插件后，把插件 DLL 解包到 `%APPDATA%\ClassManager\plugins\<插件id>\`；
+- 插件在独立的 `AssemblyLoadContext` 中加载，可随时卸载/重载；
+- 插件默认没有任何权限，必须在 `manifest.json` 中声明，宿主按声明放行。
+
+安装入口：Dock 栏「插件管理」→ 本地 `.ckz` / GitHub 仓库 / 直链。
 
 ---
 
-## 2. 字段说明
+## 2. .ckz 包结构
 
-### 2.1 根对象
+```
+demo.ckz (ZIP)
+├─ manifest.json               必需，插件清单
+├─ plugin/
+│  └─ Demo.Plugin.dll          必需，插件入口程序集（manifest.entry 指向它）
+└─ ...                         可选的资源文件（图标、模板、json 等）
+```
 
-| 字段名 | 类型 | 必填 | 取值或枚举 | 说明 | 示例 |
-| --- | --- | --- | --- | --- | --- |
-| `schemaVersion` | number | 是 | 当前为 `3` | 结构版本号，大于 3 将被拒绝导入 | `3` |
-| `subjects` | string[] | 是 | 非空字符串数组 | 科目列表；课程条目中的科目若不存在会自动加入 | `["语文","数学"]` |
-| `defaultAdvanceMinutes` | number | 否 | 0 – 180 的整数 | 新建条目 / 手动填充使用的默认提前分钟数，超范围自动截断 | `1` |
-| `defaultClassMinutes` | number | 否 | 1 – 300 的整数 | 每堂课默认时长（分钟），默认 `40`；条目可单独覆盖 | `40` |
-| `ringtonePath` | string | 否 | 绝对路径或空字符串 | 自定义铃声（.mp3/.wav）路径；为空时使用内置铃声 | `"D:\\铃声\\上课铃.mp3"` |
-| `timetables` | Timetable[] | 是 | 至少 1 张 | 多张课程表集合，导入时为空会自动创建「课程表A」 | 见 2.2 |
-| `weekMapping` | string[7] | 是 | 每项为某个 `timetable.id` | 周几 → 课程表映射，**长度必须为 7**，下标 0=周一 … 6=周日；无效 id 会回退到第一张课程表 | `["tt-a","tt-a","tt-a","tt-a","tt-a","tt-a","tt-b"]` |
-| `alarms` | AlarmItem[] | 否 | 可为空数组 | 独立闹钟，与课程条目无关 | 见 2.4 |
-| `seewoAccounts` | SeewoAccount[] | 否 | 可为空数组 | 按科目配置的希沃账号 | 见 2.5 |
-| `seewoLoginEnabled` | bool | 否 | `true` / `false` | 课程提醒触发后是否按科目自动登录希沃，默认 `true`；未勾选安装采样时会被设为 `false` | `true` |
-| `seewoSnapshotEnabled` | bool | 否 | `true` / `false` | 安装时是否已完成希沃白板5采样快照 | `true` |
-| `seewoSnapshotPath` | string | 否 | 绝对路径或空字符串 | 快照 zip 路径；为空时使用数据目录下 `seewo-snapshot.zip` | `""` |
-| `snapshotRestoreEnabled` | bool | 否 | `true` / `false` | 下课后是否启用静默监听 + 定时恢复快照 + 自动登录，默认 `true` | `true` |
-| `snapshotIdleMinutes` | number | 否 | 0 – 30 的整数 | 下课后希沃界面连续无点击的判定分钟数，默认 `2` | `2` |
-| `snapshotLeadMinutes` | number | 否 | 1 – 15 的整数 | 下一节课开始前多少分钟执行恢复，默认 `3` | `3` |
-| `startWithWindows` | bool | 否 | `true` / `false` | 是否开机自启（写入 HKCU Run），默认 `true` | `true` |
-
-### 2.2 Timetable（课程表）
-
-| 字段名 | 类型 | 必填 | 取值或枚举 | 说明 | 示例 |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | 是 | 全局唯一，建议 `tt-` 前缀 | 课程表标识，被 `weekMapping` 引用；重复或为空时自动重新生成 | `"tt-a"` |
-| `name` | string | 是 | 任意文本 | 课程表显示名称，为空时自动命名为「课程表」 | `"课程表A（周一至周六）"` |
-| `entries` | CourseEntry[] | 是 | 可为空数组 | 上课条目集合，导入后按时间升序排序 | 见 2.3 |
-
-### 2.3 CourseEntry（上课条目）
-
-> 每节课默认 40 分钟；可用 `endTime` 指定固定下课时间（优先），或用 `durationMinutes` 单独设置本堂课时长。提前 N 分钟开始响铃。
-
-| 字段名 | 类型 | 必填 | 取值或枚举 | 说明 | 示例 |
-| --- | --- | --- | --- | --- | --- |
-| `time` | string | 是 | `"HH:mm"`（00:00–23:59） | 上课时间；非法值导入后回退为 `"08:00"` | `"08:00"` |
-| `subject` | string | 是 | 建议在 `subjects` 中 | 科目名称；若不在 `subjects` 中会被自动加入 | `"语文"` |
-| `advanceMinutes` | number | 否 | 0 – 180 的整数 | 本节提前响铃分钟数，默认 `1`，超范围自动截断 | `2` |
-| `note` | string | 否 | 任意文本，可为空 | 备注，仅作记录，不影响提醒 | `"开学第一课"` |
-| `endTime` | string | 否 | `"HH:mm"` 或空字符串 | 固定下课时间；非空时优先于 `durationMinutes`；非法值会被清空 | `"08:45"` |
-| `durationMinutes` | number | 否 | 0 – 300 的整数 | 本堂课时长；`0` 表示使用 `defaultClassMinutes` | `40` |
-
-### 2.4 AlarmItem（独立闹钟）
-
-| 字段名 | 类型 | 必填 | 取值或枚举 | 说明 | 示例 |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | 是 | 唯一，建议 `alarm-` 前缀 | 闹钟标识；为空时自动生成 | `"alarm-1"` |
-| `time` | string | 是 | `"HH:mm"` | 闹钟时间，非法值回退 `"08:00"` | `"07:20"` |
-| `label` | string | 是 | 任意文本 | 全屏提醒中「这节课是：」后面显示的名称 | `"到校提醒"` |
-| `enabled` | bool | 否 | `true` / `false` | 是否启用，默认 `true` | `false` |
-| `advanceMinutes` | number | 否 | 0 – 180 的整数 | 提前响铃分钟数，默认 `0` | `0` |
-
-### 2.5 SeewoAccount（希沃账号）
-
-| 字段名 | 类型 | 必填 | 取值或枚举 | 说明 | 示例 |
-| --- | --- | --- | --- | --- | --- |
-| `subject` | string | 是 | 科目名称 | 与课程条目 `subject` **完全一致**才会匹配自动登录 | `"语文"` |
-| `account` | string | 是 | 希沃账号（手机号 / 账号名） | 登录账号 | `"13800000000"` |
-| `password` | string | 否 | 明文或 `"dpapi:..."` 密文 | 本地落盘时以 DPAPI 密文 `"dpapi:..."` 保存；**导出 JSON 默认不含密码（空字符串）**；导入时程序会自动尝试解密 | `""` |
-
-> 安全说明：DPAPI 密文与当前 Windows 用户绑定，复制到其它电脑后无法解密，需重新填写。
-
----
-
-## 3. 完整示例
-
-以下示例可直接保存为 `classmanager-课程表.json` 并导入：周一至周六使用课程表 A，周日使用课程表 B；含提前分钟数、一个闹钟与一个希沃账号。
+### manifest.json
 
 ```json
 {
-  "schemaVersion": 3,
-  "subjects": ["语文", "数学", "英语", "德法", "地理", "政治", "生物"],
-  "defaultAdvanceMinutes": 1,
-  "defaultClassMinutes": 40,
-  "ringtonePath": "D:\\铃声\\上课铃.mp3",
-  "timetables": [
+  "id": "demo-plugin",
+  "name": "示例插件",
+  "version": "1.0.0",
+  "author": "your-name",
+  "description": "一句话说明这个插件做什么",
+  "apiVersion": 1,
+  "entry": "plugin/Demo.Plugin.dll",
+  "permissions": ["dock", "config"],
+  "dock": { "title": "示例", "glyph": "示", "order": 100 },
+  "homepage": "https://example.com/demo.ckz"
+}
+```
+
+| 字段 | 必需 | 说明 |
+| --- | --- | --- |
+| `id` | 是 | 唯一标识，只允许字母/数字/下划线/短横线，1-64 位 |
+| `name` | 是 | 显示名称 |
+| `version` | 否 | 语义化版本，默认 `1.0.0` |
+| `author` | 否 | 作者 |
+| `description` | 否 | 描述，会显示在插件管理里 |
+| `apiVersion` | 是 | 必须等于宿主 API 版本（当前为 `1`），否则拒绝安装 |
+| `entry` | 是 | 入口 DLL 在包内的相对路径，必须以 `.dll` 结尾 |
+| `permissions` | 是 | 权限声明数组，见第 3 节，未声明的能力调用会被拒绝并写日志 |
+| `dock` | 否 | 默认 Dock 按钮外观（插件若自己 `Dock.AddItem`，以此为准时可省略） |
+| `homepage` | 否 | 插件主页/下载地址 |
+
+---
+
+## 3. 权限（permissions）
+
+| 权限 | 允许的能力 |
+| --- | --- |
+| `dock` | 在顶部 Dock 栏添加按钮、打开自定义 WPF 面板 |
+| `config` | 读取课程表配置 JSON，写回配置（会触发所有插件 `ConfigChanged`） |
+| `system` | 启动进程、打开路径/URL / 调用本机程序 |
+| `startup` | 通过本应用注册开机自启动项 / 启动任务 |
+| `wallpaper` | 更换桌面壁纸、读取当前壁纸路径 |
+| `network` | 通过宿主执行 HTTP GET / 下载文件 |
+
+> 没有对应权限时，调用 `host.System.*` 不会抛异常，而是被拒绝并写入日志（`logs/plugin-<id>.log`）。
+
+---
+
+## 4. 开发环境
+
+1. 安装 .NET 8 SDK（Windows）；
+2. 新建类库：`dotnet new classlib -n Demo.Plugin -f net8.0-windows`；
+3. 编辑 csproj：
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ClassManager.Sdk.dll 由宿主提供，不要打进插件包 -->
+    <Reference Include="ClassManager.Sdk">
+      <HintPath>C:\Program Files\ClassManager\ClassManager.Sdk.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
+```
+
+> 需要自制 UI 就 `UseWPF=true`；需要 `Screen`、`SendKeys` 等再加 `UseWindowsForms=true`。
+
+4. 写插件类（见第 6 节），编译；
+5. 打包：把 `manifest.json` 与 `plugin\Demo.Plugin.dll` 压成 ZIP，改后缀为 `.ckz` 即可。
+
+---
+
+## 5. API 速查
+
+全部类型位于命名空间 `ClassManager.Sdk`。
+
+### IClassManagerPlugin（插件入口）
+
+```csharp
+public interface IClassManagerPlugin
+{
+    void OnLoad(IPluginHost host);   // 加载时调用，注册事件 / Dock 项
+    void OnUnload();                 // 卸载/退出时调用，释放资源
+}
+```
+
+宿主会在程序集里查找**第一个**拥有无参构造函数且实现了 `IClassManagerPlugin` 的类型。
+
+### IPluginHost
+
+| 成员 | 说明 |
+| --- | --- |
+| `PluginId` / `Manifest` / `PluginDir` / `DataDir` / `HostVersion` | 基本环境信息，`DataDir` 是插件私有可写目录 |
+| `bool HasPermission(string permission)` | 查询权限 |
+| `void Log(string message)` | 写插件日志（`logs/plugin-<id>.log`） |
+| `string GetConfigJson()` | 当前课程表配置 JSON（与 `config.json` 同结构，camelCase） |
+| `void SaveConfigJson(string json)` | 写回配置（需 `config`），保存后广播 `ConfigChanged` |
+| `event Action<string> ConfigChanged` | 课程表/闹钟被修改 |
+| `event Action<TriggerInfo> CourseTriggered` | 课程或闹钟触发（在响铃、全屏提醒之前） |
+| `event Action AppStarted` | 应用启动完成（此时可执行开机自启任务） |
+| `IDockService Dock` | Dock 栏操作 |
+| `ISystemService System` | 系统能力 |
+| `void AddAlarmFilter(Func<TriggerInfo, bool> filter)` | 提醒过滤器，返回 `false` 可抑制本次响铃与全屏提醒 |
+| `void OpenSettings()` | 打开设置窗口 |
+
+### TriggerInfo
+
+```csharp
+public sealed class TriggerInfo
+{
+    public DateTime FireAt { get; set; }
+    public string Subject { get; set; }   // 科目或闹钟名称
+    public bool IsCourse { get; set; }    // true=课程，false=独立闹钟
+}
+```
+
+### IDockService
+
+```csharp
+void AddItem(DockItem item);   // 需 dock 权限；同 Id 会覆盖
+void RemoveItem(string id);
+```
+
+```csharp
+public sealed class DockItem
+{
+    public string Id { get; set; }
+    public string Title { get; set; }        // 按钮文字
+    public string Glyph { get; set; }        // 单个汉字/符号作为图标
+    public string Tooltip { get; set; }
+    public int Order { get; set; }           // 越小越靠左
+    public Func<FrameworkElement>? ViewFactory { get; set; } // 点击后弹出的 WPF 面板
+    public Action? OnClick { get; set; }     // 无面板时点击执行
+}
+```
+
+> `ViewFactory` 返回的 `FrameworkElement` 会被宿主包进一个独立窗口展示；面板运行在宿主 UI 线程，可直接写 WPF 界面。
+
+### ISystemService
+
+| 方法 | 权限 | 说明 |
+| --- | --- | --- |
+| `Process? StartProcess(file, args = null, useShellExecute = true)` | system | 启动进程 |
+| `void OpenPath(string path)` | system | 资源管理器/默认程序打开 |
+| `void OpenUrl(string url)` | system | 打开链接 |
+| `void SetAutoStart(valueName, command, enabled)` | startup | 写 HKCU Run 自启动项 |
+| `void RegisterStartupTask(Action task)` | startup | 注册启动任务（每次本应用启动后执行一次；若启动已完成则立即排队执行） |
+| `void SetWallpaper(string imagePath)` | wallpaper | 设置桌面壁纸（支持 png/jpg） |
+| `string? GetWallpaperPath()` | - | 读取当前壁纸路径 |
+| `string? HttpGetString(string url)` | network | HTTP GET |
+| `bool DownloadFile(string url, string destPath)` | network | 下载文件 |
+| `void Notify(title, message)` | - | 托盘气泡提示 |
+
+---
+
+## 6. 最小示例
+
+```csharp
+using ClassManager.Sdk;
+using System.Windows;
+using System.Windows.Controls;
+
+public sealed class DemoPlugin : IClassManagerPlugin
+{
+    private IPluginHost? _host;
+
+    public void OnLoad(IPluginHost host)
     {
-      "id": "tt-a",
-      "name": "课程表A（周一至周六）",
-      "entries": [
-        { "time": "08:00", "subject": "语文", "advanceMinutes": 2, "note": "开学第一课", "endTime": "08:40", "durationMinutes": 0 },
-        { "time": "08:55", "subject": "数学", "advanceMinutes": 1, "note": "" },
-        { "time": "09:50", "subject": "英语", "advanceMinutes": 1, "note": "" },
-        { "time": "10:45", "subject": "德法", "advanceMinutes": 1, "note": "" },
-        { "time": "11:40", "subject": "地理", "advanceMinutes": 1, "note": "" },
-        { "time": "14:00", "subject": "政治", "advanceMinutes": 1, "note": "" },
-        { "time": "14:55", "subject": "生物", "advanceMinutes": 1, "note": "" }
-      ]
-    },
-    {
-      "id": "tt-b",
-      "name": "课程表B（周日）",
-      "entries": [
-        { "time": "08:30", "subject": "数学", "advanceMinutes": 1, "note": "" },
-        { "time": "09:40", "subject": "英语", "advanceMinutes": 1, "note": "" },
-        { "time": "10:50", "subject": "语文", "advanceMinutes": 1, "note": "" }
-      ]
+        _host = host;
+
+        // 课程触发时执行
+        host.CourseTriggered += info =>
+        {
+            host.Log($"触发了：{info.Subject}（课程={info.IsCourse}）");
+        };
+
+        // 在 Dock 添加按钮 + 自定义面板
+        host.Dock.AddItem(new DockItem
+        {
+            Id = "demo",
+            Title = "示例",
+            Glyph = "示",
+            Order = 100,
+            ViewFactory = () =>
+            {
+                var panel = new StackPanel { Width = 420 };
+                panel.Children.Add(new TextBlock { Text = "Hello 班级管理小师" });
+                var button = new Button { Content = "写日志", Margin = new Thickness(0, 10, 0, 0) };
+                button.Click += (_, _) => host.Log("来自插件面板的问候");
+                panel.Children.Add(button);
+                return panel;
+            }
+        });
+
+        // 开机自启任务（借助本应用）
+        host.System.RegisterStartupTask(() => host.Log("应用启动完成"));
     }
-  ],
-  "weekMapping": ["tt-a", "tt-a", "tt-a", "tt-a", "tt-a", "tt-a", "tt-b"],
-  "alarms": [
-    { "id": "alarm-1", "time": "07:20", "label": "到校提醒", "enabled": true, "advanceMinutes": 0 }
-  ],
-  "seewoAccounts": [
-    { "subject": "语文", "account": "13800000000", "password": "" }
-  ],
-  "seewoLoginEnabled": true,
-  "seewoSnapshotEnabled": true,
-  "seewoSnapshotPath": "",
-  "snapshotRestoreEnabled": true,
-  "snapshotIdleMinutes": 2,
-  "snapshotLeadMinutes": 3,
-  "startWithWindows": true
+
+    public void OnUnload() => _host = null;
 }
 ```
 
 ---
 
-## 4. 手动填写与 JSON 字段对照
+## 7. 课程表配置 JSON
 
-设置页中的每一项都与 JSON 字段一一对应，手动填写后保存的内容与导入 JSON 完全等价。
+`host.GetConfigJson()` 返回的即是应用的 `config.json`，主要字段：
 
-| 设置页位置 / 操作 | JSON 字段 | 对应关系 |
-| --- | --- | --- |
-| 课程表列表 → 新建 / 删除 / 重命名 | `timetables[].id`、`timetables[].name` | 每张表一项；改名只改 `name`，`id` 不变 |
-| 课程条目表格（时间 / 科目 / 提前(分钟) / 下课时间 / 时长 / 备注） | `timetables[].entries[]` | 每行对应一个 `CourseEntry` |
-| 周几下拉框（周一至周日） | `weekMapping[0..6]` | 第 i 个下拉框写 `weekMapping[i]`，值为课程表 `id` |
-| 科目管理（新增 / 删除） | `subjects` | 列表顺序与数组顺序一致；删除科目会同时删除其希沃账号 |
-| 「上课条目默认提前分钟数」 | `defaultAdvanceMinutes` | 仅影响「按默认分钟数填充提前量」 |
-| 「每堂课默认时长（分钟）」 | `defaultClassMinutes` | 默认 40 分钟；条目未填写时长/下课时间时使用 |
-| 「启用下课后快照恢复与自动登录」 | `snapshotRestoreEnabled` | 勾选为 `true` |
-| 「立即采样希沃」按钮 | `seewoSnapshotEnabled`、`seewoSnapshotPath` | 采样成功后写入 `true` 与快照路径 |
-| 闹钟表格（时间 / 名称 / 启用 / 提前(分钟)） | `alarms[]` | 每行一个 `AlarmItem` |
-| 铃声路径输入框 / 选择 / 清空 | `ringtonePath` | 清空即为内置铃声 |
-| 「闹钟触发后自动执行希沃登录」复选框 | `seewoLoginEnabled` | 勾选为 `true` |
-| 「开机自动启动」复选框 | `startWithWindows` | 勾选会写入 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` |
-| 希沃账号表格（科目 / 账号 / 密码） | `seewoAccounts[]` | 密码在内存中为明文，保存时加密 |
-| 「导出 JSON…」 | 全部字段 | 默认导出不含密码（`password` 为空） |
-| 「导入 JSON…」 | 全部字段 | 整体替换并立即保存、重新调度 |
+```jsonc
+{
+  "schemaVersion": 1,
+  "subjects": ["语文", "数学"],
+  "defaultAdvanceMinutes": 2,
+  "ringtonePath": "",
+  "timetables": [
+    {
+      "id": "tt-mon",
+      "name": "星期一",
+      "entries": [
+        { "time": "08:30", "subject": "语文", "advanceMinutes": 2, "note": "" }
+      ]
+    }
+  ],
+  "weekMapping": ["tt-mon", "tt-tue", "tt-wed", "tt-thu", "tt-fri", "tt-sat", "tt-sun"],
+  "alarms": [
+    { "id": "alarm-1", "time": "07:20", "label": "到校提醒", "enabled": true, "advanceMinutes": 0 }
+  ],
+  "seewoLoginEnabled": false,
+  "seewoAccounts": [],
+  "startWithWindows": true
+}
+```
+
+约定：
+
+- `weekMapping` 固定 7 项，索引 0=周一 … 6=周日；
+- 课程/闹钟时间为 `HH:mm`；
+- 科目名为 **`不提醒`** 时：该节课不响铃、不弹窗、不参与任何自动化（宿主的调度器直接跳过）。
+
+写回配置示例（把「周一」改名为「周一（单周）」）：
+
+```csharp
+using System.Text.Json.Nodes;
+
+JsonNode? node = JsonNode.Parse(host.GetConfigJson());
+if (node is JsonObject cfg)
+{
+    ((JsonArray)cfg["timetables"]!)[0]!["name"] = "周一（单周）";
+    host.SaveConfigJson(cfg.ToJsonString());
+}
+```
 
 ---
 
-## 5. 常见错误
+## 8. 在线安装与镜像
 
-| 错误现象 | 原因 | 处理方式 |
-| --- | --- | --- |
-| 提示「时间格式错误」 | `time` 不是 `HH:mm`，如 `8:00`、`08：00` 以外的写法、`25:00` | 改为两位小时 + 冒号 + 两位分钟，如 `"08:00"`；小时 00–23、分钟 00–59 |
-| 周几对应课程表错乱 / 某天无课 | `weekMapping` 长度不是 7 | 必须提供 7 项，下标 0 起依次为周一至周日；缺失项会补空并回退到第一张课程表 |
-| 导入失败：`schemaVersion=4 高于当前程序支持的版本（3）` | 文件来自更高版本程序 | 升级应用，或将 `schemaVersion` 改为 `3` 并移除不认识的字段 |
-| 课程表 id 冲突 | 两张表 `id` 相同或为空 | 保证每个 `timetables[].id` 唯一（建议 `tt-a`、`tt-b`），程序也会自动重新生成 |
-| 闹钟 id 冲突 | 多个闹钟 `id` 重复 | 使用不同 `id`，建议 `alarm-1`、`alarm-2` |
-| 导入后提前量变大 / 变小 | 超出 0–180 被截断 | 填写 0–180 之间的整数 |
-| 导入后科目丢失 | `subject` 与 `subjects` 不一致但为空 | `subject` 不能为空；非空科目会被自动补进 `subjects` |
-| 希沃不自动登录 | `subject` 与课程条目科目不完全一致，或 `password` 为空 | 保证科目文字一致（含空格差异需去除），并重新在设置页填写密码 |
-| JSON 解析失败 | 使用了注释、尾随逗号以外的非法语法，或括号不匹配 | 用 JSON 校验工具检查；建议不要手写注释 |
+Dock →「插件管理」→ 在线安装支持：
+
+- `github.com/owner/repo`：自动调用 GitHub API 递归查找仓库里的 `.ckz`（优先层级最浅的），再用 raw 链接下载；
+- `github.com/owner/repo/blob/main/xxx.ckz`：直接取该文件；
+- 任意 `https://.../xxx.ckz` 直链；
+- 镜像选择：主站 `github.com`（直连）/ `gh-proxy.org` / `ghproxy.net`，下载失败时可切换。
+
+插件下载页（官方插件）：
+
+| 插件 | 地址 |
+| --- | --- |
+| 希沃自动登录 | https://newcyr.github.io/class/cj/xw.ckz |
+| 智能课件表（壁纸课程表） | https://newcyr.github.io/class/kz/kcb.ckz |
+| 值日生名单 JSON 格式 | https://newcyr.github.io/class/kz/kcb/json.md |
 
 ---
 
-## 6. 导入 / 导出方式
+## 9. 注意事项
 
-1. 右键托盘图标 →「打开设置」（或双击托盘图标）。
-2. 在设置页底部点击 **「导入 JSON…」**，选择 `.json` 文件。
-3. 导入成功后立即保存并重新计算提醒；失败会弹出具体原因，原配置不受影响。
-4. 点击 **「导出 JSON…」** 可生成 `classmanager-课程表.json`，**默认不包含密码明文**。
+1. **API 版本**：`apiVersion` 必须与宿主一致，升级宿主时旧插件可能需要重新编译；
+2. **不要打包 ClassManager.Sdk.dll / ClassManager.Core.dll**，宿主已提供，打进去会导致类型冲突；
+3. 插件运行在宿主进程内，异常会被捕获写日志，但**阻塞 UI 线程会导致界面卡顿**，耗时操作请 `Task.Run`；
+4. 卸载插件时请释放定时器、文件句柄、注册的事件；
+5. 需要修改“底层行为”（如抑制提醒）请用 `AddAlarmFilter`，而不是直接改宿主文件；
+6. 需要开机自启的常驻功能请用 `RegisterStartupTask`，不要自行写注册表（除非声明并使用 `startup` 权限）；
+7. 插件目录只读资源放 `PluginDir`，可写数据放 `DataDir`，不要写到安装目录。
 
-> 本地实际配置文件为 `%APPDATA%\ClassManager\config.json`，由程序自动维护，不建议直接编辑；如需手改，请先退出程序再操作。
+---
+
+## 10. 调试建议
+
+- 日志：`%APPDATA%\ClassManager\logs\plugin-<插件id>.log`；
+- 插件管理 →「重新加载全部插件」可热重载，不必重启应用；
+- 本地安装时直接把 `.ckz` 拖进插件管理窗口的「选择 .ckz 文件安装」；
+- 修改 `manifest.json` 后必须重新打包（宿主读取的是解包后的副本）。
