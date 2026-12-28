@@ -1,0 +1,3214 @@
+{
+ "name": "班级管理小师扩展中心",
+ "updated": "2026-12-28",
+ "count": 115,
+ "categories": [
+  {
+   "name": "课表工具",
+   "count": 24
+  },
+  {
+   "name": "提醒增强",
+   "count": 12
+  },
+  {
+   "name": "桌面壁纸",
+   "count": 12
+  },
+  {
+   "name": "班级管理",
+   "count": 16
+  },
+  {
+   "name": "教学工具",
+   "count": 27
+  },
+  {
+   "name": "效率工具",
+   "count": 16
+  },
+  {
+   "name": "系统工具",
+   "count": 8
+  }
+ ],
+ "plugins": [
+  {
+   "id": "tt-backup",
+   "name": "课表备份与恢复",
+   "cls": "TtBackupPlugin",
+   "dll": "ClassManager.Plugin.TtBackup",
+   "title": "备份",
+   "glyph": "备",
+   "order": 100,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config",
+    "system"
+   ],
+   "description": "把课程表保存为带时间戳的快照，可随时恢复任意历史版本，恢复前自动再备份一次。",
+   "features": [
+    "一键创建课程表 JSON 快照，保存在插件数据目录",
+    "快照列表展示时间与课程节数，支持恢复、删除",
+    "恢复前自动备份当前课表，防止误操作"
+   ],
+   "tips": "",
+   "file": "tt-backup.ckz",
+   "version": "1.0.0",
+   "size": 10101,
+   "sha256": "fd96cbbb327f7f0d07c83b902714c52a7e77b12a18da1a11d056f1a9590ecbb2",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-backup.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-backup.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-backup.ckz"
+  },
+  {
+   "id": "tt-stats",
+   "name": "课时统计",
+   "cls": "TtStatsPlugin",
+   "dll": "ClassManager.Plugin.TtStats",
+   "title": "统计",
+   "glyph": "统",
+   "order": 100,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "统计每个科目的课时数和每天（每个课表）的课程数，用条形图直观展示。",
+   "features": [
+    "科目课时排行榜（带比例条）",
+    "各课表课程数量统计",
+    "自动区分有效课程与“不提醒”占位"
+   ],
+   "tips": "",
+   "file": "tt-stats.ckz",
+   "version": "1.0.0",
+   "size": 9489,
+   "sha256": "8ef0ad5ea7756914a365191c7601286492858fd0c59018381d551863e185cdee",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-stats.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-stats.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-stats.ckz"
+  },
+  {
+   "id": "tt-export-markdown",
+   "name": "课表导出 Markdown",
+   "cls": "TtExportMdPlugin",
+   "dll": "ClassManager.Plugin.TtExportMd",
+   "title": "导MD",
+   "glyph": "M",
+   "order": 101,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config",
+    "system"
+   ],
+   "description": "把全部课程表导出为 Markdown 表格，方便贴进教案、班级公告或个人笔记。",
+   "features": [
+    "按课表分组输出标准 Markdown 表格",
+    "预览、复制、保存为 .md 文件并直接打开",
+    "包含时间、科目、提前提醒与备注"
+   ],
+   "tips": "",
+   "file": "tt-export-markdown.ckz",
+   "version": "1.0.0",
+   "size": 9096,
+   "sha256": "7342cae58815a767cf2455c3f6c3a3503ccea28b1690ae497edf305582afc9b7",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-markdown.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-markdown.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-export-markdown.ckz"
+  },
+  {
+   "id": "tt-week-overview",
+   "name": "一周课程总览",
+   "cls": "TtWeekOverviewPlugin",
+   "dll": "ClassManager.Plugin.TtWeekOverview",
+   "title": "周览",
+   "glyph": "览",
+   "order": 101,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "按照 weekMapping 把周一到周日的课表汇总在一页里，今天会高亮显示。",
+   "features": [
+    "周一到周日一览，标注今日",
+    "每天显示课表名称与各节时间科目",
+    "空课表和休息日会友好提示"
+   ],
+   "tips": "",
+   "file": "tt-week-overview.ckz",
+   "version": "1.0.0",
+   "size": 8995,
+   "sha256": "79b630f1bd329b5e7aa4a9ab2739886814a38eaca9cf8099d75e468b349c6479",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-overview.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-overview.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-week-overview.ckz"
+  },
+  {
+   "id": "tt-export-csv",
+   "name": "课表导出 CSV",
+   "cls": "TtExportCsvPlugin",
+   "dll": "ClassManager.Plugin.TtExportCsv",
+   "title": "导CSV",
+   "glyph": "C",
+   "order": 102,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config",
+    "system"
+   ],
+   "description": "把全部课程表导出为带 BOM 的 CSV 表格，可直接用 Excel / WPS 打开编辑。",
+   "features": [
+    "导出列：课表名称、时间、科目、提前分钟、备注",
+    "UTF-8 BOM 编码，双击即可用 Excel 正常显示中文",
+    "支持复制与打开文件"
+   ],
+   "tips": "",
+   "file": "tt-export-csv.ckz",
+   "version": "1.0.0",
+   "size": 8864,
+   "sha256": "14e6455677ff3c329aed66f5d598a67aa7aeca94853ff1d32064e0cf5a854868",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-csv.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-csv.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-export-csv.ckz"
+  },
+  {
+   "id": "tt-json-doctor",
+   "name": "课表 JSON 体检修复",
+   "cls": "TtJsonDoctorPlugin",
+   "dll": "ClassManager.Plugin.TtJsonDoctor",
+   "title": "体检",
+   "glyph": "诊",
+   "order": 102,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "检查课程表配置 JSON 的结构问题并一键修复：缺失字段、非法时间、负的提前分钟、weekMapping 错位等。",
+   "features": [
+    "体检：schemaVersion、subjects、weekMapping、时间格式、提醒分钟",
+    "一键修复并保存，逐条列出修复记录",
+    "修复前自动生成 .bak 备份到插件数据目录"
+   ],
+   "tips": "",
+   "file": "tt-json-doctor.ckz",
+   "version": "1.0.0",
+   "size": 9829,
+   "sha256": "e9a847dac0aa9674f147c99a1cf6e97df6e5f1b987c7fb6b89721fce20889fff",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-json-doctor.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-json-doctor.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-json-doctor.ckz"
+  },
+  {
+   "id": "tt-export-html",
+   "name": "课表打印页 HTML",
+   "cls": "TtExportHtmlPlugin",
+   "dll": "ClassManager.Plugin.TtExportHtml",
+   "title": "打印页",
+   "glyph": "H",
+   "order": 103,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config",
+    "system"
+   ],
+   "description": "生成一张排版精美的可打印课程表 HTML 页面，用浏览器打开即可打印或投影。",
+   "features": [
+    "每个课表一张卡片，蓝白配色、适合 A4 打印",
+    "自动标注今日列与“不提醒”课程",
+    "生成后一键用默认浏览器打开"
+   ],
+   "tips": "",
+   "file": "tt-export-html.ckz",
+   "version": "1.0.0",
+   "size": 10167,
+   "sha256": "07cdd3a5e03df27a3771b862b33aeb125feb8c22e124c21db2691c707d96226d",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-html.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-export-html.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-export-html.ckz"
+  },
+  {
+   "id": "tt-week-split",
+   "name": "单双周课表生成",
+   "cls": "TtWeekSplitPlugin",
+   "dll": "ClassManager.Plugin.TtWeekSplit",
+   "title": "单双周",
+   "glyph": "双",
+   "order": 103,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "从现有课表复制出“单周”“双周”两份副本，方便分别调整单双周不同课程。",
+   "features": [
+    "选择任意课表，一键生成单周/双周两个副本",
+    "已有同名副本时自动加序号避免重复",
+    "不修改原课表内容"
+   ],
+   "tips": "",
+   "file": "tt-week-split.ckz",
+   "version": "1.0.0",
+   "size": 9183,
+   "sha256": "c154c1e40f768f028d2891592b74aa8ddf55f33da83d6f112411be186f004399",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-split.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-split.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-week-split.ckz"
+  },
+  {
+   "id": "tt-copy-timetable",
+   "name": "课表复制与清空",
+   "cls": "TtCopyTimetablePlugin",
+   "dll": "ClassManager.Plugin.TtCopyTimetable",
+   "title": "复制表",
+   "glyph": "复",
+   "order": 104,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "对单个课表进行复制、清空课程或删除，适合快速创建新一天的课表。",
+   "features": [
+    "复制课表为“副本”，保留全部课程",
+    "清空选中课表的全部课程（保留课表本身）",
+    "删除课表并自动从 weekMapping 中移除引用"
+   ],
+   "tips": "",
+   "file": "tt-copy-timetable.ckz",
+   "version": "1.0.0",
+   "size": 9417,
+   "sha256": "ee7540209525c45de1fa2c7f408a666168c8e0bc410e354ab7f9072451e381a9",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-copy-timetable.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-copy-timetable.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-copy-timetable.ckz"
+  },
+  {
+   "id": "tt-import-csv",
+   "name": "课表导入 CSV",
+   "cls": "TtImportCsvPlugin",
+   "dll": "ClassManager.Plugin.TtImportCsv",
+   "title": "导CSV",
+   "glyph": "入",
+   "order": 104,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config",
+    "system"
+   ],
+   "description": "从 CSV 文本或文件批量导入课程到课程表，支持追加或覆盖模式，兼容本扩展中心导出的 CSV。",
+   "features": [
+    "支持粘贴 CSV 或选择本地 .csv 文件",
+    "列格式：课表名称,时间,科目,提前分钟,备注",
+    "追加 / 覆盖两种模式，自动创建不存在的课表"
+   ],
+   "tips": "",
+   "file": "tt-import-csv.ckz",
+   "version": "1.0.0",
+   "size": 9901,
+   "sha256": "cdf90b59d2746f728a87d8affb4aa35bfe2016ae729c9024df05af0358dd8485",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-import-csv.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-import-csv.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-import-csv.ckz"
+  },
+  {
+   "id": "tt-rename-subject",
+   "name": "科目批量改名",
+   "cls": "TtRenameSubjectPlugin",
+   "dll": "ClassManager.Plugin.TtRenameSubject",
+   "title": "改名",
+   "glyph": "改",
+   "order": 105,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "把一个科目在所有课表和科目列表中的名称一次性替换为新名称，比如“语文”改“语文（大）”。",
+   "features": [
+    "下拉选择已有科目，或手动输入班级里的旧科目名",
+    "同步替换 subjects 列表和全部课表条目",
+    "执行前显示将影响的课程数量"
+   ],
+   "tips": "",
+   "file": "tt-rename-subject.ckz",
+   "version": "1.0.0",
+   "size": 9261,
+   "sha256": "96fb2e424af48c6d45d4fbf0ea61f45b8dd74fd6f985cb026d7c212859d923e0",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-rename-subject.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-rename-subject.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-rename-subject.ckz"
+  },
+  {
+   "id": "tt-week-rename",
+   "name": "周模板重命名",
+   "cls": "TtWeekRenamePlugin",
+   "dll": "ClassManager.Plugin.TtWeekRename",
+   "title": "周命名",
+   "glyph": "周",
+   "order": 105,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "给 weekMapping 里周一到周日对应的课表改名，或一键恢复成“星期一…星期日”。",
+   "features": [
+    "按周一~周日列出对应课表及当前名称",
+    "选择某一天，把对应课表改成自定义名称",
+    "一键恢复默认“星期一”到“星期日”"
+   ],
+   "tips": "",
+   "file": "tt-week-rename.ckz",
+   "version": "1.0.0",
+   "size": 9087,
+   "sha256": "39a2f0c30070872d468f29ee0c91213b716e40f1a44ee343a90d8ee22b8352bd",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-rename.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-week-rename.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-week-rename.ckz"
+  },
+  {
+   "id": "tt-clean-subjects",
+   "name": "科目清理与排序",
+   "cls": "TtCleanSubjectsPlugin",
+   "dll": "ClassManager.Plugin.TtCleanSubjects",
+   "title": "科目管",
+   "glyph": "科",
+   "order": 106,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "统计每个科目的课时数，一键清除未使用的科目，并按课时从多到少重排科目列表。",
+   "features": [
+    "显示科目及其课时数统计",
+    "清理没有任何课程使用的科目（保留“不提醒”）",
+    "按课时数降序重排 subjects 列表"
+   ],
+   "tips": "",
+   "file": "tt-clean-subjects.ckz",
+   "version": "1.0.0",
+   "size": 10226,
+   "sha256": "0384aa0b892e5301fab3d13b2ae4e0ad5785f0dc3811bd054f535b2fdbbbea6d",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-clean-subjects.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-clean-subjects.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-clean-subjects.ckz"
+  },
+  {
+   "id": "tt-gap-check",
+   "name": "课间时长体检",
+   "cls": "TtGapCheckPlugin",
+   "dll": "ClassManager.Plugin.TtGapCheck",
+   "title": "课间",
+   "glyph": "间",
+   "order": 106,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "逐日检查相邻两节课的间隔时间，标出间隔过短（≤5 分钟）或过长的课间，方便调整作息。",
+   "features": [
+    "统计每个课表的最短课间与平均课间",
+    "列出间隔 ≤5 分钟的紧凑课间",
+    "只统计有效课程，自动忽略“不提醒”"
+   ],
+   "tips": "",
+   "file": "tt-gap-check.ckz",
+   "version": "1.0.0",
+   "size": 9265,
+   "sha256": "94812c04a9d6a121db156f992f86a374c89321a4df5c09df0b2cab4a60b09eac",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-gap-check.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-gap-check.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-gap-check.ckz"
+  },
+  {
+   "id": "tt-shift-time",
+   "name": "上课时间整体平移",
+   "cls": "TtShiftTimePlugin",
+   "dll": "ClassManager.Plugin.TtShiftTime",
+   "title": "平移",
+   "glyph": "移",
+   "order": 107,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "把所有课程（或仅今日课程）的时间统一提前/延后若干分钟，适合调整作息后快速对齐。",
+   "features": [
+    "输入正数延后、负数提前，例如 -5 表示整体提前 5 分钟",
+    "可选择全部课表或仅今日课表",
+    "执行后展示前几条修改前后对照"
+   ],
+   "tips": "",
+   "file": "tt-shift-time.ckz",
+   "version": "1.0.0",
+   "size": 9211,
+   "sha256": "5798f3c20b87832de0abf00ec272ffb3c9129172390670e42b2105ad46e51007",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-shift-time.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-shift-time.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-shift-time.ckz"
+  },
+  {
+   "id": "tt-today",
+   "name": "今日课表速览",
+   "cls": "TtTodayPlugin",
+   "dll": "ClassManager.Plugin.TtToday",
+   "title": "今日",
+   "glyph": "今",
+   "order": 107,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "打开面板即看今天的课表，自动标出下一节课，也可一键把今日课表用气泡通知展示。",
+   "features": [
+    "按今日 weekMapping 自动定位课表",
+    "高亮下一节课并显示距下课（下一节）时间",
+    "一键气泡通知今日全部课程"
+   ],
+   "tips": "",
+   "file": "tt-today.ckz",
+   "version": "1.0.0",
+   "size": 9493,
+   "sha256": "20274e7173f9384e20d5ae8a11894fd7266befcf13988a6a183783b94b0cf558",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-today.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-today.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-today.ckz"
+  },
+  {
+   "id": "tt-advance-all",
+   "name": "提前提醒统一设置",
+   "cls": "TtAdvanceAllPlugin",
+   "dll": "ClassManager.Plugin.TtAdvanceAll",
+   "title": "提前",
+   "glyph": "提",
+   "order": 108,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "一键把所有课程的提前提醒分钟数统一设为指定值，或批量增减相同的分钟数。",
+   "features": [
+    "设置为固定分钟数（0 表示到点才提醒）",
+    "支持按相对增量调整，如全部 +1 分钟",
+    "仅作用于当前课表或全部课表"
+   ],
+   "tips": "",
+   "file": "tt-advance-all.ckz",
+   "version": "1.0.0",
+   "size": 9123,
+   "sha256": "fb0b7e42c30bfd735173110ff15aa215d8bf6b64b5c47ca337aa0851342129c8",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-advance-all.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-advance-all.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-advance-all.ckz"
+  },
+  {
+   "id": "tt-next-countdown",
+   "name": "下节课倒计时",
+   "cls": "TtNextCountdownPlugin",
+   "dll": "ClassManager.Plugin.TtNextCountdown",
+   "title": "倒计时",
+   "glyph": "倒",
+   "order": 108,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "实时显示距离下一节上课的倒计时，今天课程结束后自动指向明天的第一节课。",
+   "features": [
+    "大字号实时倒计时（每秒刷新）",
+    "显示下一节科目、时间与所在课表",
+    "支持跨天计算明天第一节课"
+   ],
+   "tips": "",
+   "file": "tt-next-countdown.ckz",
+   "version": "1.0.0",
+   "size": 9881,
+   "sha256": "96db296d9071263c85593d024f1b4f3af40d1c74ea9346377f33fbfef9694e31",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-next-countdown.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-next-countdown.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-next-countdown.ckz"
+  },
+  {
+   "id": "tt-conflict-check",
+   "name": "排课冲突检测",
+   "cls": "TtConflictCheckPlugin",
+   "dll": "ClassManager.Plugin.TtConflictCheck",
+   "title": "冲突",
+   "glyph": "检",
+   "order": 109,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "检查每个课表里时间重复、间隔过短的课程，帮助在学期初快速发现排课问题。",
+   "features": [
+    "检测同一时间重复排课",
+    "检测相邻课程间隔小于 3 分钟的情况",
+    "逐条列出问题所在课表与科目"
+   ],
+   "tips": "",
+   "file": "tt-conflict-check.ckz",
+   "version": "1.0.0",
+   "size": 9217,
+   "sha256": "572861a79f38c480a2d06ca053a2f81603c9dc683d68843922b4b7da1ba4219e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-conflict-check.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-conflict-check.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-conflict-check.ckz"
+  },
+  {
+   "id": "tt-text-summary",
+   "name": "课表文本播报",
+   "cls": "TtTextSummaryPlugin",
+   "dll": "ClassManager.Plugin.TtTextSummary",
+   "title": "播报",
+   "glyph": "播",
+   "order": 109,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "把整张课程表生成纯文字版，方便复制发到班级群，也能一键用气泡通知播报今日安排。",
+   "features": [
+    "生成简洁的“星期 + 时间 + 科目”纯文本",
+    "支持复制到剪贴板",
+    "一键气泡通知今日课表"
+   ],
+   "tips": "",
+   "file": "tt-text-summary.ckz",
+   "version": "1.0.0",
+   "size": 9269,
+   "sha256": "12258d217c351acaa783da73d979de6c025570e2b106687bf8bbe2da69058f03",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-text-summary.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-text-summary.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-text-summary.ckz"
+  },
+  {
+   "id": "alarm-manager",
+   "name": "闹钟管理器",
+   "cls": "AlarmManagerPlugin",
+   "dll": "ClassManager.Plugin.AlarmManager",
+   "title": "闹钟",
+   "glyph": "钟",
+   "order": 110,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "集中管理独立闹钟：新增、启用/停用、修改时间和标签、删除，所有修改实时写入课程配置。",
+   "features": [
+    "新增闹钟：名称 + HH:mm 时间",
+    "列表展示全部闹钟，支持一键启用 / 停用",
+    "支持删除闹钟与刷新列表"
+   ],
+   "tips": "",
+   "file": "alarm-manager.ckz",
+   "version": "1.0.0",
+   "size": 9456,
+   "sha256": "f0832fd5908d5bb959f44fdd524114afa01de403441604d48705a311e8b78d63",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-manager.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-manager.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-manager.ckz"
+  },
+  {
+   "id": "tt-sort-entries",
+   "name": "课程排序整理",
+   "cls": "TtSortEntriesPlugin",
+   "dll": "ClassManager.Plugin.TtSortEntries",
+   "title": "排序",
+   "glyph": "序",
+   "order": 110,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "把每个课表里的课程按时间从早到晚重新排序，让配置文件和导出结果都更整洁。",
+   "features": [
+    "逐个课表按 HH:mm 时间升序排列",
+    "不改变任何课程内容与提醒设置",
+    "显示每个课表排序前后的顺序变化数"
+   ],
+   "tips": "",
+   "file": "tt-sort-entries.ckz",
+   "version": "1.0.0",
+   "size": 9274,
+   "sha256": "54787906bdf3aad48fce70a3fab542fc5dbaf862e0a3354c858e621dcbb93641",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-sort-entries.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-sort-entries.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-sort-entries.ckz"
+  },
+  {
+   "id": "alarm-shift",
+   "name": "闹钟时间批量平移",
+   "cls": "AlarmShiftPlugin",
+   "dll": "ClassManager.Plugin.AlarmShift",
+   "title": "移闹钟",
+   "glyph": "移",
+   "order": 111,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "把全部独立闹钟的时间统一提前或延后若干分钟，例如作息调整后把早读闹钟整体提前 10 分钟。",
+   "features": [
+    "输入分钟数（正数延后、负数提前）",
+    "预览平移前后的时间对照",
+    "只影响独立闹钟，不影响课程表"
+   ],
+   "tips": "",
+   "file": "alarm-shift.ckz",
+   "version": "1.0.0",
+   "size": 8813,
+   "sha256": "5160fe32cc24b1e5bf9eaedce5a54ee2c35c41c330baa96b561d33360ba2c301",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-shift.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-shift.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-shift.ckz"
+  },
+  {
+   "id": "tt-clean-empty",
+   "name": "空课程清理",
+   "cls": "TtCleanEmptyPlugin",
+   "dll": "ClassManager.Plugin.TtCleanEmpty",
+   "title": "清空课",
+   "glyph": "清",
+   "order": 111,
+   "category": "课表工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "清理课表中科目为空的无效条目，以及时间格式无法识别的脏数据。",
+   "features": [
+    "统计并列出空科目、非法时间的条目",
+    "一键删除无效条目，保留“不提醒”占位",
+    "操作前显示将删除的数量"
+   ],
+   "tips": "",
+   "file": "tt-clean-empty.ckz",
+   "version": "1.0.0",
+   "size": 8859,
+   "sha256": "d22a800143283fd05322a7a5b0a6c0ee76d4eb698fa199afcad09967ba163bd6",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-clean-empty.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tt-clean-empty.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tt-clean-empty.ckz"
+  },
+  {
+   "id": "alarm-quiet-noon",
+   "name": "午休静音",
+   "cls": "QuietNoonPlugin",
+   "dll": "ClassManager.Plugin.QuietNoon",
+   "title": "午静音",
+   "glyph": "午",
+   "order": 100,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "中午时段自动抑制课程/闹钟的响铃与全屏提醒，让你和同学安心午休。",
+   "features": [
+    "默认 12:00–14:00 静音，可在面板自定义起止时间",
+    "通过宿主 AddAlarmFilter 抑制响铃与全屏弹窗",
+    "开关与时段保存在插件数据目录，卸载后自动失效"
+   ],
+   "tips": "",
+   "file": "alarm-quiet-noon.ckz",
+   "version": "1.0.0",
+   "size": 9372,
+   "sha256": "b00147d28901f6b5d1d8371b2347d20dcd05f915e1b5c68acd9c414fa2b632b4",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-quiet-noon.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-quiet-noon.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-quiet-noon.ckz"
+  },
+  {
+   "id": "alarm-weekend-quiet",
+   "name": "周末静音",
+   "cls": "WeekendQuietPlugin",
+   "dll": "ClassManager.Plugin.WeekendQuiet",
+   "title": "周末静",
+   "glyph": "末",
+   "order": 101,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "周六、周日自动不响铃不弹窗（可分别开关），避免周末被工作日的闹钟打扰。",
+   "features": [
+    "可分别选择周六、周日是否静音",
+    "基于触发时间判断，不影响周一至周五",
+    "设置持久保存，随插件卸载自动停用"
+   ],
+   "tips": "",
+   "file": "alarm-weekend-quiet.ckz",
+   "version": "1.0.0",
+   "size": 8997,
+   "sha256": "1368f43f6be89e2876f0815c3f4db0a257034f599d082ea03f803b3788bb8d1d",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-weekend-quiet.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-weekend-quiet.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-weekend-quiet.ckz"
+  },
+  {
+   "id": "alarm-subject-mute",
+   "name": "科目免打扰",
+   "cls": "SubjectMutePlugin",
+   "dll": "ClassManager.Plugin.SubjectMute",
+   "title": "科目静",
+   "glyph": "免",
+   "order": 102,
+   "category": "提醒增强",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "勾选不想被提醒的科目（如自习、午休、阅读），这些课到点时不会响铃也不会弹全屏提醒。",
+   "features": [
+    "自动列出现有科目并勾选静音",
+    "只对课程生效，不影响独立闹钟",
+    "保存后立即生效，支持“不提醒”规则叠加"
+   ],
+   "tips": "",
+   "file": "alarm-subject-mute.ckz",
+   "version": "1.0.0",
+   "size": 9799,
+   "sha256": "6b2bacf0f5e35c9c8000dca841c2d77e6dcfb67984976d865b53806d12bc094a",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-subject-mute.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-subject-mute.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-subject-mute.ckz"
+  },
+  {
+   "id": "alarm-dnd",
+   "name": "免打扰时段",
+   "cls": "DndPlugin",
+   "dll": "ClassManager.Plugin.Dnd",
+   "title": "免打扰",
+   "glyph": "扰",
+   "order": 103,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "自定义多个免打扰时间段（支持跨午夜），在这些时间段里所有提醒一律静音。",
+   "features": [
+    "一行一个时段，如 12:00-14:00 或 22:00-07:00",
+    "自动忽略格式错误的行并提示",
+    "立即生效，设置保存在插件数据目录"
+   ],
+   "tips": "",
+   "file": "alarm-dnd.ckz",
+   "version": "1.0.0",
+   "size": 9295,
+   "sha256": "5f95803055e4165e5a9b157b0ba5de8314b5dfe845c08b0d6105d6384469440d",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-dnd.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-dnd.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-dnd.ckz"
+  },
+  {
+   "id": "trigger-log",
+   "name": "提醒触发记录",
+   "cls": "TriggerLogPlugin",
+   "dll": "ClassManager.Plugin.TriggerLog",
+   "title": "记录",
+   "glyph": "录",
+   "order": 104,
+   "category": "提醒增强",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "自动把每次课程/闹钟触发记录到 CSV 文件（时间、科目、类型），并可在面板里查看最近记录。",
+   "features": [
+    "每次触发自动追加到 DataDir/triggers.csv",
+    "面板显示最近 80 条记录",
+    "支持清空记录与打开日志文件"
+   ],
+   "tips": "",
+   "file": "trigger-log.ckz",
+   "version": "1.0.0",
+   "size": 9142,
+   "sha256": "954af49c1bfb7ce9b70a6f58e4fc2bc4e3f12dc70892827841dc20476debfc39",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-log.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-log.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/trigger-log.ckz"
+  },
+  {
+   "id": "trigger-stats",
+   "name": "今日提醒统计",
+   "cls": "TriggerStatsPlugin",
+   "dll": "ClassManager.Plugin.TriggerStats",
+   "title": "触统计",
+   "glyph": "计",
+   "order": 105,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "统计今天各类课程和闹钟触发了多少次，数据按日期保存在插件数据目录。",
+   "features": [
+    "触发时自动累计今日次数",
+    "按类型（课程/闹钟）与科目分别统计",
+    "跨天自动重置，可查看累计总次数"
+   ],
+   "tips": "",
+   "file": "trigger-stats.ckz",
+   "version": "1.0.0",
+   "size": 9987,
+   "sha256": "32442ad719094e2946a3232390b3e1904f92b472719baafc48d0101aea585e33",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-stats.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-stats.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/trigger-stats.ckz"
+  },
+  {
+   "id": "alarm-motto",
+   "name": "课前寄语",
+   "cls": "MottoPlugin",
+   "dll": "ClassManager.Plugin.Motto",
+   "title": "寄语",
+   "glyph": "语",
+   "order": 106,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "每次课程触发时，用气泡通知弹出一句随机寄语或学科鼓励语，给学生一点小动力。",
+   "features": [
+    "内置 20+ 条励志寄语，随机不重复展示",
+    "在每次课程触发时弹出气泡通知",
+    "支持开关与立即测试"
+   ],
+   "tips": "",
+   "file": "alarm-motto.ckz",
+   "version": "1.0.0",
+   "size": 9693,
+   "sha256": "93e4c450f962d520ea4f3f74da66b13c6573dd163be140dcc1ed90d19520ec67",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-motto.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-motto.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-motto.ckz"
+  },
+  {
+   "id": "alarm-healthy-tip",
+   "name": "护眼喝水提醒",
+   "cls": "HealthyTipPlugin",
+   "dll": "ClassManager.Plugin.HealthyTip",
+   "title": "护眼",
+   "glyph": "护",
+   "order": 107,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "每逢上课触发时轮换弹出护眼、喝水、伸展小提示，帮助自己和学生养成健康小习惯。",
+   "features": [
+    "内置远眺、喝水、坐姿、伸展等 12 条健康提示",
+    "按顺序轮换不重复",
+    "可开关，支持立即测试"
+   ],
+   "tips": "",
+   "file": "alarm-healthy-tip.ckz",
+   "version": "1.0.0",
+   "size": 9503,
+   "sha256": "d97705dbc92b5c8e788fb9271ffd12af72ad54ec62b8d62fd6814594c1df929e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-healthy-tip.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-healthy-tip.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-healthy-tip.ckz"
+  },
+  {
+   "id": "alarm-holiday-mute",
+   "name": "节假日静音",
+   "cls": "HolidayMutePlugin",
+   "dll": "ClassManager.Plugin.HolidayMute",
+   "title": "节假",
+   "glyph": "假",
+   "order": 108,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "在法定节假日、校历放假日的日期清单里自动静音，避免放假日被课程闹钟吵醒。",
+   "features": [
+    "日期清单支持 yyyy-MM-dd 或 MM-dd，一行一个",
+    "当天在清单中则全部提醒静音",
+    "面板实时显示今天是否处于静音状态"
+   ],
+   "tips": "",
+   "file": "alarm-holiday-mute.ckz",
+   "version": "1.0.0",
+   "size": 9696,
+   "sha256": "f4edc84361313b8f5a783f6fbd67effd0badcbb9460ee901ebd99b3a73a71984",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-holiday-mute.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-holiday-mute.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-holiday-mute.ckz"
+  },
+  {
+   "id": "trigger-announce",
+   "name": "课程触发播报",
+   "cls": "TriggerAnnouncePlugin",
+   "dll": "ClassManager.Plugin.TriggerAnnounce",
+   "title": "播报",
+   "glyph": "报",
+   "order": 109,
+   "category": "提醒增强",
+   "permissions": [
+    "dock"
+   ],
+   "description": "每次课程或闹钟触发时，通过气泡通知把“现在上什么课、几点开始”清楚地播报出来。",
+   "features": [
+    "课程触发时通知：科目 + 开始时间 + 所属课表",
+    "独立闹钟触发时通知闹钟名称",
+    "可开关，支持测试气泡"
+   ],
+   "tips": "",
+   "file": "trigger-announce.ckz",
+   "version": "1.0.0",
+   "size": 9268,
+   "sha256": "6cb935e26137932df32af8942ce6a36041b8f7e1fcbf9622e1e1182a5ec10ff3",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-announce.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/trigger-announce.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/trigger-announce.ckz"
+  },
+  {
+   "id": "tomorrow-preview",
+   "name": "明日课表预告",
+   "cls": "TomorrowPreviewPlugin",
+   "dll": "ClassManager.Plugin.TomorrowPreview",
+   "title": "明日",
+   "glyph": "明",
+   "order": 110,
+   "category": "提醒增强",
+   "permissions": [
+    "dock",
+    "config",
+    "startup"
+   ],
+   "description": "应用启动后自动气泡通知明天是周几、有没有课、第一节是什么，也能随时手动预览。",
+   "features": [
+    "根据 weekMapping 自动查找明天的课表",
+    "启动后自动预告：明日课数 + 第一节科目时间",
+    "支持立即预览与开关自动预告"
+   ],
+   "tips": "",
+   "file": "tomorrow-preview.ckz",
+   "version": "1.0.0",
+   "size": 9859,
+   "sha256": "3aa9d91febc03e5e46eca7c7a4cb7c9a90e1cb7b18978e06b64f558f824ca8a7",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tomorrow-preview.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/tomorrow-preview.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/tomorrow-preview.ckz"
+  },
+  {
+   "id": "alarm-prebell",
+   "name": "预备铃闹钟生成器",
+   "cls": "PreBellPlugin",
+   "dll": "ClassManager.Plugin.PreBell",
+   "title": "预备铃",
+   "glyph": "铃",
+   "order": 111,
+   "category": "提醒增强",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "读取每天的课表，自动为每天第一节课前 5 分钟生成独立闹钟“预备铃·周一…周日”，并可一键清理重建。",
+   "features": [
+    "自动提取每天最早一节课的时间",
+    "生成提前 5 分钟的预备铃闹钟（可改分钟数）",
+    "重复生成会先清理旧的预备铃闹钟，不产生重复"
+   ],
+   "tips": "",
+   "file": "alarm-prebell.ckz",
+   "version": "1.0.0",
+   "size": 9856,
+   "sha256": "2a8f267775b094930bab0484658f1086e5a87346ab3933a2d0f92d65a5640924",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-prebell.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/alarm-prebell.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/alarm-prebell.ckz"
+  },
+  {
+   "id": "wp-slideshow",
+   "name": "壁纸轮播",
+   "cls": "WpSlideshowPlugin",
+   "dll": "ClassManager.Plugin.WpSlideshow",
+   "title": "轮播",
+   "glyph": "播",
+   "order": 100,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper",
+    "startup"
+   ],
+   "description": "从指定文件夹按间隔自动轮换桌面壁纸，支持开机随应用启动自动开始轮播。",
+   "features": [
+    "选择图片文件夹与轮播间隔（分钟）",
+    "按文件名顺序循环切换 jpg / png / bmp",
+    "设置持久保存，应用启动后自动恢复轮播"
+   ],
+   "tips": "",
+   "file": "wp-slideshow.ckz",
+   "version": "1.0.0",
+   "size": 10320,
+   "sha256": "b1cb03fe542b2a4b71beec371ba8078f9bafbef0679805656cde1d106e87c380",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-slideshow.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-slideshow.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-slideshow.ckz"
+  },
+  {
+   "id": "wp-week-timetable",
+   "name": "周课表壁纸",
+   "cls": "WpTimetablePlugin",
+   "dll": "ClassManager.Plugin.WpTimetable",
+   "title": "周壁纸",
+   "glyph": "周",
+   "order": 101,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "config",
+    "wallpaper",
+    "system"
+   ],
+   "description": "把周一到周日的完整课程表渲染成 1920×1080 高清壁纸，今天会高亮显示，支持多种配色主题。",
+   "features": [
+    "7 列展示一周课表，今日列高亮",
+    "提供深蓝、青绿、暖橙、紫夜、白昼 5 套主题",
+    "一键生成 PNG 并设为桌面壁纸"
+   ],
+   "tips": "",
+   "file": "wp-week-timetable.ckz",
+   "version": "1.0.0",
+   "size": 10704,
+   "sha256": "5ed1da8e61a900ff3b264478a7ea0f91b680726d206a5a475e3a4b114272c199",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-week-timetable.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-week-timetable.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-week-timetable.ckz"
+  },
+  {
+   "id": "wp-today-card",
+   "name": "今日课表卡片壁纸",
+   "cls": "WpTodayCardPlugin",
+   "dll": "ClassManager.Plugin.WpTodayCard",
+   "title": "今日壁",
+   "glyph": "卡",
+   "order": 102,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "config",
+    "wallpaper"
+   ],
+   "description": "生成一张 1920×1080 的今日课表卡片壁纸：大日期、今日全部课程、下一节高亮、底部随机寄语。",
+   "features": [
+    "大字号日期与星期，今日课程逐条列出",
+    "自动高亮下一节课",
+    "一键生成并设置为桌面壁纸"
+   ],
+   "tips": "",
+   "file": "wp-today-card.ckz",
+   "version": "1.0.0",
+   "size": 9797,
+   "sha256": "1fc1dea23ba31318d77c92e485534e43b9c1551c0172b14cb9b165f71ff09a93",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-today-card.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-today-card.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-today-card.ckz"
+  },
+  {
+   "id": "wp-history",
+   "name": "壁纸收藏夹",
+   "cls": "WpHistoryPlugin",
+   "dll": "ClassManager.Plugin.WpHistory",
+   "title": "收藏壁",
+   "glyph": "藏",
+   "order": 103,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper"
+   ],
+   "description": "把当前桌面壁纸收藏到插件数据目录，随时从收藏列表一键切换回喜欢的壁纸。",
+   "features": [
+    "一键收藏当前壁纸（自动复制到私有目录）",
+    "收藏列表显示文件名、大小与收藏时间",
+    "支持一键设为壁纸或删除收藏"
+   ],
+   "tips": "",
+   "file": "wp-history.ckz",
+   "version": "1.0.0",
+   "size": 9909,
+   "sha256": "0c2ec6d229872ce38fe1701c9fa70b2bc07c8bc70a919c5adfead08c515bf565",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-history.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-history.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-history.ckz"
+  },
+  {
+   "id": "wp-download",
+   "name": "壁纸下载器",
+   "cls": "WpDownloadPlugin",
+   "dll": "ClassManager.Plugin.WpDownload",
+   "title": "下壁纸",
+   "glyph": "载",
+   "order": 104,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper",
+    "network",
+    "system"
+   ],
+   "description": "输入图片直链下载到本地并立即设为桌面壁纸，同时保留已下载壁纸列表，可随时切换。",
+   "features": [
+    "支持任意 http/https 图片直链",
+    "下载后自动设为壁纸并保存到私有目录",
+    "已下载列表支持再次应用、删除、打开文件"
+   ],
+   "tips": "",
+   "file": "wp-download.ckz",
+   "version": "1.0.0",
+   "size": 10872,
+   "sha256": "db14f4308c8b865019779f17d36e09a744e4962d79aa37928ac396fdd2021baa",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-download.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-download.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-download.ckz"
+  },
+  {
+   "id": "wp-gradient-text",
+   "name": "渐变文字壁纸",
+   "cls": "WpGradientPlugin",
+   "dll": "ClassManager.Plugin.WpGradient",
+   "title": "文字壁",
+   "glyph": "字",
+   "order": 105,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper"
+   ],
+   "description": "自定义主标题与副标题，自动生成 1920×1080 渐变文字壁纸并设为桌面背景。",
+   "features": [
+    "主标题、副标题自由填写",
+    "5 套渐变色主题可选",
+    "生成 PNG 并自动设置壁纸"
+   ],
+   "tips": "",
+   "file": "wp-gradient-text.ckz",
+   "version": "1.0.0",
+   "size": 9348,
+   "sha256": "8d69eb322c150944f578dd2a01ccdb426747d39ed21867e939ad4f0835370f11",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-gradient-text.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-gradient-text.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-gradient-text.ckz"
+  },
+  {
+   "id": "wp-backup",
+   "name": "壁纸备份还原",
+   "cls": "WpBackupPlugin",
+   "dll": "ClassManager.Plugin.WpBackup",
+   "title": "壁纸备",
+   "glyph": "份",
+   "order": 106,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper"
+   ],
+   "description": "备份当前桌面壁纸文件，按时间列表管理，随时一键还原到之前备份的壁纸。",
+   "features": [
+    "备份当前壁纸到 DataDir/backups",
+    "备份列表显示文件名、大小与时间",
+    "支持还原壁纸、删除备份"
+   ],
+   "tips": "",
+   "file": "wp-backup.ckz",
+   "version": "1.0.0",
+   "size": 9665,
+   "sha256": "c38b1a76e5d08d7155e18ba4c4fc3381bd18ac789ad78f77d774b80cbd4c5f1e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-backup.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-backup.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-backup.ckz"
+  },
+  {
+   "id": "wp-info",
+   "name": "壁纸信息查看",
+   "cls": "WpInfoPlugin",
+   "dll": "ClassManager.Plugin.WpInfo",
+   "title": "壁纸信",
+   "glyph": "息",
+   "order": 107,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper",
+    "system"
+   ],
+   "description": "查看当前桌面壁纸的路径、分辨率、文件大小和修改时间，并可快速打开壁纸所在文件夹。",
+   "features": [
+    "显示当前壁纸的完整路径与是否存在",
+    "读取图片分辨率（宽×高）与文件大小",
+    "一键打开所在文件夹"
+   ],
+   "tips": "",
+   "file": "wp-info.ckz",
+   "version": "1.0.0",
+   "size": 9215,
+   "sha256": "c896d5f7bb0aaacbf3c0fe6715489e8cc31529ce4cdf137142b42c97b8f2b7e3",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-info.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-info.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-info.ckz"
+  },
+  {
+   "id": "wp-focus",
+   "name": "上课专注壁纸",
+   "cls": "WpFocusPlugin",
+   "dll": "ClassManager.Plugin.WpFocus",
+   "title": "专注",
+   "glyph": "专",
+   "order": 108,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "config",
+    "wallpaper"
+   ],
+   "description": "每当课程触发时自动把桌面切换为指定的“上课中”壁纸，提醒自己进入状态。",
+   "features": [
+    "选择一张图片作为上课专注壁纸",
+    "课程触发时自动 SetWallpaper 并气泡提示",
+    "可随时开关，设置持久保存"
+   ],
+   "tips": "",
+   "file": "wp-focus.ckz",
+   "version": "1.0.0",
+   "size": 9418,
+   "sha256": "0fd32d408e4b65486769f6aad91069720ba15a04593bba8c7fe6eed31be3c583",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-focus.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-focus.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-focus.ckz"
+  },
+  {
+   "id": "wp-daily",
+   "name": "每日一图壁纸",
+   "cls": "WpDailyPlugin",
+   "dll": "ClassManager.Plugin.WpDaily",
+   "title": "每日图",
+   "glyph": "日",
+   "order": 109,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper",
+    "network",
+    "startup"
+   ],
+   "description": "每天启动应用后自动从指定图片源下载一张新壁纸并设置，同一天不会重复下载。",
+   "features": [
+    "可自定义图片源 URL（默认 picsum 随机图）",
+    "按日期缓存，同一天只下载一次",
+    "支持立即获取今日壁纸与手动重新下载"
+   ],
+   "tips": "",
+   "file": "wp-daily.ckz",
+   "version": "1.0.0",
+   "size": 10759,
+   "sha256": "72a1d64496fe4921fd2f91e904fb0d27e662b7aa0a2b960953946e1a1e3f316a",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-daily.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-daily.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-daily.ckz"
+  },
+  {
+   "id": "wp-clock",
+   "name": "极简时钟壁纸",
+   "cls": "WpClockPlugin",
+   "dll": "ClassManager.Plugin.WpClock",
+   "title": "时钟壁",
+   "glyph": "时",
+   "order": 110,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper"
+   ],
+   "description": "生成一张 1920×1080 的极简深色时钟壁纸，大号时间 + 日期 + 星期，随时重新生成刷新时间。",
+   "features": [
+    "深色渐变 + 超大 HH:mm 时间显示",
+    "显示年月日与星期、底部强调色条",
+    "一键生成并设为桌面壁纸"
+   ],
+   "tips": "",
+   "file": "wp-clock.ckz",
+   "version": "1.0.0",
+   "size": 8882,
+   "sha256": "c195f46f61e4eb21e7ce2c7e3b90ebc0d7905c3d53ed812c9e2146225acec2db",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-clock.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-clock.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-clock.ckz"
+  },
+  {
+   "id": "wp-quote",
+   "name": "每日寄语壁纸",
+   "cls": "WpQuotePlugin",
+   "dll": "ClassManager.Plugin.WpQuote",
+   "title": "寄语壁",
+   "glyph": "言",
+   "order": 111,
+   "category": "桌面壁纸",
+   "permissions": [
+    "dock",
+    "wallpaper"
+   ],
+   "description": "每天自动从 18 条精选寄语里按日期挑一句，生成 1920×1080 渐变壁纸并设置到桌面。",
+   "features": [
+    "按日期固定选择每日寄语，同一天内容一致",
+    "支持随机换一句或指定下一句",
+    "渐变背景 + 居中排版，自动设为壁纸"
+   ],
+   "tips": "",
+   "file": "wp-quote.ckz",
+   "version": "1.0.0",
+   "size": 9633,
+   "sha256": "baca8b10010b7f5e90fcad594be63f8d859e67b38ea7881addc633ec3493e9dc",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-quote.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/wp-quote.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/wp-quote.ckz"
+  },
+  {
+   "id": "cls-roster",
+   "name": "学生名单管理",
+   "cls": "ClsRosterPlugin",
+   "dll": "ClassManager.Plugin.ClsRoster",
+   "title": "名单",
+   "glyph": "名",
+   "order": 100,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "统一维护班级学生名单（每行一个姓名），供点名、分组、值日、座位等扩展共享使用。",
+   "features": [
+    "编辑、保存班级花名册（每行一个姓名）",
+    "自动去重并统计人数",
+    "一键填充示例名单，方便快速上手"
+   ],
+   "tips": "",
+   "file": "cls-roster.ckz",
+   "version": "1.0.0",
+   "size": 10168,
+   "sha256": "668b716142219df76bc7eb12c05b332d8f91d11a37dde3c0fff89557b0403db8",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-roster.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-roster.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-roster.ckz"
+  },
+  {
+   "id": "cls-random-pick",
+   "name": "随机点名",
+   "cls": "ClsRandomPickPlugin",
+   "dll": "ClassManager.Plugin.ClsRandomPick",
+   "title": "点名",
+   "glyph": "点",
+   "order": 101,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "从班级名单中随机抽取一名学生，带滚动动画效果，可选“不重复点名”模式，适合课堂提问。",
+   "features": [
+    "大字号滚动抽取动画，公平随机",
+    "可勾选“不重复点名”，本轮抽完自动重置",
+    "显示已点过的名单"
+   ],
+   "tips": "",
+   "file": "cls-random-pick.ckz",
+   "version": "1.0.0",
+   "size": 10041,
+   "sha256": "88bbcadfc7bfa15a13b40b33def27499fdfec6950291af05e064f9994e10a791",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-random-pick.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-random-pick.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-random-pick.ckz"
+  },
+  {
+   "id": "cls-random-groups",
+   "name": "随机分组",
+   "cls": "ClsGroupsPlugin",
+   "dll": "ClassManager.Plugin.ClsGroups",
+   "title": "分组",
+   "glyph": "组",
+   "order": 102,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "把班级名单随机打乱后分成若干小组，按组数或每组人数两种方式，分组结果可一键复制。",
+   "features": [
+    "支持“按组数分”和“按每组人数分”",
+    "自动均衡各组人数",
+    "复制分组文本，直接发到班级群"
+   ],
+   "tips": "",
+   "file": "cls-random-groups.ckz",
+   "version": "1.0.0",
+   "size": 10161,
+   "sha256": "e4e42ce4b37010533874cc71e6e274231b59ca3988b349aeae57263908c7012e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-random-groups.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-random-groups.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-random-groups.ckz"
+  },
+  {
+   "id": "cls-duty-roster",
+   "name": "值日生排班",
+   "cls": "ClsDutyPlugin",
+   "dll": "ClassManager.Plugin.ClsDuty",
+   "title": "值日",
+   "glyph": "值",
+   "order": 103,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "根据班级名单自动轮换值日生，每天一组，显示今日值日名单和未来 6 天的排班预览。",
+   "features": [
+    "按日期自动轮换，无需手动安排",
+    "可设置每天值日人数（默认 4 人）",
+    "今日值日生醒目展示 + 未来一周预告"
+   ],
+   "tips": "",
+   "file": "cls-duty-roster.ckz",
+   "version": "1.0.0",
+   "size": 9893,
+   "sha256": "013aca3c99c6766640fff7c0ab0c1c9e05937b0495f2b081f4a59c35510a50b1",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-duty-roster.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-duty-roster.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-duty-roster.ckz"
+  },
+  {
+   "id": "cls-seat-chart",
+   "name": "座位表生成",
+   "cls": "ClsSeatPlugin",
+   "dll": "ClassManager.Plugin.ClsSeat",
+   "title": "座位",
+   "glyph": "座",
+   "order": 104,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入行列数，随机打乱名单生成教室座位表，支持复制为文本或重新排位。",
+   "features": [
+    "自定义行数与列数",
+    "随机排座并显示“讲台”方向",
+    "复制文本座位表，方便打印或发群"
+   ],
+   "tips": "",
+   "file": "cls-seat-chart.ckz",
+   "version": "1.0.0",
+   "size": 10366,
+   "sha256": "55a42a68546f49a0c6a86f2efa1b0d4f7de050b3c013df365a85172a6627e002",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-seat-chart.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-seat-chart.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-seat-chart.ckz"
+  },
+  {
+   "id": "cls-score-board",
+   "name": "小组积分板",
+   "cls": "ClsScorePlugin",
+   "dll": "ClassManager.Plugin.ClsScore",
+   "title": "积分",
+   "glyph": "分",
+   "order": 105,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "为各小组记录课堂积分，支持加分、减分、排行榜和一键重置，数据自动保存。",
+   "features": [
+    "自定义小组数量（默认 6 组）",
+    "每组 +1 / -1 / +5 快捷加减分",
+    "按积分实时排序显示排行榜"
+   ],
+   "tips": "",
+   "file": "cls-score-board.ckz",
+   "version": "1.0.0",
+   "size": 10466,
+   "sha256": "92691495e25fef277b9cde732f1af18aba2939fe523472f338144d2a097294cb",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-score-board.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-score-board.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-score-board.ckz"
+  },
+  {
+   "id": "cls-attendance",
+   "name": "考勤点名",
+   "cls": "ClsAttendancePlugin",
+   "dll": "ClassManager.Plugin.ClsAttendance",
+   "title": "考勤",
+   "glyph": "勤",
+   "order": 106,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "按名单快速勾选到校情况，未勾选即记为缺勤，按日期保存考勤记录并显示缺勤名单。",
+   "features": [
+    "默认全部到齐，只需取消缺勤同学",
+    "按日期保存到插件数据目录",
+    "显示缺勤名单与出勤率"
+   ],
+   "tips": "",
+   "file": "cls-attendance.ckz",
+   "version": "1.0.0",
+   "size": 10569,
+   "sha256": "a74055d29bd74cc8530b5ecab291658810b60d8f2aeaff31ff03d161e455c149",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-attendance.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-attendance.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-attendance.ckz"
+  },
+  {
+   "id": "cls-homework",
+   "name": "作业收交登记",
+   "cls": "ClsHomeworkPlugin",
+   "dll": "ClassManager.Plugin.ClsHomework",
+   "title": "作业",
+   "glyph": "业",
+   "order": 107,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "按名单勾选作业已交同学，自动列出未交名单和收交进度，按日期保存记录。",
+   "features": [
+    "勾选即“已交”，一眼看到未交名单",
+    "显示已交 / 未交人数进度",
+    "按日期保存，缺交名单可一键复制"
+   ],
+   "tips": "",
+   "file": "cls-homework.ckz",
+   "version": "1.0.0",
+   "size": 10706,
+   "sha256": "84ae1b7daa7a12472c2b89e5421b837795316eeca3940847f0081e4ef8ff6be0",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-homework.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-homework.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-homework.ckz"
+  },
+  {
+   "id": "cls-recite",
+   "name": "背书过关登记",
+   "cls": "ClsRecitePlugin",
+   "dll": "ClassManager.Plugin.ClsRecite",
+   "title": "背书",
+   "glyph": "背",
+   "order": 108,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "记录今天哪些同学已通过背诵过关，显示过关进度条与未过关名单，按日期存档。",
+   "features": [
+    "勾选=已过关，实时显示 x / y 进度",
+    "进度条可视化，未过关名单清晰可见",
+    "按日期保存记录，可复制未过关名单"
+   ],
+   "tips": "",
+   "file": "cls-recite.ckz",
+   "version": "1.0.0",
+   "size": 10850,
+   "sha256": "b231583003bea366128b4492340bbfa1f43b2d31aa6b997422e36742b06465cd",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-recite.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-recite.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-recite.ckz"
+  },
+  {
+   "id": "cls-contacts",
+   "name": "班级通讯录",
+   "cls": "ClsContactsPlugin",
+   "dll": "ClassManager.Plugin.ClsContacts",
+   "title": "通讯录",
+   "glyph": "讯",
+   "order": 109,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "保存学生家长的联系方式与备注，支持搜索、添加和删除，数据保存在插件私有目录。",
+   "features": [
+    "添加姓名、电话、备注",
+    "按姓名或电话关键字即时搜索",
+    "一键复制电话号码，支持删除联系人"
+   ],
+   "tips": "",
+   "file": "cls-contacts.ckz",
+   "version": "1.0.0",
+   "size": 10504,
+   "sha256": "d57328e428d44e2d67e2340b8b4773700e7512d5fe42b9f928df4ae29438eb40",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-contacts.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-contacts.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-contacts.ckz"
+  },
+  {
+   "id": "cls-praise",
+   "name": "随机评语卡",
+   "cls": "ClsPraisePlugin",
+   "dll": "ClassManager.Plugin.ClsPraise",
+   "title": "评语",
+   "glyph": "评",
+   "order": 110,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "按场景随机抽取课堂评语：表扬、作业评语、温馨提醒三类，一键复制到作业本或班级群。",
+   "features": [
+    "内置表扬 / 作业 / 提醒三类评语库",
+    "点击即可随机换一条，避免重复",
+    "一键复制评语文本"
+   ],
+   "tips": "",
+   "file": "cls-praise.ckz",
+   "version": "1.0.0",
+   "size": 10271,
+   "sha256": "6e232a98c23b8d961aec760f542c1691e3c06e4dc4e532e87a2fb201f3a7de99",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-praise.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-praise.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-praise.ckz"
+  },
+  {
+   "id": "cls-todo",
+   "name": "班级待办",
+   "cls": "ClsTodoPlugin",
+   "dll": "ClassManager.Plugin.ClsTodo",
+   "title": "待办",
+   "glyph": "办",
+   "order": 111,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "记录班级待办事项（收表、检查卫生、通知家长等），支持勾选完成与删除，自动保存。",
+   "features": [
+    "添加待办事项，按顺序展示",
+    "勾选即标记完成，清晰的完成样式",
+    "删除单项与清理已完成事项"
+   ],
+   "tips": "",
+   "file": "cls-todo.ckz",
+   "version": "1.0.0",
+   "size": 10400,
+   "sha256": "7043f0f8760a75c77dc9aebd33a3e41f43886b0f1f687c079b5797a66253f159",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-todo.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-todo.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-todo.ckz"
+  },
+  {
+   "id": "cls-shuffle",
+   "name": "名单随机排序",
+   "cls": "ClsShufflePlugin",
+   "dll": "ClassManager.Plugin.ClsShuffle",
+   "title": "排序",
+   "glyph": "乱",
+   "order": 112,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "把班级名单随机打乱并编号输出，适合安排出场顺序、比赛顺序或随机编号。",
+   "features": [
+    "一键随机打乱名单并显示编号",
+    "支持复制结果文本",
+    "使用系统安全随机源，每次结果不同"
+   ],
+   "tips": "",
+   "file": "cls-shuffle.ckz",
+   "version": "1.0.0",
+   "size": 9682,
+   "sha256": "36698fe531db0b256e7e0a9c644b0f1c33ea02fcca5e4ff9eb240f1216034a96",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-shuffle.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-shuffle.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-shuffle.ckz"
+  },
+  {
+   "id": "cls-ticket-box",
+   "name": "抽签筒",
+   "cls": "ClsTicketPlugin",
+   "dll": "ClassManager.Plugin.ClsTicket",
+   "title": "抽签",
+   "glyph": "签",
+   "order": 113,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "把名单做成抽签筒，抽中的人本轮不再出现，抽完自动提示重置，剩余名单自动保存。",
+   "features": [
+    "抽签结果不放回，直到抽完为止",
+    "剩余签数实时显示并持久保存",
+    "支持随时重置抽签筒"
+   ],
+   "tips": "",
+   "file": "cls-ticket-box.ckz",
+   "version": "1.0.0",
+   "size": 9687,
+   "sha256": "2c250c21ff8e39b39f58a75d61e235f14498643e14a3b5ac7a28cfebd49c5591",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-ticket-box.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-ticket-box.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-ticket-box.ckz"
+  },
+  {
+   "id": "cls-birthday",
+   "name": "生日提醒",
+   "cls": "ClsBirthdayPlugin",
+   "dll": "ClassManager.Plugin.ClsBirthday",
+   "title": "生日",
+   "glyph": "生",
+   "order": 114,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "登记学生生日（MM-dd），自动计算距离下次生日的天数，今天生日的同学会高亮提示。",
+   "features": [
+    "添加姓名与生日（MM-dd）",
+    "按距离下次生日天数排序显示",
+    "一键气泡提醒今天过生日的同学"
+   ],
+   "tips": "",
+   "file": "cls-birthday.ckz",
+   "version": "1.0.0",
+   "size": 11387,
+   "sha256": "8ff66783bc8aa584635c7babc87dbbeb4703344f6f31da7d90451134b77fdeb7",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-birthday.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-birthday.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-birthday.ckz"
+  },
+  {
+   "id": "cls-inspection",
+   "name": "卫生检查评分",
+   "cls": "ClsInspectionPlugin",
+   "dll": "ClassManager.Plugin.ClsInspection",
+   "title": "卫生",
+   "glyph": "卫",
+   "order": 115,
+   "category": "班级管理",
+   "permissions": [
+    "dock"
+   ],
+   "description": "按五项标准检查教室卫生（地面、黑板、桌椅、垃圾、门窗），自动计算得分并保存历史记录。",
+   "features": [
+    "五项检查内容，每项 20 分",
+    "实时显示总分与等级",
+    "按日期保存检查记录，可查看历史列表"
+   ],
+   "tips": "",
+   "file": "cls-inspection.ckz",
+   "version": "1.0.0",
+   "size": 10690,
+   "sha256": "ba606a2a8e958871c65c990d5356b2fbe7db9c4e6953eb38ce824237bac32fb8",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-inspection.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/cls-inspection.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/cls-inspection.ckz"
+  },
+  {
+   "id": "teach-exam-countdown",
+   "name": "考试日倒计时",
+   "cls": "TeachExamCountdownPlugin",
+   "dll": "ClassManager.Plugin.TeachExamCountdown",
+   "title": "考试",
+   "glyph": "考",
+   "order": 100,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "设置考试名称和日期，每天打开就能看到距离考试还有多少天，支持气泡提醒。",
+   "features": [
+    "自定义考试名称与日期（yyyy-MM-dd）",
+    "超大字号显示剩余天数，已过日期友好提示",
+    "设置自动保存，支持气泡播报"
+   ],
+   "tips": "",
+   "file": "teach-exam-countdown.ckz",
+   "version": "1.0.0",
+   "size": 9977,
+   "sha256": "2d26c59bda3bda45f10123f9c21782c1065225c645d24600ceae9cd6b79ee0cf",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-exam-countdown.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-exam-countdown.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-exam-countdown.ckz"
+  },
+  {
+   "id": "teach-grade-convert",
+   "name": "分数等级转换",
+   "cls": "TeachGradePlugin",
+   "dll": "ClassManager.Plugin.TeachGrade",
+   "title": "等级",
+   "glyph": "级",
+   "order": 100,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "百分制分数与等级（优秀 / 良好 / 及格 / 不及格）互转，也会显示对应的等级区间，方便填写素质报告册。",
+   "features": [
+    "输入 0–100 分数自动给出等级与评语",
+    "也可输入等级查看对应分数范围",
+    "支持复制转换结果"
+   ],
+   "tips": "",
+   "file": "teach-grade-convert.ckz",
+   "version": "1.0.0",
+   "size": 10108,
+   "sha256": "b6f99313140bd0c193f9bb59ad982419dca96c8cadf0b4f3cc5b8b834b056645",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-grade-convert.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-grade-convert.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-grade-convert.ckz"
+  },
+  {
+   "id": "teach-class-timer",
+   "name": "课堂计时器",
+   "cls": "TeachClassTimerPlugin",
+   "dll": "ClassManager.Plugin.TeachClassTimer",
+   "title": "计时器",
+   "glyph": "计",
+   "order": 101,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "设定分钟数开始倒计时，大字号显示剩余时间，结束时气泡通知“时间到”，适合课堂活动计时。",
+   "features": [
+    "自定义倒计时分钟数（默认 40 分钟）",
+    "开始 / 暂停 / 重置，操作简单",
+    "倒计时结束自动气泡提醒"
+   ],
+   "tips": "",
+   "file": "teach-class-timer.ckz",
+   "version": "1.0.0",
+   "size": 10000,
+   "sha256": "8a57a112c9a9723dcfa3cff9b4c73b3ea34bcb71e10c69b21882f2cd37d0bb7e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-class-timer.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-class-timer.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-class-timer.ckz"
+  },
+  {
+   "id": "teach-word-count",
+   "name": "字数统计",
+   "cls": "TeachWordCountPlugin",
+   "dll": "ClassManager.Plugin.TeachWordCount",
+   "title": "字数",
+   "glyph": "字",
+   "order": 101,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "统计文本的总字符、汉字数、英文单词、数字、标点、段落与行数，写作文、教案时很好用。",
+   "features": [
+    "实时/一键统计：总字符、不含空格字符数",
+    "分别统计汉字、英文单词、数字、标点",
+    "统计段落数、行数与句子数"
+   ],
+   "tips": "",
+   "file": "teach-word-count.ckz",
+   "version": "1.0.0",
+   "size": 10019,
+   "sha256": "64434874dcff391ff380e38b454dff152b9ad7a34f4d6e7c704af2f7f2e790d3",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-word-count.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-word-count.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-word-count.ckz"
+  },
+  {
+   "id": "teach-base64",
+   "name": "Base64 工具",
+   "cls": "TeachBase64Plugin",
+   "dll": "ClassManager.Plugin.TeachBase64",
+   "title": "B64",
+   "glyph": "B",
+   "order": 102,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "文本与 Base64 互相编码、解码，支持中文 UTF-8 与错误提示，可一键复制结果。",
+   "features": [
+    "UTF-8 编码，中文不会乱码",
+    "编码 / 解码双向转换",
+    "解码失败时给出友好提示"
+   ],
+   "tips": "",
+   "file": "teach-base64.ckz",
+   "version": "1.0.0",
+   "size": 9475,
+   "sha256": "c4df1d1b543741ae3a848593c85bad3cae5ebce38a9f08d2f94259c81dfd8f46",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-base64.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-base64.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-base64.ckz"
+  },
+  {
+   "id": "teach-stopwatch",
+   "name": "秒表",
+   "cls": "TeachStopwatchPlugin",
+   "dll": "ClassManager.Plugin.TeachStopwatch",
+   "title": "秒表",
+   "glyph": "秒",
+   "order": 102,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "精确到 0.01 秒的秒表，支持开始、暂停、归零和分段计时（记次），适合实验或比赛计时。",
+   "features": [
+    "毫秒级精度，mm:ss.cc 显示",
+    "记次功能记录每次分段用时",
+    "开始 / 暂停 / 归零一键操作"
+   ],
+   "tips": "",
+   "file": "teach-stopwatch.ckz",
+   "version": "1.0.0",
+   "size": 10005,
+   "sha256": "b4dcdfae2e19c78f46f0b27e41a4b61a1be8761879439ce8eba3bc0dbf86d283",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-stopwatch.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-stopwatch.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-stopwatch.ckz"
+  },
+  {
+   "id": "teach-pomodoro",
+   "name": "番茄钟",
+   "cls": "TeachPomodoroPlugin",
+   "dll": "ClassManager.Plugin.TeachPomodoro",
+   "title": "番茄钟",
+   "glyph": "番",
+   "order": 103,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "25 分钟专注 + 5 分钟休息的番茄工作法计时器，自动切换阶段并气泡提醒。",
+   "features": [
+    "专注 25 分钟 / 休息 5 分钟（可自定义）",
+    "阶段结束自动切换并气泡提示",
+    "显示当前是第几个番茄"
+   ],
+   "tips": "",
+   "file": "teach-pomodoro.ckz",
+   "version": "1.0.0",
+   "size": 10186,
+   "sha256": "dc8010a8ad8af8c2e26f422aa1d149e88545ef672d291865fa36580332287a8e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-pomodoro.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-pomodoro.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-pomodoro.ckz"
+  },
+  {
+   "id": "teach-url-code",
+   "name": "URL 编解码",
+   "cls": "TeachUrlCodePlugin",
+   "dll": "ClassManager.Plugin.TeachUrlCode",
+   "title": "URL",
+   "glyph": "U",
+   "order": 103,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "对中文链接或参数进行 URL 百分号编码与解码，方便拼接查询参数。",
+   "features": [
+    "URL 编码（EscapeDataString）",
+    "URL 解码（UnescapeDataString）",
+    "一键复制结果或回填输入框"
+   ],
+   "tips": "",
+   "file": "teach-url-code.ckz",
+   "version": "1.0.0",
+   "size": 9397,
+   "sha256": "74e069e989c6824a7e4146cee57f7141e2712caa42ba0b559861fdab9009b58a",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-url-code.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-url-code.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-url-code.ckz"
+  },
+  {
+   "id": "teach-json-format",
+   "name": "JSON 格式化",
+   "cls": "TeachJsonFormatPlugin",
+   "dll": "ClassManager.Plugin.TeachJsonFormat",
+   "title": "JSON",
+   "glyph": "J",
+   "order": 104,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "校验并美化 / 压缩 JSON 文本，中文不转义，适合编辑课程表配置、接口数据或作业数据。",
+   "features": [
+    "美化（2 空格缩进）与压缩两种输出",
+    "带行号的 JSON 语法错误提示",
+    "中文保持原样不转义"
+   ],
+   "tips": "",
+   "file": "teach-json-format.ckz",
+   "version": "1.0.0",
+   "size": 9688,
+   "sha256": "5fd0817357d0df68e7837327c05bff541a235a5ca7df3c435bc9d7c55bea2e5e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-json-format.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-json-format.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-json-format.ckz"
+  },
+  {
+   "id": "teach-whiteboard",
+   "name": "全屏白板",
+   "cls": "TeachWhiteboardPlugin",
+   "dll": "ClassManager.Plugin.TeachWhiteboard",
+   "title": "白板",
+   "glyph": "板",
+   "order": 104,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "一键打开全屏电子白板窗口，支持鼠标 / 触控笔自由书写、换颜色、调粗细、橡皮擦和一键清空。",
+   "features": [
+    "全屏 InkCanvas 书写，支持鼠标与触控笔",
+    "黑 / 红 / 蓝三色与 3 档笔粗切换",
+    "橡皮擦、清空、按 Esc 退出白板"
+   ],
+   "tips": "",
+   "file": "teach-whiteboard.ckz",
+   "version": "1.0.0",
+   "size": 10152,
+   "sha256": "72bfc089e8edf85b4f1f88e62cec70ff4351a46284f6c1f563a088d4f087edf4",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-whiteboard.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-whiteboard.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-whiteboard.ckz"
+  },
+  {
+   "id": "teach-exam-clock",
+   "name": "全屏考试时钟",
+   "cls": "TeachExamClockPlugin",
+   "dll": "ClassManager.Plugin.TeachExamClock",
+   "title": "考试钟",
+   "glyph": "钟",
+   "order": 105,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "打开黑底大字的全屏考试时钟窗口，同时显示当前时间和距离考试结束的倒计时，适合投影给全班看。",
+   "features": [
+    "全屏黑底高对比大号时钟，投影清晰",
+    "可设置考试结束时间，自动计算剩余时长",
+    "到点显示“考试结束”，按 Esc 退出"
+   ],
+   "tips": "",
+   "file": "teach-exam-clock.ckz",
+   "version": "1.0.0",
+   "size": 10351,
+   "sha256": "81322ac268b97adddddcd1f5e3d31fc9ef86cd8bf149d9cbbcd5bf3830f0c23c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-exam-clock.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-exam-clock.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-exam-clock.ckz"
+  },
+  {
+   "id": "teach-timestamp",
+   "name": "时间戳转换",
+   "cls": "TeachTimestampPlugin",
+   "dll": "ClassManager.Plugin.TeachTimestamp",
+   "title": "时间戳",
+   "glyph": "时",
+   "order": 105,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "Unix 时间戳与日期时间互转，支持秒和毫秒自动识别，同时显示本地时间与 UTC 时间。",
+   "features": [
+    "实时显示当前 Unix 时间戳（秒 / 毫秒）",
+    "时间戳 → 本地时间与 UTC 时间",
+    "日期时间 → 时间戳（自动识别 yyyy-MM-dd HH:mm:ss）"
+   ],
+   "tips": "",
+   "file": "teach-timestamp.ckz",
+   "version": "1.0.0",
+   "size": 10013,
+   "sha256": "5b38bc776cdb6d5b5f86872d46f877061b9bd8d03856681570bce922b9cae984",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-timestamp.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-timestamp.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-timestamp.ckz"
+  },
+  {
+   "id": "teach-arith-gen",
+   "name": "口算题生成器",
+   "cls": "TeachArithPlugin",
+   "dll": "ClassManager.Plugin.TeachArith",
+   "title": "口算",
+   "glyph": "算",
+   "order": 106,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "一键生成 100 以内加减乘除口算题，题目和答案分开显示，适合课堂热身或口算练习。",
+   "features": [
+    "可设置题目数量与数值范围（20 / 50 / 100）",
+    "支持加减乘除混合运算，除法自动整除",
+    "先看题目后看答案，可复制题目和答案"
+   ],
+   "tips": "",
+   "file": "teach-arith-gen.ckz",
+   "version": "1.0.0",
+   "size": 9936,
+   "sha256": "68774f3ddb8f04a4bb758cdf52f8fbda3952a81813658f7bfc6a1cc87bcc2c2f",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-arith-gen.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-arith-gen.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-arith-gen.ckz"
+  },
+  {
+   "id": "teach-date-calc",
+   "name": "日期计算器",
+   "cls": "TeachDateCalcPlugin",
+   "dll": "ClassManager.Plugin.TeachDateCalc",
+   "title": "日期",
+   "glyph": "日",
+   "order": 106,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "计算两个日期相差的天数、周数与工作日数，也可以查看某天是星期几、今年第几天。",
+   "features": [
+    "计算两个日期相差天数（含正负方向）",
+    "统计区间内的工作日（周一至周五）数量",
+    "显示两个日期各自的星期与年内序号"
+   ],
+   "tips": "",
+   "file": "teach-date-calc.ckz",
+   "version": "1.0.0",
+   "size": 9878,
+   "sha256": "a157440890c77e8ca2f8b9662edb3540a54065ca6c1cbc8acddc0d9d01fc3b91",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-date-calc.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-date-calc.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-date-calc.ckz"
+  },
+  {
+   "id": "teach-calc",
+   "name": "科学计算器",
+   "cls": "TeachCalcPlugin",
+   "dll": "ClassManager.Plugin.TeachCalc",
+   "title": "计算",
+   "glyph": "计",
+   "order": 107,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "支持加减乘除、乘方、括号与小数运算的表达式计算器，带计算历史记录，可直接输入完整算式。",
+   "features": [
+    "支持 + - * / ^ 与括号、小数、负数",
+    "表达式求值带错误提示（如除以 0）",
+    "保留最近 8 条计算历史，可复制结果"
+   ],
+   "tips": "",
+   "file": "teach-calc.ckz",
+   "version": "1.0.0",
+   "size": 10555,
+   "sha256": "52d9605e7afc0c549b72cc347c1ad1a0c28ab36bdad336a7a471823e24496cb8",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-calc.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-calc.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-calc.ckz"
+  },
+  {
+   "id": "teach-password-gen",
+   "name": "随机密码生成",
+   "cls": "TeachPasswordPlugin",
+   "dll": "ClassManager.Plugin.TeachPassword",
+   "title": "密码",
+   "glyph": "密",
+   "order": 107,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "生成指定长度的强随机密码，可自由组合大小写字母、数字与符号，支持排除易混淆字符。",
+   "features": [
+    "长度可调（4–64 位）",
+    "大写 / 小写 / 数字 / 符号自由勾选",
+    "可排除 0O1lI 等易混淆字符，一键复制"
+   ],
+   "tips": "",
+   "file": "teach-password-gen.ckz",
+   "version": "1.0.0",
+   "size": 10096,
+   "sha256": "d33ca639949efa7c5449f9faaec32b9fbbb3ef76871c8b75716e60b2fa7de326",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-password-gen.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-password-gen.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-password-gen.ckz"
+  },
+  {
+   "id": "teach-quadratic",
+   "name": "一元二次方程求解",
+   "cls": "TeachQuadraticPlugin",
+   "dll": "ClassManager.Plugin.TeachQuadratic",
+   "title": "方程",
+   "glyph": "方",
+   "order": 108,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入系数 a、b、c，自动求一元二次方程的判别式、实数根或复数根，并展示求解步骤。",
+   "features": [
+    "自动判断 a=0 退化为一元一次方程",
+    "展示判别式 Δ=b²-4ac 与求根公式步骤",
+    "支持实数根与复数根两种结果展示"
+   ],
+   "tips": "",
+   "file": "teach-quadratic.ckz",
+   "version": "1.0.0",
+   "size": 10096,
+   "sha256": "d7ac82516c8997c347edf0e37e32b46224a8ac36c045701513a3945343a6055c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-quadratic.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-quadratic.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-quadratic.ckz"
+  },
+  {
+   "id": "teach-unicode",
+   "name": "字符编码查询",
+   "cls": "TeachUnicodePlugin",
+   "dll": "ClassManager.Plugin.TeachUnicode",
+   "title": "编码",
+   "glyph": "码",
+   "order": 108,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入任意文字，查看每个字符的 Unicode 码点、十进制编码与 UTF-8 字节序列，适合信息技术课堂。",
+   "features": [
+    "逐字符列出 U+XXXX 码点与十进制值",
+    "显示该字符的 UTF-8 字节序列",
+    "最多显示前 60 个字符，可复制结果"
+   ],
+   "tips": "",
+   "file": "teach-unicode.ckz",
+   "version": "1.0.0",
+   "size": 9963,
+   "sha256": "219d27a6268e798f700483522b5c075b30336d5904d7c228c39eb436f357c45d",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-unicode.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-unicode.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-unicode.ckz"
+  },
+  {
+   "id": "teach-factor",
+   "name": "质因数分解",
+   "cls": "TeachFactorPlugin",
+   "dll": "ClassManager.Plugin.TeachFactor",
+   "title": "分解",
+   "glyph": "质",
+   "order": 109,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入一个正整数，快速分解质因数并显示指数形式，同时给出约数个数与约数之和。",
+   "features": [
+    "试除法分解，适合 2 ~ 10¹² 范围的整数",
+    "显示标准分解式与展开式",
+    "附带约数个数与约数之和"
+   ],
+   "tips": "",
+   "file": "teach-factor.ckz",
+   "version": "1.0.0",
+   "size": 10098,
+   "sha256": "2d155e171859c8aeda8781aa3d381b086f5aeae4aaa3bbb7b3b0e2270c9ea59a",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-factor.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-factor.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-factor.ckz"
+  },
+  {
+   "id": "teach-poem",
+   "name": "古诗词卡片",
+   "cls": "TeachPoemPlugin",
+   "dll": "ClassManager.Plugin.TeachPoem",
+   "title": "诗词",
+   "glyph": "诗",
+   "order": 109,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "内置 12 首小学必背古诗词，随机或切换展示，卡片式排版，适合课前诵读或语文课堂投影。",
+   "features": [
+    "12 首经典古诗词（静夜思、春晓、登鹳雀楼等）",
+    "卡片式展示标题、作者与全文",
+    "支持随机一首、上一首/下一首与复制"
+   ],
+   "tips": "",
+   "file": "teach-poem.ckz",
+   "version": "1.0.0",
+   "size": 10817,
+   "sha256": "9538b363147701812ba03f871fdc30c4549e03b897a80b38d0d8ca0dbbe9e5f7",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-poem.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-poem.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-poem.ckz"
+  },
+  {
+   "id": "teach-idiom",
+   "name": "成语卡片",
+   "cls": "TeachIdiomPlugin",
+   "dll": "ClassManager.Plugin.TeachIdiom",
+   "title": "成语",
+   "glyph": "成",
+   "order": 110,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "随机展示常用成语及其释义，适合语文课前积累或课堂互动，可复制成语和解释。",
+   "features": [
+    "内置 24 个常用成语与释义",
+    "随机抽取卡片，显示成语与解释",
+    "一键复制成成语释义"
+   ],
+   "tips": "",
+   "file": "teach-idiom.ckz",
+   "version": "1.0.0",
+   "size": 10697,
+   "sha256": "4d9360063a0518dec455c127003ea1a4cfccbd601bf0071295c14e36ff15b3f1",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-idiom.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-idiom.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-idiom.ckz"
+  },
+  {
+   "id": "teach-multiplication",
+   "name": "乘法口诀表",
+   "cls": "TeachMultiplicationPlugin",
+   "dll": "ClassManager.Plugin.TeachMultiplication",
+   "title": "口诀",
+   "glyph": "诀",
+   "order": 110,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "展示完整的九九乘法口诀表，也可以选择单个数字只看它的口诀，颜色清爽适合课堂投影。",
+   "features": [
+    "1–9 完整口诀表网格展示",
+    "可切换到某个数的专项口诀（如 7 的乘法）",
+    "可复制口诀文本"
+   ],
+   "tips": "",
+   "file": "teach-multiplication.ckz",
+   "version": "1.0.0",
+   "size": 10181,
+   "sha256": "dfb6007a1b86696294234da982858979ce031f01dec386857df9b329daed708c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-multiplication.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-multiplication.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-multiplication.ckz"
+  },
+  {
+   "id": "teach-geometry",
+   "name": "几何计算器",
+   "cls": "TeachGeometryPlugin",
+   "dll": "ClassManager.Plugin.TeachGeometry",
+   "title": "几何",
+   "glyph": "几",
+   "order": 111,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "选择长方形、正方形、三角形、圆、梯形，输入尺寸即可算出面积与周长并展示公式和算式。",
+   "features": [
+    "五种常见平面图形",
+    "同时给出公式与代入计算过程",
+    "面积、周长结果自动保留两位小数"
+   ],
+   "tips": "",
+   "file": "teach-geometry.ckz",
+   "version": "1.0.0",
+   "size": 10534,
+   "sha256": "f29714fc28710592bff799782901b29f379f96cfae93c936c707bf2e3213e0c1",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-geometry.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-geometry.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-geometry.ckz"
+  },
+  {
+   "id": "teach-vocab",
+   "name": "单词卡片",
+   "cls": "TeachVocabPlugin",
+   "dll": "ClassManager.Plugin.TeachVocab",
+   "title": "单词",
+   "glyph": "词",
+   "order": 111,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "英语单词卡片学习小工具：显示英文单词，点击“显示释义”翻看中文，可上一张/下一张，还支持自己添加单词。",
+   "features": [
+    "内置 12 个常用英语单词及中文释义",
+    "先看单词、再翻释义，适合自测",
+    "可添加自定义单词并持久保存"
+   ],
+   "tips": "",
+   "file": "teach-vocab.ckz",
+   "version": "1.0.0",
+   "size": 10513,
+   "sha256": "a62042a9537378f9b9c3d270f56df1d9b11a4606dd8d3dbeda99ee8efd867d03",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-vocab.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-vocab.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-vocab.ckz"
+  },
+  {
+   "id": "teach-function-graph",
+   "name": "二次函数图像",
+   "cls": "TeachFunctionGraphPlugin",
+   "dll": "ClassManager.Plugin.TeachFunctionGraph",
+   "title": "函数",
+   "glyph": "函",
+   "order": 112,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入 y = ax² + bx + c 的系数，自动绘制抛物线图像，并给出顶点坐标、对称轴与开口方向。",
+   "features": [
+    "Canvas 实时绘制坐标系与抛物线",
+    "显示顶点坐标、对称轴、开口方向",
+    "自动适配坐标系范围"
+   ],
+   "tips": "",
+   "file": "teach-function-graph.ckz",
+   "version": "1.0.0",
+   "size": 10579,
+   "sha256": "a5bc8fb0feb261ee1a9ff77d4957d6be4fe9b6dbe13eafd9a7e00ff7e0678a8c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-function-graph.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-function-graph.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-function-graph.ckz"
+  },
+  {
+   "id": "teach-unit-converter",
+   "name": "单位换算器",
+   "cls": "TeachUnitConverterPlugin",
+   "dll": "ClassManager.Plugin.TeachUnitConverter",
+   "title": "换算",
+   "glyph": "换",
+   "order": 112,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "长度、质量、时间、面积、温度五大类常用单位互相换算，输入数值即时得到结果与算式。",
+   "features": [
+    "长度 / 质量 / 时间 / 面积 / 温度五类单位",
+    "选择源单位与目标单位，一键换算",
+    "显示换算公式与结果"
+   ],
+   "tips": "",
+   "file": "teach-unit-converter.ckz",
+   "version": "1.0.0",
+   "size": 11368,
+   "sha256": "0c16eab020b5aa724c90b7ad4e695910bc996ed4630bd4fdd7dd64d8db11c6ab",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-unit-converter.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-unit-converter.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-unit-converter.ckz"
+  },
+  {
+   "id": "teach-score-stats",
+   "name": "成绩统计",
+   "cls": "TeachScoreStatsPlugin",
+   "dll": "ClassManager.Plugin.TeachScoreStats",
+   "title": "成绩",
+   "glyph": "绩",
+   "order": 113,
+   "category": "教学工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "粘贴或输入成绩列表，自动计算人数、平均分、最高分、最低分、中位数、及格率与优秀率。",
+   "features": [
+    "支持空格、逗号、换行分隔的成绩批量输入",
+    "自动计算平均分 / 最高 / 最低 / 中位数 / 标准差",
+    "按百分制给出及格率与优秀率"
+   ],
+   "tips": "",
+   "file": "teach-score-stats.ckz",
+   "version": "1.0.0",
+   "size": 10783,
+   "sha256": "6e679790b29c50a05c9b925b98201751aa72d4e9856ff1b98165d2126e71434f",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-score-stats.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/teach-score-stats.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/teach-score-stats.ckz"
+  },
+  {
+   "id": "util-greeting",
+   "name": "问候语生成器",
+   "cls": "UtilGreetingPlugin",
+   "dll": "ClassManager.Plugin.UtilGreeting",
+   "title": "问候",
+   "glyph": "问",
+   "order": 100,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "内置教师节、元旦、春节、中秋、生日、家长会通知等场合的问候语模板，填入称呼即可生成并复制。",
+   "features": [
+    "多种场合模板：节日、生日、通知、通用",
+    "可填入称呼自动生成完整文案",
+    "一键复制到剪贴板直接发送"
+   ],
+   "tips": "",
+   "file": "util-greeting.ckz",
+   "version": "1.0.0",
+   "size": 10456,
+   "sha256": "d2f653de9ba01368d1836d3fc6f843b7e4f5f892abb852ba780ff8448cbb0468",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-greeting.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-greeting.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-greeting.ckz"
+  },
+  {
+   "id": "util-notes",
+   "name": "便签记事本",
+   "cls": "UtilNotesPlugin",
+   "dll": "ClassManager.Plugin.UtilNotes",
+   "title": "便签",
+   "glyph": "签",
+   "order": 100,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "内置多条便签的速记本，自动保存到数据目录，可新建、删除、切换与一键复制内容。",
+   "features": [
+    "多条便签管理，自动保存不丢失",
+    "新建 / 保存 / 删除 / 复制",
+    "显示最后修改时间"
+   ],
+   "tips": "",
+   "file": "util-notes.ckz",
+   "version": "1.0.0",
+   "size": 10864,
+   "sha256": "7fbabc663e07f27999a99e32c7a62895fa0ee6ec19348cc7db14e6010cb34ba2",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-notes.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-notes.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-notes.ckz"
+  },
+  {
+   "id": "util-schedule-notify",
+   "name": "快捷定时提醒",
+   "cls": "UtilScheduleNotifyPlugin",
+   "dll": "ClassManager.Plugin.UtilScheduleNotify",
+   "title": "提醒",
+   "glyph": "提",
+   "order": 101,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "config"
+   ],
+   "description": "不用进设置，直接在这里快速添加一个每天的提醒（如 8:00 早读），写入宿主提醒列表并立即生效。",
+   "features": [
+    "输入时间与事项即可写入宿主提醒",
+    "列出当前全部提醒，显示启用状态",
+    "支持删除自定义添加的提醒"
+   ],
+   "tips": "",
+   "file": "util-schedule-notify.ckz",
+   "version": "1.0.0",
+   "size": 10220,
+   "sha256": "139bbdfdd08e89acd5a09680a484c35c5b8e5ddc53d417a188ec0891fbe09d45",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-schedule-notify.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-schedule-notify.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-schedule-notify.ckz"
+  },
+  {
+   "id": "util-todo",
+   "name": "待办清单",
+   "cls": "UtilTodoPlugin",
+   "dll": "ClassManager.Plugin.UtilTodo",
+   "title": "待办",
+   "glyph": "办",
+   "order": 101,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "把要做的事列成清单，勾选即完成、可删除已完成项，数据自动保存在本机，并统计剩余未完成数量。",
+   "features": [
+    "添加待办、勾选完成、删除单条",
+    "一键清除已完成项",
+    "自动保存，显示未完成数量"
+   ],
+   "tips": "",
+   "file": "util-todo.ckz",
+   "version": "1.0.0",
+   "size": 10829,
+   "sha256": "fc53b49fb45face12ce7a430332c705c4fe7cb81c480f5fc8a99f2b3ea66161c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-todo.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-todo.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-todo.ckz"
+  },
+  {
+   "id": "util-cleaner",
+   "name": "临时文件清理",
+   "cls": "UtilCleanerPlugin",
+   "dll": "ClassManager.Plugin.UtilCleaner",
+   "title": "清理",
+   "glyph": "清",
+   "order": 102,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "扫描系统临时文件夹，统计多少天前的垃圾文件占用空间，并可一键清理释放磁盘空间。",
+   "features": [
+    "扫描临时目录中指定天数前的文件",
+    "统计文件数量与占用空间",
+    "确认后一键删除，跳过正在占用的文件"
+   ],
+   "tips": "",
+   "file": "util-cleaner.ckz",
+   "version": "1.0.0",
+   "size": 10881,
+   "sha256": "96821e7d463143f7004bef252976c2f756f000f3c5184318f209e5d02bfe0bfb",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-cleaner.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-cleaner.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-cleaner.ckz"
+  },
+  {
+   "id": "util-clipboard",
+   "name": "剪贴板历史",
+   "cls": "UtilClipboardPlugin",
+   "dll": "ClassManager.Plugin.UtilClipboard",
+   "title": "剪贴板",
+   "glyph": "贴",
+   "order": 102,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "自动记录最近复制过的文本（保留最近 30 条），点击即可重新复制，可清空历史。",
+   "features": [
+    "自动捕捉剪贴板文本变化",
+    "保留最近 30 条记录，点击即复制",
+    "支持清空历史和复制单条记录"
+   ],
+   "tips": "",
+   "file": "util-clipboard.ckz",
+   "version": "1.0.0",
+   "size": 10332,
+   "sha256": "54cb10a70ecfbd43df710647b26677a3aa57340ba47212dccd332ea5b771b952",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-clipboard.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-clipboard.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-clipboard.ckz"
+  },
+  {
+   "id": "util-launcher",
+   "name": "快速启动器",
+   "cls": "UtilLauncherPlugin",
+   "dll": "ClassManager.Plugin.UtilLauncher",
+   "title": "启动器",
+   "glyph": "启",
+   "order": 103,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "把常用程序加进快捷启动列表，点一下就能打开记事本、计算器、画图或任意 exe，支持自定义路径与参数。",
+   "features": [
+    "一键启动记事本 / 计算器 / 画图等常用程序",
+    "可添加任意本地程序路径与启动参数",
+    "列表可删除、可重命名，自动保存"
+   ],
+   "tips": "",
+   "file": "util-launcher.ckz",
+   "version": "1.0.0",
+   "size": 10589,
+   "sha256": "3ab2987c835b7239c6cc2301bfe7236395a8d9272cd92f354fd7110f1e8e579c",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-launcher.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-launcher.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-launcher.ckz"
+  },
+  {
+   "id": "util-net-test",
+   "name": "网络连通测试",
+   "cls": "UtilNetTestPlugin",
+   "dll": "ClassManager.Plugin.UtilNetTest",
+   "title": "测网",
+   "glyph": "测",
+   "order": 103,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "network"
+   ],
+   "description": "一键测试常用地址（百度、GitHub、gh 镜像等）的连通性与响应延迟，判断网络是否畅通。",
+   "features": [
+    "批量测试多个常用站点",
+    "显示每个地址的响应毫秒数与成功/失败",
+    "可用于排查扩展下载镜像是否可用"
+   ],
+   "tips": "",
+   "file": "util-net-test.ckz",
+   "version": "1.0.0",
+   "size": 11067,
+   "sha256": "5f3deade7b250574ef2123d757f148b89188f8deac538037d6ed3cf61bb022ba",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-net-test.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-net-test.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-net-test.ckz"
+  },
+  {
+   "id": "util-links",
+   "name": "常用网址导航",
+   "cls": "UtilLinksPlugin",
+   "dll": "ClassManager.Plugin.UtilLinks",
+   "title": "网址",
+   "glyph": "网",
+   "order": 104,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "收藏常用教学网站和工具网址，点击即用默认浏览器打开，支持添加、删除和编辑。",
+   "features": [
+    "一键用默认浏览器打开收藏的网址",
+    "内置班级管理官网等常用入口",
+    "支持添加与删除自定义网址"
+   ],
+   "tips": "",
+   "file": "util-links.ckz",
+   "version": "1.0.0",
+   "size": 10507,
+   "sha256": "b0b3c9b3063d84e96a2a3686692550733a883c8347ad88a3f5f3dddaab7e6980",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-links.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-links.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-links.ckz"
+  },
+  {
+   "id": "util-time-sync",
+   "name": "网络时间校准",
+   "cls": "UtilTimeSyncPlugin",
+   "dll": "ClassManager.Plugin.UtilTimeSync",
+   "title": "校时",
+   "glyph": "校",
+   "order": 104,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "network"
+   ],
+   "description": "从网络时间接口获取标准时间，与电脑当前时间比对，看看差了多少秒，提醒是否需要校准。",
+   "features": [
+    "联网获取标准时间（毫秒级时间戳）",
+    "显示本机时间、网络时间与偏差",
+    "偏差超过 1 分钟给出校准建议"
+   ],
+   "tips": "",
+   "file": "util-time-sync.ckz",
+   "version": "1.0.0",
+   "size": 11120,
+   "sha256": "9845f91a3d197a023c7f0cad04e027e304eaa5fd2135657b2537cb481754a536",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-time-sync.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-time-sync.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-time-sync.ckz"
+  },
+  {
+   "id": "util-downloader",
+   "name": "文件下载器",
+   "cls": "UtilDownloaderPlugin",
+   "dll": "ClassManager.Plugin.UtilDownloader",
+   "title": "下载",
+   "glyph": "下",
+   "order": 105,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "network",
+    "system"
+   ],
+   "description": "输入文件网址即可下载到本机，默认保存到“下载”文件夹，支持自定义保存路径，完成后提示文件大小。",
+   "features": [
+    "输入 URL 即可下载任意文件",
+    "默认保存到“下载”文件夹，可修改路径",
+    "下载完成显示文件大小，可打开所在文件夹"
+   ],
+   "tips": "",
+   "file": "util-downloader.ckz",
+   "version": "1.0.0",
+   "size": 10868,
+   "sha256": "118504d0de91df1b367074dd700f7bb1eeae3af5b6662bbb7ed3ec42752c8d34",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-downloader.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-downloader.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-downloader.ckz"
+  },
+  {
+   "id": "util-folders",
+   "name": "文件夹快捷入口",
+   "cls": "UtilFoldersPlugin",
+   "dll": "ClassManager.Plugin.UtilFolders",
+   "title": "文件夹",
+   "glyph": "夹",
+   "order": 105,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "一键打开桌面、文档、下载、图片和插件数据目录，也可以收藏自己的工作文件夹。",
+   "features": [
+    "常用系统文件夹一键打开",
+    "可添加收藏自定义文件夹路径",
+    "显示并复制当前插件数据目录"
+   ],
+   "tips": "",
+   "file": "util-folders.ckz",
+   "version": "1.0.0",
+   "size": 10682,
+   "sha256": "bceb6c1975ad586ed1c01beadc009e27ed189c29567188713fc46eb77082a626",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-folders.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-folders.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-folders.ckz"
+  },
+  {
+   "id": "util-color",
+   "name": "调色板与取色",
+   "cls": "UtilColorPlugin",
+   "dll": "ClassManager.Plugin.UtilColor",
+   "title": "取色",
+   "glyph": "色",
+   "order": 106,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "输入 HEX 或 RGB 互相转换，实时预览颜色，并显示 HSL 值，可随机生成配色并一键复制。",
+   "features": [
+    "HEX 与 RGB 双向转换 + HSL 显示",
+    "实时颜色预览色块",
+    "随机配色、可复制 HEX / RGB 值"
+   ],
+   "tips": "",
+   "file": "util-color.ckz",
+   "version": "1.0.0",
+   "size": 10571,
+   "sha256": "2c80b8df4300fbfebffcbf1bff24f58f9ee044266080ad673157f5543410399b",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-color.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-color.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-color.ckz"
+  },
+  {
+   "id": "util-log-viewer",
+   "name": "日志查看器",
+   "cls": "UtilLogViewerPlugin",
+   "dll": "ClassManager.Plugin.UtilLogViewer",
+   "title": "日志",
+   "glyph": "志",
+   "order": 106,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "查看任意文本日志文件（默认本插件数据目录的 log.txt）的最后 200 行，可刷新、复制和清空。",
+   "features": [
+    "输入日志文件路径即可查看末尾 200 行",
+    "支持刷新、复制全文、清空日志",
+    "文件不存在时给出明确提示"
+   ],
+   "tips": "",
+   "file": "util-log-viewer.ckz",
+   "version": "1.0.0",
+   "size": 9792,
+   "sha256": "48b375f6c15e920e2f945305c174b703b943da402339066b587d0113ddb2cdb0",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-log-viewer.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-log-viewer.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-log-viewer.ckz"
+  },
+  {
+   "id": "util-app-info",
+   "name": "插件与环境信息",
+   "cls": "UtilAppInfoPlugin",
+   "dll": "ClassManager.Plugin.UtilAppInfo",
+   "title": "信息",
+   "glyph": "息",
+   "order": 107,
+   "category": "效率工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "查看当前插件 ID、版本、宿主程序版本、数据目录以及已授予的权限清单，方便开发调试插件。",
+   "features": [
+    "显示插件 ID、名称、版本、作者",
+    "显示宿主版本与 API 版本",
+    "列出已授予的权限与各目录路径"
+   ],
+   "tips": "",
+   "file": "util-app-info.ckz",
+   "version": "1.0.0",
+   "size": 9812,
+   "sha256": "b165c81dfe28371ffb518d6ec2771f9a8205a0369b8e901c787144cea9313fdf",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-app-info.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-app-info.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-app-info.ckz"
+  },
+  {
+   "id": "util-autostart",
+   "name": "开机自启设置",
+   "cls": "UtilAutostartPlugin",
+   "dll": "ClassManager.Plugin.UtilAutostart",
+   "title": "自启",
+   "glyph": "起",
+   "order": 108,
+   "category": "效率工具",
+   "permissions": [
+    "dock",
+    "startup"
+   ],
+   "description": "为当前程序创建开机自启项，也可以一键取消。状态实时显示，适合班级管理小师设为开机自动运行。",
+   "features": [
+    "一键开启 / 关闭当前程序的开机自启",
+    "显示当前自启状态与命令路径",
+    "操作失败时给出原因提示"
+   ],
+   "tips": "",
+   "file": "util-autostart.ckz",
+   "version": "1.0.0",
+   "size": 9677,
+   "sha256": "d17fd18dea62b661753b495f8141b118be210ef1e49b0e9a3312243d6f41995e",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-autostart.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/util-autostart.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/util-autostart.ckz"
+  },
+  {
+   "id": "sys-shutdown",
+   "name": "关机助手",
+   "cls": "SysShutdownPlugin",
+   "dll": "ClassManager.Plugin.SysShutdown",
+   "title": "关机",
+   "glyph": "关",
+   "order": 100,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "定时关机、取消关机、重启、注销与锁定电脑，所有危险操作都需要二次确认，避免误触。",
+   "features": [
+    "支持立即或延时关机（可设秒数）",
+    "一键取消关机计划",
+    "重启 / 注销 / 锁定电脑，均有确认提示"
+   ],
+   "tips": "",
+   "file": "sys-shutdown.ckz",
+   "version": "1.0.0",
+   "size": 9983,
+   "sha256": "dea29d8829515fdd3b9c25f0874cbbf4c63b911dbe90edef5c55b9326924dd8a",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-shutdown.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-shutdown.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-shutdown.ckz"
+  },
+  {
+   "id": "sys-screenshot",
+   "name": "截屏助手",
+   "cls": "SysScreenshotPlugin",
+   "dll": "ClassManager.Plugin.SysScreenshot",
+   "title": "截屏",
+   "glyph": "截",
+   "order": 101,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "调用系统截图工具（Win+Shift+S）截图后，一键把剪贴板里的图片保存为 PNG 文件到图片文件夹。",
+   "features": [
+    "一键启动系统截图工具（ms-screenclip）",
+    "把剪贴板中的截图保存为 PNG",
+    "自动命名 shot_日期-时间.png，可打开所在文件夹"
+   ],
+   "tips": "",
+   "file": "sys-screenshot.ckz",
+   "version": "1.0.0",
+   "size": 9810,
+   "sha256": "a38b06b24d0ab574f59c0401db14c636b490dc2a00ebbdfe4795faa03ecce7ad",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-screenshot.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-screenshot.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-screenshot.ckz"
+  },
+  {
+   "id": "sys-tools",
+   "name": "系统工具箱",
+   "cls": "SysToolsPlugin",
+   "dll": "ClassManager.Plugin.SysTools",
+   "title": "系统",
+   "glyph": "统",
+   "order": 102,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "常用 Windows 系统工具一键打开：任务管理器、控制面板、设备管理器、注册表、服务、命令行等，并显示本机基础信息。",
+   "features": [
+    "一键打开任务管理器 / 控制面板 / 设备管理器等",
+    "显示计算机名、系统版本、CPU 核心数",
+    "适合电脑维护和故障排查"
+   ],
+   "tips": "",
+   "file": "sys-tools.ckz",
+   "version": "1.0.0",
+   "size": 10174,
+   "sha256": "9fd32a07332efacace7c24a34a5aa24983dbe5d0238db7e57999e242e99279c0",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-tools.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-tools.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-tools.ckz"
+  },
+  {
+   "id": "sys-settings",
+   "name": "系统设置直达",
+   "cls": "SysSettingsPlugin",
+   "dll": "ClassManager.Plugin.SysSettings",
+   "title": "设置",
+   "glyph": "设",
+   "order": 103,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "一键跳转到 Windows 设置里的显示、声音、蓝牙、网络、个性化、Windows 更新等页面，不用层层翻找。",
+   "features": [
+    "覆盖显示 / 声音 / 蓝牙 / 网络 / 个性化 / 电源等页面",
+    "直接打开指定 Windows 设置页",
+    "操作结果气泡提示"
+   ],
+   "tips": "",
+   "file": "sys-settings.ckz",
+   "version": "1.0.0",
+   "size": 9843,
+   "sha256": "53386f2a088e99e44924953fafc896e48e6511b67260a1617f48eb26a7a962fa",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-settings.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-settings.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-settings.ckz"
+  },
+  {
+   "id": "sys-command",
+   "name": "命令快捷执行",
+   "cls": "SysCommandPlugin",
+   "dll": "ClassManager.Plugin.SysCommand",
+   "title": "命令",
+   "glyph": "令",
+   "order": 104,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "输入一条 CMD 命令即可执行并捕获输出结果，内置 ipconfig、ping、systeminfo 等常用预设，排障很方便。",
+   "features": [
+    "内置网络 / 系统排障常用命令预设",
+    "执行并显示命令输出（含错误输出）",
+    "可复制执行结果"
+   ],
+   "tips": "",
+   "file": "sys-command.ckz",
+   "version": "1.0.0",
+   "size": 11069,
+   "sha256": "5202552149e370241bb50ecfde464bfff9ffc65815f6d281180eb327fa20601b",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-command.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-command.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-command.ckz"
+  },
+  {
+   "id": "sys-weather",
+   "name": "天气查询",
+   "cls": "SysWeatherPlugin",
+   "dll": "ClassManager.Plugin.SysWeather",
+   "title": "天气",
+   "glyph": "天",
+   "order": 105,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "network"
+   ],
+   "description": "输入城市名查询实时天气和未来三天温度，数据来自开放天气接口，适合早上看一看当天冷暖。",
+   "features": [
+    "按城市名查询实时气温、体感、湿度、风速",
+    "显示未来三天最高 / 最低温度",
+    "天气状况中文描述（晴、多云、雨等）"
+   ],
+   "tips": "",
+   "file": "sys-weather.ckz",
+   "version": "1.0.0",
+   "size": 11676,
+   "sha256": "c530779624ecc6b0a04f345bd67220cb9c87002055f798fe8692fcad8a57c106",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-weather.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-weather.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-weather.ckz"
+  },
+  {
+   "id": "sys-open-data",
+   "name": "目录与文件快开",
+   "cls": "SysOpenDataPlugin",
+   "dll": "ClassManager.Plugin.SysOpenData",
+   "title": "目录",
+   "glyph": "目",
+   "order": 106,
+   "category": "系统工具",
+   "permissions": [
+    "dock",
+    "system"
+   ],
+   "description": "集中展示并一键打开插件数据目录、插件安装目录、程序目录、下载文件夹与图片文件夹，方便找文件和备份。",
+   "features": [
+    "一键打开数据目录 / 插件目录 / 程序目录 / 下载 / 图片",
+    "显示每个目录路径与文件数量",
+    "支持复制路径"
+   ],
+   "tips": "",
+   "file": "sys-open-data.ckz",
+   "version": "1.0.0",
+   "size": 9960,
+   "sha256": "7f113bf4ea976a5c8f5a82194ead9099c8f84ee102c654b7cd65bd06c5f0d0e9",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-open-data.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-open-data.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-open-data.ckz"
+  },
+  {
+   "id": "sys-path-tools",
+   "name": "环境变量查看",
+   "cls": "SysPathToolsPlugin",
+   "dll": "ClassManager.Plugin.SysPathTools",
+   "title": "环境",
+   "glyph": "环",
+   "order": 107,
+   "category": "系统工具",
+   "permissions": [
+    "dock"
+   ],
+   "description": "查看本机系统与用户环境变量，并逐条检查 PATH 路径是否真实存在，点一下即可复制变量值。",
+   "features": [
+    "搜索环境变量名称",
+    "逐条检查 PATH 中的目录是否存在",
+    "点击变量即可复制其值"
+   ],
+   "tips": "",
+   "file": "sys-path-tools.ckz",
+   "version": "1.0.0",
+   "size": 10811,
+   "sha256": "55de430ceec07183ebc008ffcb45e340b8dca8112c602c409ec5e26dce68b511",
+   "mirrorUrl": "https://gh-proxy.org/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-path-tools.ckz",
+   "mirrorUrl2": "https://ghproxy.net/https://raw.githubusercontent.com/newcyr/newcyr.github.io/main/class/kz/sys-path-tools.ckz",
+   "siteUrl": "https://newcyr.github.io/class/kz/sys-path-tools.ckz"
+  }
+ ]
+}
