@@ -238,23 +238,59 @@
             font-size:16px;
         }
         .num-select button {
-            width:45%;
+            flex:1;
+            width:auto;
             height:46px;
             font-size:18px;
-            margin:0 2%;
+            margin:0;
         }
         .main-page {
             display:none;
+        }
+        /* 页面高斯模糊转场渐显动画 */
+        @keyframes pageBlurFadeIn {
+            from {
+                opacity: 0;
+                filter: blur(14px);
+                -webkit-filter: blur(14px);
+            }
+            to {
+                opacity: 1;
+                filter: blur(0);
+                -webkit-filter: blur(0);
+            }
+        }
+        @keyframes maskBackdropBlurIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            to {
+                opacity: 1;
+                backdrop-filter: blur(0px);
+                -webkit-backdrop-filter: blur(0px);
+            }
+        }
+        .page-fade-enter {
+            animation: pageBlurFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .mask.page-fade-enter {
+            animation: maskBackdropBlurIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .mask.page-fade-enter > .dialog {
+            animation: pageBlurFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
     </style>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 </head>
 <body>
     <!-- 首次初始化弹窗（页面加载自动弹出） -->
-    <div class="mask" id="initMask" style="display:flex;">
+    <div class="mask page-fade-enter" id="initMask" style="display:flex;">
         <div class="dialog">
             <h3>初次设置 - 选择游玩人数</h3>
             <div class="num-select opt-row">
+                <button class="opt-btn" onclick="setPlayerNum(2)">2人局</button>
                 <button class="opt-btn" onclick="setPlayerNum(3)">3人局</button>
                 <button class="opt-btn" onclick="setPlayerNum(4)">4人局</button>
             </div>
@@ -328,6 +364,22 @@
         let bombRecord = {};
         let four2Owner = "";
 
+        // 页面高斯模糊转场渐显：重新触发入场动画
+        function showPage(id, display) {
+            const el = document.getElementById(id);
+            el.classList.remove("page-fade-enter");
+            el.style.display = display || "flex";
+            void el.offsetWidth;
+            el.classList.add("page-fade-enter");
+        }
+
+        // 隐藏页面并清除入场动画
+        function hidePage(id) {
+            const el = document.getElementById(id);
+            el.classList.remove("page-fade-enter");
+            el.style.display = "none";
+        }
+
         // 选择游玩人数
         function setPlayerNum(num) {
             totalPlayer = num;
@@ -363,8 +415,8 @@
             // 渲染主页玩家列表
             renderPlayerList();
             // 隐藏初始化弹窗，显示主页面
-            document.getElementById("initMask").style.display = "none";
-            document.getElementById("mainWrap").style.display = "block";
+            hidePage("initMask");
+            showPage("mainWrap", "block");
         }
 
         // 渲染主页玩家余额区域
@@ -451,14 +503,14 @@
                 </div>`;
             });
             document.getElementById("bombBlockWrap").innerHTML = bombHtml;
-            document.getElementById("maskBomb").style.display = "flex";
+            showPage("maskBomb");
         }
 
         // 关闭全部弹窗
         function closeAllMask() {
-            document.getElementById("maskBomb").style.display = "none";
-            document.getElementById("maskWin").style.display = "none";
-            document.getElementById("maskCard").style.display = "none";
+            hidePage("maskBomb");
+            hidePage("maskWin");
+            hidePage("maskCard");
         }
 
         // 重置本局临时数据
@@ -478,7 +530,7 @@
 
         // 炸弹弹窗跳转赢家选择
         function nextToWinnerStep() {
-            document.getElementById("maskBomb").style.display = "none";
+            hidePage("maskBomb");
             let winHtml = "";
             playerArr.forEach(p=>{
                 winHtml += `<button class="opt-btn win-radio" data-id="${p.id}">${p.name}</button>`;
@@ -492,13 +544,13 @@
                     currentWinner = this.dataset.id;
                 }
             });
-            document.getElementById("maskWin").style.display = "flex";
+            showPage("maskWin");
         }
 
         // 返回炸弹页面
         function backToBombStep() {
-            document.getElementById("maskWin").style.display = "none";
-            document.getElementById("maskBomb").style.display = "flex";
+            hidePage("maskWin");
+            showPage("maskBomb");
         }
 
         // 跳转输家牌型页面
@@ -525,8 +577,8 @@
             });
             document.getElementById("loseCardWrap").innerHTML = cardHtml;
             document.getElementById("winName").innerText = nameMap[currentWinner];
-            document.getElementById("maskWin").style.display = "none";
-            document.getElementById("maskCard").style.display = "flex";
+            hidePage("maskWin");
+            showPage("maskCard");
             // 牌型按钮绑定
             document.querySelectorAll(".lose-card").forEach(btn => {
                 btn.onclick = function () {
@@ -540,8 +592,8 @@
 
         // 返回赢家选择页面
         function backToWinStep() {
-            document.getElementById("maskCard").style.display = "none";
-            document.getElementById("maskWin").style.display = "flex";
+            hidePage("maskCard");
+            showPage("maskWin");
         }
 
         // 结算逻辑（彻底移除所有对账、校验代码）
